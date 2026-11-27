@@ -101,6 +101,35 @@ input[type=color]{width:30px;height:30px;border:0;background:none;padding:0;curs
 #done video{width:100%;max-height:55vh;border-radius:12px;background:#000}
 #done .row button{flex:1}
 #grip{display:none}
+#left{display:flex;flex-direction:column;min-height:0;min-width:0}
+#left #stageWrap{flex:1}
+#tl{position:relative;height:62px;flex:none;overflow:hidden;background:var(--panel);border-top:1px solid var(--line);touch-action:none;cursor:grab;display:none;-webkit-user-select:none;user-select:none}
+#tlTrack{position:absolute;top:0;bottom:0;left:0;will-change:transform}
+.tlp{position:absolute;top:8px;height:46px;border-radius:10px;background:#20202b;border:1px solid #33334a}
+.tlw{position:absolute;top:13px;height:36px;border-radius:7px;background:#30303f;color:#fff;font:600 14px Inter,sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;padding:0 3px;cursor:pointer}
+.tlw.on{background:var(--accent);color:#000}
+#tlHead{position:absolute;left:50%;top:2px;bottom:2px;width:2px;margin-left:-1px;background:#fff;border-radius:1px;pointer-events:none;z-index:2}
+#tmSheet{display:none;position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--panel);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.5)}
+#tmSheet.on{display:block}
+@media (min-width:821px){#tmSheet{left:auto;width:400px}}
+.shHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.shHead .seg{flex:0 0 auto;flex-wrap:nowrap}
+.shHead .seg button{white-space:nowrap;padding:8px 12px}
+.shRow{display:flex;align-items:center;gap:8px}
+.nb{flex:0 0 auto;max-width:22%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--panel2);border-radius:8px;padding:9px 8px;font-size:13px;color:var(--muted);min-width:0}
+.nb:empty{display:none}
+#tmBar{position:relative;flex:1;height:52px;background:#24242f;border-radius:10px;touch-action:none}
+#tmSel{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.22);border:2px solid #fff;border-radius:9px;cursor:grab}
+#tmSel .h{position:absolute;top:-2px;bottom:-2px;width:22px;background:#fff;cursor:ew-resize}
+#tmSel .h::after{content:'';position:absolute;left:9px;top:16px;bottom:16px;width:4px;border-left:1px solid #999;border-right:1px solid #999}
+#tmSel .h[data-h=l]{left:-11px;border-radius:9px 0 0 9px}
+#tmSel .h[data-h=r]{right:-11px;border-radius:0 9px 9px 0}
+#tmPh{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--accent);pointer-events:none}
+#tmName{text-align:center;margin:12px auto 6px;font-weight:700;background:var(--panel2);border-radius:8px;padding:6px 12px;width:fit-content;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shRow2{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+#tmTime{color:var(--muted);font-variant-numeric:tabular-nums}
+.shBtns{display:flex;gap:10px}
+.shBtns button{flex:1;padding:13px}
 .tmp{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px 10px;margin:-2px 0 6px}
 .tmp .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .tmp .chips button{padding:7px 10px;font-size:13px;border-radius:8px;background:var(--panel2);display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.2}
@@ -111,7 +140,7 @@ input[type=color]{width:30px;height:30px;border:0;background:none;padding:0;curs
 #stage.tiny #controls{padding:4px}
 @media (max-width:820px){
   main{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr)}
-  #stageWrap{padding:10px;height:var(--stageH,52vh)}
+  #left #stageWrap{flex:none;padding:10px;height:var(--stageH,46vh)}
   aside{border-left:0;border-top:0}
   #grip{display:flex;align-items:center;justify-content:center;height:30px;background:var(--panel);border-top:1px solid var(--line);touch-action:none;cursor:ns-resize;-webkit-user-select:none;user-select:none}
   #grip i{display:block;width:48px;height:5px;border-radius:3px;background:#555}
@@ -128,6 +157,7 @@ input[type=color]{width:30px;height:30px;border:0;background:none;padding:0;curs
 </header>
 
 <main>
+  <div id="left">
   <div id="stageWrap">
     <div id="drop">
       <div style="font-size:40px">🎬</div>
@@ -143,6 +173,8 @@ input[type=color]{width:30px;height:30px;border:0;background:none;padding:0;curs
         <span id="tm">0:00 / 0:00</span>
       </div>
     </div>
+  </div>
+  <div id="tl"><div id="tlTrack"></div><div id="tlHead"></div></div>
   </div>
 
   <div id="grip" title="Tažením nahoru a dolů změníš velikost videa a panelu"><i></i></div>
@@ -164,12 +196,7 @@ input[type=color]{width:30px;height:30px;border:0;background:none;padding:0;curs
         </div>
         <button class="mini" id="undoBtn" disabled title="Vrátit poslední změnu">↶ Zpět</button>
       </div>
-      <p class="hint" style="margin-bottom:10px"><b>↑</b> pošle první slovo do titulku nad, <b>↓</b> poslední slovo do titulku pod. Napiš <b>/</b> mezi slova a od toho místa začne nový řádek.</p>
-      <div class="field" style="margin-bottom:10px">
-        <label>Posun všech titulků</label>
-        <div class="seg" id="shiftSeg"><button data-d="-0.2">−0,2 s</button><button data-d="-0.1">−0,1 s</button><button data-d="0.1">+0,1 s</button><button data-d="0.2">+0,2 s</button></div>
-        <p class="hint" style="margin-top:6px">+ = titulky naskočí později, − = dřív. Klepni víckrát, když je potřeba. Jednotlivé slovo časuješ tlačítkem <b>⏱</b> u titulku.</p>
-      </div>
+      <p class="hint" style="margin-bottom:10px"><b>↑</b> pošle první slovo do titulku nad, <b>↓</b> poslední slovo do titulku pod. Napiš <b>/</b> mezi slova a od toho místa začne nový řádek. <b>Časování:</b> klepni na slovo v pásu pod videem.</p>
       <div id="pages"><p class="hint">Po nahrání videa se tu objeví titulky.</p></div>
     </div>
 
@@ -267,6 +294,15 @@ input[type=color]{width:30px;height:30px;border:0;background:none;padding:0;curs
     <div id="status"><span id="msg">Připraveno.</span><div id="bar"><i></i></div><button class="icon" id="cancelBtn" style="display:none">Zrušit</button></div>
   </aside>
 </main>
+
+<div id="tmSheet">
+  <div class="shHead"><b>🕒 Časování</b><div class="seg" id="tmMode"><button data-v="word">Slovo</button><button data-v="page">Celý titulek</button></div></div>
+  <div class="shRow"><span class="nb" id="tmPrev"></span><div id="tmBar"><div id="tmSel"><i class="h" data-h="l"></i><i class="h" data-h="r"></i></div><div id="tmPh"></div></div><span class="nb" id="tmNext"></span></div>
+  <div id="tmName"></div>
+  <div class="shRow2"><button class="icon" id="tmPlay">▶</button><span id="tmTime"></span><span style="width:44px"></span></div>
+  <p class="hint" style="text-align:center;margin-bottom:12px">Táhni bílá táhla = začátek a konec. Táhni prostředek = posun celého.</p>
+  <div class="shBtns"><button id="tmCancel">Zrušit</button><button class="primary" id="tmOk">Použít</button></div>
+</div>
 
 <div id="done">
   <div class="box">
@@ -563,15 +599,155 @@ function previewLoop(){
     if(el){ el.classList.add('on'); if(!vid.paused) el.scrollIntoView({ block:'nearest' }); }
   }
   if(vid.duration){ $('seek').value = Math.round(t / vid.duration * 1000); $('tm').textContent = fmt(t) + ' / ' + fmt(vid.duration); }
+  tlTick(t);
+  if(playRange && (t >= playRange.e || vid.paused)){ if(!vid.paused) vid.pause(); playRange = null; $('tmPlay').textContent = '▶'; }
+  if(sheet) $('tmPh').style.left = (clamp01((t - sheet.winS) / (sheet.winE - sheet.winS)) * 100) + '%';
   requestAnimationFrame(previewLoop);
 }
+
+/* ================= časová osa ================= */
+const PX = 170, tlEl = $('tl'), tlTrack = $('tlTrack');
+let tlChips = [], tlActive = null, playRange = null;
+function renderTimeline(){
+  tlEl.style.display = file ? 'block' : 'none';
+  tlTrack.textContent = ''; tlChips = []; tlActive = null;
+  pages.forEach((pg, pi) => {
+    if(!pg.length) return;
+    const g = document.createElement('div'); g.className = 'tlp';
+    g.style.left = (pageStart(pg) * PX - 4) + 'px'; g.style.width = ((pageEnd(pg) - pageStart(pg)) * PX + 8) + 'px';
+    tlTrack.appendChild(g);
+    pg.forEach((w, wi) => {
+      const c = document.createElement('div'); c.className = 'tlw';
+      c.style.left = (w.start * PX + 1) + 'px'; c.style.width = Math.max(4, (w.end - w.start) * PX - 2) + 'px';
+      c.textContent = shown(w.text) || w.text; c.dataset.p = pi; c.dataset.w = wi;
+      tlTrack.appendChild(c); tlChips.push({ c, w });
+    });
+  });
+}
+function tlTick(t){
+  if(tlEl.style.display === 'none') return;
+  tlTrack.style.transform = `translateX(${tlEl.clientWidth / 2 - t * PX}px)`;
+  let a = null;
+  for(const x of tlChips) if(t >= x.w.start && t < x.w.end){ a = x; break; }
+  if(a !== tlActive){ if(tlActive) tlActive.c.classList.remove('on'); if(a) a.c.classList.add('on'); tlActive = a; }
+}
+let tlDrag = null;
+tlEl.addEventListener('pointerdown', e => {
+  const chip = e.target.closest('.tlw');
+  tlDrag = { x: e.clientX, t0: vid.currentTime, moved: false, chip };
+  tlEl.setPointerCapture(e.pointerId);
+});
+tlEl.addEventListener('pointermove', e => {
+  if(!tlDrag) return;
+  const dx = e.clientX - tlDrag.x;
+  if(!tlDrag.moved && Math.abs(dx) > 6){ tlDrag.moved = true; vid.pause(); }
+  if(tlDrag.moved) vid.currentTime = Math.max(0, Math.min(vid.duration || 0, tlDrag.t0 - dx / PX));
+});
+const tlEnd = () => {
+  if(!tlDrag) return;
+  const d = tlDrag; tlDrag = null;
+  if(!d.moved && d.chip) openSheet(+d.chip.dataset.p, +d.chip.dataset.w);
+};
+tlEl.addEventListener('pointerup', tlEnd); tlEl.addEventListener('pointercancel', () => tlDrag = null);
+
+/* ================= okno Časování ================= */
+let sheet = null;
+const fmt1 = s => { s = Math.max(0, s || 0); const m = Math.floor(s / 60), r = s - m * 60; return m + ':' + (r < 10 ? '0' : '') + r.toFixed(1); };
+function openSheet(pi, wi){
+  vid.pause();
+  sheet = { pi, wi, mode: 'word', backup: JSON.stringify(pages) };
+  setupSheet();
+  $('tmSheet').classList.add('on');
+}
+function setupSheet(){
+  const S = sheet, pg = pages[S.pi], flat = allWords();
+  let words, prevItem, nextItem, prevW, nextW, name, prevName, nextName;
+  if(S.mode === 'word'){
+    const w = pg[S.wi]; words = [w];
+    const k = flat.indexOf(w); prevW = flat[k-1] || null; nextW = flat[k+1] || null;
+    name = w.text; prevName = prevW ? prevW.text : ''; nextName = nextW ? nextW.text : '';
+  } else {
+    words = pg;
+    const pp = pages[S.pi-1], np = pages[S.pi+1];
+    prevW = pp ? pp[pp.length-1] : null; nextW = np ? np[0] : null;
+    name = pageText(pg).replace(/\/ /g, ''); prevName = pp ? pageText(pp).replace(/\/ /g, '') : ''; nextName = np ? pageText(np).replace(/\/ /g, '') : '';
+  }
+  const s = words[0].start, e = words[words.length-1].end, dur = vid.duration || e + 2;
+  S.words = words; S.prevW = prevW; S.nextW = nextW;
+  S.orig = words.map(w => [w.start, w.end]); S.os = s; S.oe = e;
+  S.prevEnd = prevW ? prevW.end : 0; S.nextStart = nextW ? nextW.start : 0;
+  S.lo = prevW ? prevW.start + 0.05 : 0;
+  S.hi = nextW ? nextW.end - 0.05 : dur;
+  S.minD = S.mode === 'word' ? 0.05 : 0.2;
+  S.winS = prevW ? prevW.start : Math.max(0, s - 1.5);
+  S.winE = nextW ? nextW.end : Math.min(dur, e + 1.5);
+  if(S.winE - S.winS < 0.5) S.winE = S.winS + 0.5;
+  S.s = s; S.e = e;
+  $('tmPrev').textContent = prevName; $('tmNext').textContent = nextName; $('tmName').textContent = name;
+  document.querySelectorAll('#tmMode button').forEach(b => b.classList.toggle('on', b.dataset.v === S.mode));
+  drawSheet();
+}
+function drawSheet(){
+  const S = sheet, span = S.winE - S.winS;
+  const sel = $('tmSel');
+  sel.style.left = ((S.s - S.winS) / span * 100) + '%';
+  sel.style.width = ((S.e - S.s) / span * 100) + '%';
+  $('tmTime').textContent = fmt1(S.s) + ' – ' + fmt1(S.e);
+}
+function applyRange(s, e){
+  const S = sheet; S.s = s; S.e = e;
+  if(S.words.length === 1){ S.words[0].start = s; S.words[0].end = e; }
+  else {
+    const k = (e - s) / Math.max(0.001, S.oe - S.os);
+    S.words.forEach((w, i) => { w.start = s + (S.orig[i][0] - S.os) * k; w.end = s + (S.orig[i][1] - S.os) * k; });
+  }
+  if(S.prevW) S.prevW.end = Math.min(S.prevEnd, s);
+  if(S.nextW) S.nextW.start = Math.max(S.nextStart, e);
+  drawSheet(); renderTimeline();
+}
+let shDrag = null;
+$('tmBar').addEventListener('pointerdown', e => {
+  if(!sheet) return;
+  const h = e.target.closest('.h'), onSel = e.target.closest('#tmSel');
+  if(!h && !onSel) return;
+  shDrag = { x: e.clientX, s0: sheet.s, e0: sheet.e, kind: h ? h.dataset.h : 'm', w: $('tmBar').clientWidth };
+  $('tmBar').setPointerCapture(e.pointerId); vid.pause(); playRange = null; e.preventDefault();
+});
+$('tmBar').addEventListener('pointermove', e => {
+  if(!shDrag) return;
+  const S = sheet, dt = (e.clientX - shDrag.x) / shDrag.w * (S.winE - S.winS);
+  let s = shDrag.s0, en = shDrag.e0;
+  if(shDrag.kind === 'l') s = Math.max(S.lo, Math.min(en - S.minD, s + dt));
+  else if(shDrag.kind === 'r') en = Math.min(S.hi, Math.max(s + S.minD, en + dt));
+  else { const d = Math.max(S.lo - s, Math.min(S.hi - en, dt)); s += d; en += d; }
+  applyRange(s, en);
+  vid.currentTime = shDrag.kind === 'r' ? Math.max(s, en - 0.03) : s + 0.01;
+});
+const shEnd = () => { shDrag = null; };
+$('tmBar').addEventListener('pointerup', shEnd); $('tmBar').addEventListener('pointercancel', shEnd);
+document.querySelectorAll('#tmMode button').forEach(b => b.onclick = () => { if(!sheet || sheet.mode === b.dataset.v) return; sheet.mode = b.dataset.v; setupSheet(); });
+$('tmPlay').onclick = () => {
+  if(!sheet) return;
+  if(playRange){ vid.pause(); return; }
+  playRange = { e: sheet.e }; vid.currentTime = sheet.s; vid.play(); $('tmPlay').textContent = '❚❚';
+};
+function closeSheet(){ sheet = null; playRange = null; vid.pause(); $('tmSheet').classList.remove('on'); }
+$('tmCancel').onclick = () => { if(!sheet) return; pages = JSON.parse(sheet.backup); closeSheet(); changed(); };
+$('tmOk').onclick = () => {
+  if(!sheet) return;
+  const changedAny = sheet.backup !== JSON.stringify(pages);
+  if(changedAny){ hist.push(sheet.backup); if(hist.length > 60) hist.shift(); $('undoBtn').disabled = false; }
+  closeSheet(); changed();
+  if(changedAny) status('Časování uložené.');
+};
+
 requestAnimationFrame(previewLoop);
 window.addEventListener('resize', () => { applySplit(); fitStage(); });
 
 /* tažení hranice mezi videem a panelem (mobil) */
 const grip = $('grip'), mainEl = document.querySelector('main');
 let stageH = store.get('split', 0);
-function splitLimits(){ const mh = mainEl.clientHeight; return [110, Math.max(130, mh - 30 - 140)]; }
+function splitLimits(){ const mh = mainEl.clientHeight; return [110, Math.max(130, mh - 30 - 62 - 140)]; }
 function applySplit(){
   if(!stageH || window.innerWidth > 820){ mainEl.style.removeProperty('--stageH'); return; }
   const [lo, hi] = splitLimits(); stageH = Math.max(lo, Math.min(hi, stageH));
@@ -616,7 +792,6 @@ function changed(){
 const pageText = pg => pg.map((w, k) => (k && w.nl ? '/ ' : '') + w.text).join(' ');
 
 /* ================= časování ================= */
-let openTm = -1;
 const flatWords = () => pages.flat();
 // po posunu slov k0..k1: předchozí slovo se zkrátí, další slova se podle potřeby posunou dopředu (délky zůstanou)
 function settleBlock(k0, k1){
@@ -652,27 +827,9 @@ function setWordStart(w, s){
   const k = flatWords().indexOf(w);
   settleBlock(k, k); changed();
 }
-function timingPanel(i){
-  const pg = pages[i], pn = document.createElement('div'); pn.className = 'tmp';
-  const h = document.createElement('p'); h.className = 'hint';
-  h.innerHTML = 'Pusť video, <b>zastav ho přesně v okamžiku, kdy má slovo začít</b>, a klepni na to slovo. Pod slovem je jeho aktuální čas.';
-  const chips = document.createElement('div'); chips.className = 'chips';
-  pg.forEach(w => {
-    const b = document.createElement('button'); b.type = 'button';
-    b.innerHTML = '<span></span><small></small>'; b.firstChild.textContent = shown(w.text) || w.text; b.lastChild.textContent = w.start.toFixed(2).replace('.', ',') + ' s';
-    b.onclick = () => { vid.pause(); const t = vid.currentTime; setWordStart(w, t); status(`Slovo „${w.text}“ teď začíná v ${t.toFixed(2).replace('.', ',')} s.`); };
-    chips.appendChild(b);
-  });
-  const nud = document.createElement('div'); nud.className = 'nud'; nud.append('Celý titulek:');
-  for(const d of [-0.1, 0.1]){
-    const b = document.createElement('button'); b.className = 'mini'; b.textContent = (d < 0 ? '−0,1' : '+0,1') + ' s';
-    b.onclick = () => shiftPage(i, d); nud.appendChild(b);
-  }
-  pn.append(h, chips, nud); return pn;
-}
-document.querySelectorAll('#shiftSeg button').forEach(b => b.onclick = () => shiftAll(+b.dataset.d));
 
 function renderPageList(){
+  renderTimeline();
   const box = $('pages'), pane = $('tab-text'), keep = pane.scrollTop;
   box.textContent = '';
   if(!pages.length){
@@ -692,10 +849,7 @@ function renderPageList(){
     inp.onkeydown = e => { if(e.key === 'Enter') inp.blur(); };
     const dn = document.createElement('button'); dn.className = 'mv'; dn.textContent = '↓'; dn.title = 'Poslední slovo do titulku pod';
     dn.disabled = i === pages.length - 1 && pg.length < 2; dn.onclick = () => moveDown(i);
-    const tb = document.createElement('button'); tb.className = 'mv' + (openTm === i ? ' on' : ''); tb.textContent = '⏱'; tb.title = 'Časování slov';
-    tb.onclick = () => { openTm = openTm === i ? -1 : i; vid.pause(); renderPageList(); };
-    row.append(t, up, inp, dn, tb); box.appendChild(row);
-    if(openTm === i) box.appendChild(timingPanel(i));
+    row.append(t, up, inp, dn); box.appendChild(row);
   });
   pane.scrollTop = keep;
 }
@@ -1183,7 +1337,7 @@ $('saveBtn').onclick = async () => {
 };
 
 // pro automatický test
-window.__tk = { shiftAll, shiftPage, setWordStart, syncTranscript, setWords, exportVideo, applyStyle, moveUp, moveDown, editPage, applyFixes,
+window.__tk = { openSheet, applyRange: (s,e)=>applyRange(s,e), get sheet(){ return sheet; }, syncTranscript, setWords, exportVideo, applyStyle, moveUp, moveDown, editPage, applyFixes,
   get pages(){ return pages; }, get outFile(){ return outFile; }, st, BUILTIN };
 </script>
 </body>
