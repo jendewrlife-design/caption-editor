@@ -101,6 +101,12 @@ input[type=color]{width:30px;height:30px;border:0;background:none;padding:0;curs
 #done video{width:100%;max-height:55vh;border-radius:12px;background:#000}
 #done .row button{flex:1}
 #grip{display:none}
+.tmp{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px 10px;margin:-2px 0 6px}
+.tmp .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tmp .chips button{padding:7px 10px;font-size:13px;border-radius:8px;background:var(--panel2);display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.2}
+.tmp .chips button small{color:var(--muted);font-size:11px;font-weight:600}
+.tmp .nud{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+.pg .mv.on{color:var(--accent)}
 #stage.tiny #tm,#stage.tiny #seek{display:none}
 #stage.tiny #controls{padding:4px}
 @media (max-width:820px){
@@ -159,6 +165,11 @@ input[type=color]{width:30px;height:30px;border:0;background:none;padding:0;curs
         <button class="mini" id="undoBtn" disabled title="Vrátit poslední změnu">↶ Zpět</button>
       </div>
       <p class="hint" style="margin-bottom:10px"><b>↑</b> pošle první slovo do titulku nad, <b>↓</b> poslední slovo do titulku pod. Napiš <b>/</b> mezi slova a od toho místa začne nový řádek.</p>
+      <div class="field" style="margin-bottom:10px">
+        <label>Posun všech titulků</label>
+        <div class="seg" id="shiftSeg"><button data-d="-0.2">−0,2 s</button><button data-d="-0.1">−0,1 s</button><button data-d="0.1">+0,1 s</button><button data-d="0.2">+0,2 s</button></div>
+        <p class="hint" style="margin-top:6px">+ = titulky naskočí později, − = dřív. Klepni víckrát, když je potřeba. Jednotlivé slovo časuješ tlačítkem <b>⏱</b> u titulku.</p>
+      </div>
       <div id="pages"><p class="hint">Po nahrání videa se tu objeví titulky.</p></div>
     </div>
 
@@ -604,6 +615,63 @@ function changed(){
 
 const pageText = pg => pg.map((w, k) => (k && w.nl ? '/ ' : '') + w.text).join(' ');
 
+/* ================= časování ================= */
+let openTm = -1;
+const flatWords = () => pages.flat();
+// po posunu slov k0..k1: předchozí slovo se zkrátí, další slova se podle potřeby posunou dopředu (délky zůstanou)
+function settleBlock(k0, k1){
+  const f = flatWords(), mv = (j, d) => { f[j].start += d; f[j].end += d; };
+  if(k0 > 0){
+    const p = f[k0-1];
+    if(f[k0].start < p.start + 0.05){ const d = p.start + 0.05 - f[k0].start; for(let j = k0; j <= k1; j++) mv(j, d); }
+    if(p.end > f[k0].start) p.end = Math.max(p.start + 0.03, f[k0].start);
+  }
+  for(let j = k1 + 1; j < f.length; j++){
+    if(f[j].start < f[j-1].end) mv(j, f[j-1].end - f[j].start); else break;
+  }
+}
+function shiftAll(delta){
+  const f = flatWords(); if(!f.length) return;
+  delta = Math.max(delta, -f[0].start);
+  snapshot();
+  f.forEach(w => { w.start += delta; w.end += delta; });
+  changed();
+}
+function shiftPage(i, delta){
+  const pg = pages[i]; if(!pg || !pg.length) return;
+  delta = Math.max(delta, -pg[0].start);
+  snapshot();
+  const f = flatWords(), k0 = f.indexOf(pg[0]), k1 = k0 + pg.length - 1;
+  pg.forEach(w => { w.start += delta; w.end += delta; });
+  settleBlock(k0, k1); changed(); vid.currentTime = pageStart(pages[i]) + 0.01;
+}
+function setWordStart(w, s){
+  snapshot();
+  const d = Math.max(0.05, w.end - w.start);
+  w.start = Math.max(0, s); w.end = w.start + d;
+  const k = flatWords().indexOf(w);
+  settleBlock(k, k); changed();
+}
+function timingPanel(i){
+  const pg = pages[i], pn = document.createElement('div'); pn.className = 'tmp';
+  const h = document.createElement('p'); h.className = 'hint';
+  h.innerHTML = 'Pusť video, <b>zastav ho přesně v okamžiku, kdy má slovo začít</b>, a klepni na to slovo. Pod slovem je jeho aktuální čas.';
+  const chips = document.createElement('div'); chips.className = 'chips';
+  pg.forEach(w => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.innerHTML = '<span></span><small></small>'; b.firstChild.textContent = shown(w.text) || w.text; b.lastChild.textContent = w.start.toFixed(2).replace('.', ',') + ' s';
+    b.onclick = () => { vid.pause(); const t = vid.currentTime; setWordStart(w, t); status(`Slovo „${w.text}“ teď začíná v ${t.toFixed(2).replace('.', ',')} s.`); };
+    chips.appendChild(b);
+  });
+  const nud = document.createElement('div'); nud.className = 'nud'; nud.append('Celý titulek:');
+  for(const d of [-0.1, 0.1]){
+    const b = document.createElement('button'); b.className = 'mini'; b.textContent = (d < 0 ? '−0,1' : '+0,1') + ' s';
+    b.onclick = () => shiftPage(i, d); nud.appendChild(b);
+  }
+  pn.append(h, chips, nud); return pn;
+}
+document.querySelectorAll('#shiftSeg button').forEach(b => b.onclick = () => shiftAll(+b.dataset.d));
+
 function renderPageList(){
   const box = $('pages'), pane = $('tab-text'), keep = pane.scrollTop;
   box.textContent = '';
@@ -624,7 +692,10 @@ function renderPageList(){
     inp.onkeydown = e => { if(e.key === 'Enter') inp.blur(); };
     const dn = document.createElement('button'); dn.className = 'mv'; dn.textContent = '↓'; dn.title = 'Poslední slovo do titulku pod';
     dn.disabled = i === pages.length - 1 && pg.length < 2; dn.onclick = () => moveDown(i);
-    row.append(t, up, inp, dn); box.appendChild(row);
+    const tb = document.createElement('button'); tb.className = 'mv' + (openTm === i ? ' on' : ''); tb.textContent = '⏱'; tb.title = 'Časování slov';
+    tb.onclick = () => { openTm = openTm === i ? -1 : i; vid.pause(); renderPageList(); };
+    row.append(t, up, inp, dn, tb); box.appendChild(row);
+    if(openTm === i) box.appendChild(timingPanel(i));
   });
   pane.scrollTop = keep;
 }
@@ -1112,7 +1183,7 @@ $('saveBtn').onclick = async () => {
 };
 
 // pro automatický test
-window.__tk = { syncTranscript, setWords, exportVideo, applyStyle, moveUp, moveDown, editPage, applyFixes,
+window.__tk = { shiftAll, shiftPage, setWordStart, syncTranscript, setWords, exportVideo, applyStyle, moveUp, moveDown, editPage, applyFixes,
   get pages(){ return pages; }, get outFile(){ return outFile; }, st, BUILTIN };
 </script>
 </body>
