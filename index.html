@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&family=Poppins:wght@800&family=Inter:wght@400;600;700;800&family=Nunito:wght@900&family=Rubik:wght@800&family=Oswald:wght@700&family=Anton&family=Roboto:wght@900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Poppins:wght@400;700;800&family=Inter:wght@400;600;700;800&family=Nunito:wght@400;700;900&family=Rubik:wght@400;700;800&family=Oswald:wght@400;700&family=Anton&family=Roboto:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#0b0b0f;--panel:#15151c;--panel2:#1d1d26;--line:#2a2a36;
@@ -74,6 +74,8 @@ input[type=color]{width:30px;height:30px;border:0;background:none;padding:0;curs
 .chip .x.sure{background:var(--danger);color:#fff}
 .chip.builtin{padding-right:0}
 .chip.builtin .n{padding-right:12px}
+#trText{width:100%;min-height:52vh;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);font:15px/1.6 Inter,sans-serif;resize:vertical}
+.trbar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
 #saveRow{display:none;gap:6px;margin-bottom:10px}
 #saveRow input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--text);font:14px Inter,sans-serif}
 #pages{display:flex;flex-direction:column;gap:6px}
@@ -134,6 +136,7 @@ input[type=color]{width:30px;height:30px;border:0;background:none;padding:0;curs
   <aside>
     <div class="tabs">
       <button class="on" data-tab="text">Text</button>
+      <button data-tab="tr">Přepis</button>
       <button data-tab="style">Styl</button>
       <button data-tab="set">Nastavení</button>
     </div>
@@ -151,6 +154,17 @@ input[type=color]{width:30px;height:30px;border:0;background:none;padding:0;curs
       <div id="pages"><p class="hint">Po nahrání videa se tu objeví titulky.</p></div>
     </div>
 
+    <!-- PŘEPIS -->
+    <div class="pane" id="tab-tr">
+      <p class="hint" style="margin-bottom:10px">Celý přepis na jednom místě. Cokoli tu přepíšeš, se samo přenese do titulků ve videu na správné místo. Odstavce si můžeš libovolně upravit, nemají vliv na titulky.</p>
+      <div class="trbar">
+        <button class="mini primary" id="trCopy">Kopírovat celý přepis</button>
+        <button class="mini" id="trUndo" title="Vrátit poslední změnu">↶ Zpět</button>
+        <span class="hint" id="trCount"></span>
+      </div>
+      <textarea id="trText" spellcheck="false" placeholder="Po nahrání videa se tu objeví celý přepis."></textarea>
+    </div>
+
     <!-- STYL -->
     <div class="pane" id="tab-style">
       <div class="group">
@@ -163,6 +177,8 @@ input[type=color]{width:30px;height:30px;border:0;background:none;padding:0;curs
       <div class="group">
         <div class="gtitle">Písmo</div>
         <div class="field"><select id="font"></select></div>
+        <div class="field"><label>Tloušťka písma</label><div class="seg" id="weightSeg"><button data-v="regular">Normální</button><button data-v="bold">Tučné</button><button data-v="black">Extra tučné</button></div></div>
+        <div class="toggle">Kurzíva <input type="checkbox" id="italic"></div>
         <div class="field"><label>Barva textu</label><div class="swatches" id="txSw"></div></div>
         <div class="field"><label>Velikost</label><div class="row"><input type="range" id="size" min="4" max="12" step="0.25"><output id="sizeO"></output></div></div>
         <div class="field"><label>Výška na videu</label><div class="row"><input type="range" id="pos" min="8" max="85"><output id="posO"></output></div></div>
@@ -184,6 +200,7 @@ input[type=color]{width:30px;height:30px;border:0;background:none;padding:0;curs
       <div class="group">
         <div class="gtitle">Obrys a stín</div>
         <div class="field"><label>Obrys</label><div class="row"><input type="range" id="outline" min="0" max="30"><output id="outlineO"></output></div></div>
+        <div class="toggle boxonly">Obrys i v boxu <input type="checkbox" id="boxOutline"></div>
         <div class="field"><label>Barva obrysu</label><div class="swatches" id="olSw"></div></div>
         <div class="field"><label>Stín (záře kolem písma)</label><div class="row"><input type="range" id="shadow" min="0" max="100" step="5"><output id="shadowO"></output></div></div>
       </div>
@@ -260,13 +277,14 @@ const store = {
 
 const FONTS = {
   'Montserrat': { w: 900 }, 'Poppins': { w: 800 }, 'Inter': { w: 800 }, 'Nunito': { w: 900 },
-  'Rubik': { w: 800 }, 'Roboto': { w: 900 }, 'Oswald': { w: 700 }, 'Anton': { w: 400 }
+  'Rubik': { w: 800 }, 'Roboto': { w: 900 }, 'Oswald': { w: 700 }, 'Anton': { w: 400, fixed: true }
 };
 
 const DEFAULT_STYLE = {
   font: 'Montserrat', tx: '#FFFFFF', size: 7.5, pos: 24, lines: 'auto', upper: true, punct: false,
   mode: 'box', hl: '#FFD400', boxOpacity: 100, activeTx: 'auto',
-  outline: 14, outlineColor: '#000000', shadow: 0,
+  outline: 14, outlineColor: '#000000', shadow: 0, boxOutline: true,
+  weight: 'black', italic: false,
   pageAnim: 'pop', wordAnim: 'pop'
 };
 const STYLE_KEYS = Object.keys(DEFAULT_STYLE);
@@ -275,7 +293,7 @@ const BUILTIN = [
   { name: 'Jako Captions', style: { font: 'Poppins', tx: '#F9D84A', size: 6.5, pos: 30, lines: 'auto', upper: false, punct: false,
       mode: 'box', hl: '#3A3A3A', boxOpacity: 75, activeTx: 'same', outline: 0, outlineColor: '#000000', shadow: 70,
       pageAnim: 'none', wordAnim: 'slide' } },
-  { name: 'Žlutý box', style: { ...DEFAULT_STYLE } }
+  { name: 'Žlutý box', style: { ...DEFAULT_STYLE, boxOutline: false } }
 ];
 
 const st = Object.assign({}, DEFAULT_STYLE, store.get('style', {}));
@@ -327,12 +345,13 @@ function shown(text){
   if(!st.punct) t = t.replace(/[.,;:…!?]+$/u, '').replace(/^[„"“]+|[“"”]+$/gu, '');
   return st.upper ? t.toLocaleUpperCase('cs') : t;
 }
-const fontStr = fs => `${(FONTS[st.font]||FONTS.Montserrat).w} ${fs}px "${st.font}", "Arial Black", sans-serif`;
+const fontWeight = () => { const f = FONTS[st.font] || FONTS.Montserrat; if(f.fixed) return f.w; return st.weight === 'regular' ? 400 : st.weight === 'bold' ? 700 : f.w; };
+const fontStr = fs => `${st.italic ? 'italic ' : ''}${fontWeight()} ${fs}px "${st.font}", "Arial Black", sans-serif`;
 
 /* ================= KRESLENÍ (stejné pro náhled i export) ================= */
 const layoutCache = new Map();
 function layout(ctx, page, W){
-  const key = page.map(w => (w.nl?'/':'') + w.text).join('\u0001') + '|' + W + '|' + [st.size, st.upper, st.punct, st.font, st.lines].join(',');
+  const key = page.map(w => (w.nl?'/':'') + w.text).join('\u0001') + '|' + W + '|' + [st.size, st.upper, st.punct, st.font, st.lines, st.weight, st.italic].join(',');
   let L = layoutCache.get(key);
   if(L) return L;
   let fs = W * st.size / 100;
@@ -470,7 +489,7 @@ function drawCaptions(ctx, t, W, H){
       const s = wordScale(it);
       if(s !== 1){ const cx = it.x + it.width/2, cyy = y - capH/2; ctx.translate(cx, cyy); ctx.scale(s, s); ctx.translate(-cx, -cyy); }
       const inBox = isA && st.mode === 'box';
-      const useOutline = st.outline > 0 && !(inBox && st.boxOpacity >= 55);
+      const useOutline = st.outline > 0 && !(inBox && !st.boxOutline && st.boxOpacity >= 55);
       const useShadow = shadowOn && !(inBox && st.boxOpacity >= 90);
       if(useShadow){
         ctx.shadowColor = `rgba(0,0,0,${Math.min(0.95, 0.45 + st.shadow/200)})`;
@@ -493,8 +512,7 @@ function drawCaptions(ctx, t, W, H){
 }
 
 async function ensureFont(){
-  const f = FONTS[st.font] || FONTS.Montserrat;
-  try{ await document.fonts.load(`${f.w} 40px "${st.font}"`, 'AÁČĎÉĚÍŇÓŘŠŤÚŮÝŽaáčďéěíňóřšťúůýž'); }catch{}
+  try{ await document.fonts.load(`${fontWeight()} 40px "${st.font}"`, 'AÁČĎÉĚÍŇÓŘŠŤÚŮÝŽaáčďéěíňóřšťúůýž'); }catch{}
   layoutCache.clear();
 }
 
@@ -547,6 +565,7 @@ function changed(){
   layoutCache.clear(); currentPage = -1;
   renderPageList();
   $('exportBtn').disabled = !pages.length;
+  refreshTranscript();
 }
 
 const pageText = pg => pg.map((w, k) => (k && w.nl ? '/ ' : '') + w.text).join(' ');
@@ -612,6 +631,118 @@ function editPage(i, value){
   changed();
 }
 
+/* ================= celý přepis ================= */
+const trBox = $('trText');
+let trSyncing = false, trSnap = false, trTimer = null, trDirty = false;
+function transcriptText(){
+  const ws = allWords(), paras = []; let cur = [];
+  ws.forEach((w, i) => {
+    const prev = ws[i-1];
+    if(cur.length && prev && (w.start - prev.end > 1.2 || (/[.!?…]$/.test(prev.text) && cur.length >= 30))){ paras.push(cur.join(' ')); cur = []; }
+    cur.push(w.text);
+  });
+  if(cur.length) paras.push(cur.join(' '));
+  return paras.join('\n\n');
+}
+const trTokens = v => v.split(/\s+/).filter(t => t && t !== '/');
+function trCount(){ const n = trTokens(trBox.value).length; $('trCount').textContent = n ? n + ' slov' : ''; }
+function refreshTranscript(){
+  if(trSyncing || document.activeElement === trBox) return;
+  trBox.value = transcriptText(); trCount();
+}
+const trNorm = t => t.toLocaleLowerCase('cs').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+
+// přenese upravený přepis do titulků: nezměněná slova si drží čas, nová dostanou čas po slově, které nahradila
+function syncTranscript(){
+  clearTimeout(trTimer);
+  if(!trDirty) return; trDirty = false;
+  const toks = trTokens(trBox.value);
+  const old = []; pages.forEach((pg, pi) => pg.forEach(w => old.push({ w, p: pi })));
+  if(!old.length || !toks.length) return;
+  const n = old.length, m = toks.length;
+  const a = old.map(o => trNorm(o.w.text)), b = toks.map(trNorm);
+
+  // LCS (nejdřív odřízneme shodný začátek a konec)
+  let pre = 0; while(pre < n && pre < m && a[pre] === b[pre]) pre++;
+  let suf = 0; while(suf < n - pre && suf < m - pre && a[n-1-suf] === b[m-1-suf]) suf++;
+  const N = n - pre - suf, M = m - pre - suf;
+  const match = new Array(m).fill(-1);
+  for(let k = 0; k < pre; k++) match[k] = k;
+  for(let k = 0; k < suf; k++) match[m-1-k] = n-1-k;
+  if(N > 0 && M > 0){
+    const W = M + 1, dp = new Uint16Array((N + 1) * W);
+    for(let i = N - 1; i >= 0; i--) for(let j = M - 1; j >= 0; j--)
+      dp[i*W + j] = a[pre+i] === b[pre+j] ? dp[(i+1)*W + j+1] + 1 : Math.max(dp[(i+1)*W + j], dp[i*W + j+1]);
+    let i = 0, j = 0;
+    while(i < N && j < M){
+      if(a[pre+i] === b[pre+j]){ match[pre+j] = pre+i; i++; j++; }
+      else if(dp[(i+1)*W + j] >= dp[i*W + j+1]) i++; else j++;
+    }
+  }
+
+  const res = new Array(m).fill(null);
+  for(let j = 0; j < m; j++) if(match[j] >= 0){ const o = old[match[j]]; res[j] = { ...o.w, text: toks[j], p: o.p }; }
+  let changedN = 0;
+  let j = 0;
+  while(j < m){
+    if(res[j]){ if(res[j].text !== old[match[j]].w.text) changedN++; j++; continue; }
+    let j2 = j; while(j2 < m && !res[j2]) j2++;
+    const pj = j - 1, nj = j2;                       // nový index předchozího / dalšího shodného slova
+    const pi = pj >= 0 ? match[pj] : -1, ni = nj < m ? match[nj] : n;
+    const oldSeg = old.slice(pi + 1, ni), cnt = j2 - j;
+    changedN += cnt;
+    let s0, s1;
+    if(oldSeg.length){ s0 = oldSeg[0].w.start; s1 = oldSeg[oldSeg.length-1].w.end; }
+    else { s0 = pj >= 0 ? res[pj].end : (nj < m ? res[nj].start : 0); s1 = nj < m ? res[nj].start : s0; }
+    if(oldSeg.length === cnt){
+      for(let k = 0; k < cnt; k++){ const o = oldSeg[k]; res[j+k] = { ...o.w, text: toks[j+k], nl: false, p: o.p }; }
+    } else {
+      const need = cnt * 0.12;
+      if(s1 - s0 < need){                                   // není kam slova dát → půjčíme čas od sousedů
+        const prev = pj >= 0 ? res[pj] : null, next = nj < m ? res[nj] : null;
+        let lack = need - (s1 - s0);
+        if(prev){ const take = Math.min(lack, (prev.end - prev.start) * 0.4); prev.end -= take; s0 = oldSeg.length ? s0 : prev.end; if(!oldSeg.length) s1 = Math.max(s1, s0); lack -= take; }
+        if(next && lack > 0){ const take = Math.min(lack, (next.end - next.start) * 0.4); next.start += take; if(!oldSeg.length) s1 = next.start; }
+        if(s1 - s0 < need) s1 = s0 + need;
+      }
+      const total = toks.slice(j, j2).reduce((x, t) => x + t.length + 1, 0);
+      let acc = s0;
+      for(let k = 0; k < cnt; k++){
+        const d = (s1 - s0) * (toks[j+k].length + 1) / total;
+        const pp = oldSeg.length ? oldSeg[Math.min(oldSeg.length-1, Math.floor(k * oldSeg.length / cnt))].p : (pj >= 0 ? res[pj].p : (nj < m ? res[nj].p : 0));
+        res[j+k] = { text: toks[j+k], nl: false, start: acc, end: acc + d, p: pp }; acc += d;
+      }
+    }
+    j = j2;
+  }
+
+  // zpět do titulků – stejné rozdělení jako dřív, jen nové/nahrazené slova padnou k sousedům
+  const out = [];
+  for(const w of res){
+    const { p, ...word } = w;
+    if(out.length && out[out.length-1].p === p) out[out.length-1].ws.push(word); else out.push({ p, ws: [word] });
+  }
+  let np = [];
+  for(const g of out){
+    if(g.ws.length > wpp + 1){ g.ws.forEach(w => w.nl = false); np.push(...autoPages(g.ws)); } else { g.ws[0].nl = false; np.push(g.ws); }
+  }
+  if(!trSnap){ snapshot(); trSnap = true; }
+  pages = np;
+  trSyncing = true; changed(); trSyncing = false;
+  if(changedN) status(`Přepis přenesený do titulků (${changedN} ${changedN === 1 ? 'slovo' : 'slov'} změněno).`);
+}
+trBox.oninput = () => { trDirty = true; trCount(); clearTimeout(trTimer); trTimer = setTimeout(syncTranscript, 800); };
+trBox.onblur = () => { syncTranscript(); trSnap = false; refreshTranscript(); };
+$('trUndo').onclick = () => { trBox.blur(); $('undoBtn').click(); };
+$('trCopy').onclick = async () => {
+  const txt = trBox.value; if(!txt.trim()) return;
+  let ok = false;
+  try{ await navigator.clipboard.writeText(txt); ok = true; }catch{}
+  if(!ok){ trBox.select(); try{ ok = document.execCommand('copy'); }catch{} }
+  const b = $('trCopy'), old = b.textContent; b.textContent = ok ? 'Zkopírováno ✓' : 'Nepovedlo se – označ a zkopíruj ručně';
+  setTimeout(() => b.textContent = old, 1800);
+};
+
 $('wpp').value = wpp; $('wppO').textContent = wpp;
 $('wpp').oninput = e => {
   wpp = +e.target.value; $('wppO').textContent = wpp; store.set('wpp', wpp);
@@ -647,9 +778,9 @@ fontSel.onchange = async () => { st.font = fontSel.value; saveStyle(); await ens
 function saveStyle(){ store.set('style', st); layoutCache.clear(); syncStyleUI(); }
 function syncStyleUI(){
   const seg = (id, v) => document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('on', b.dataset.v === v));
-  seg('modeSeg', st.mode); seg('linesSeg', st.lines); seg('activeSeg', st.activeTx);
+  seg('modeSeg', st.mode); seg('linesSeg', st.lines); seg('weightSeg', st.weight); seg('activeSeg', st.activeTx);
   for(const k of ['size','pos','outline','shadow','boxOpacity']){ $(k).value = st[k]; $(k+'O').textContent = st[k] + (k === 'boxOpacity' ? ' %' : ''); }
-  for(const k of ['upper','punct']) $(k).checked = st[k];
+  for(const k of ['upper','punct','italic','boxOutline']) $(k).checked = st[k];
   fontSel.value = st.font; $('pageAnim').value = st.pageAnim; $('wordAnim').value = st.wordAnim;
   $('hlLabel').textContent = st.mode === 'color' ? 'Barva aktivního slova' : 'Barva boxu';
   document.querySelectorAll('.boxonly').forEach(e => e.style.display = st.mode === 'box' ? '' : 'none');
@@ -657,10 +788,10 @@ function syncStyleUI(){
   swatches($('hlSw'), HL, 'hl'); swatches($('txSw'), TX, 'tx'); swatches($('olSw'), OL, 'outlineColor');
   renderPresets();
 }
-const bindSeg = (id, prop) => document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => { st[prop] = b.dataset.v; saveStyle(); });
-bindSeg('modeSeg', 'mode'); bindSeg('linesSeg', 'lines'); bindSeg('activeSeg', 'activeTx');
+const bindSeg = (id, prop) => document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => { st[prop] = b.dataset.v; saveStyle(); if(prop === 'weight') ensureFont(); });
+bindSeg('modeSeg', 'mode'); bindSeg('linesSeg', 'lines'); bindSeg('weightSeg', 'weight'); bindSeg('activeSeg', 'activeTx');
 for(const k of ['size','pos','outline','shadow','boxOpacity']) $(k).oninput = e => { st[k] = +e.target.value; saveStyle(); };
-for(const k of ['upper','punct']) $(k).onchange = e => { st[k] = e.target.checked; saveStyle(); };
+for(const k of ['upper','punct','italic','boxOutline']) $(k).onchange = e => { st[k] = e.target.checked; saveStyle(); };
 $('pageAnim').onchange = e => { st.pageAnim = e.target.value; saveStyle(); replayPage(); };
 $('wordAnim').onchange = e => { st.wordAnim = e.target.value; saveStyle(); replayPage(); };
 function replayPage(){ // ukáže animaci na aktuálním titulku
@@ -947,7 +1078,7 @@ $('saveBtn').onclick = async () => {
 };
 
 // pro automatický test
-window.__tk = { setWords, exportVideo, applyStyle, moveUp, moveDown, editPage, applyFixes,
+window.__tk = { syncTranscript, setWords, exportVideo, applyStyle, moveUp, moveDown, editPage, applyFixes,
   get pages(){ return pages; }, get outFile(){ return outFile; }, st, BUILTIN };
 </script>
 </body>
