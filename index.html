@@ -101,6 +101,12 @@ input[type=color]{width:30px;height:30px;border:0;background:none;padding:0;curs
 #done video{width:100%;max-height:55vh;border-radius:12px;background:#000}
 #done .row button{flex:1}
 #grip{display:none}
+.tip{display:none}
+body.tips .tip{display:block}
+button.q{flex:none;width:28px;height:28px;padding:0;border-radius:50%;background:var(--panel2);color:var(--muted);font-size:14px;line-height:1}
+body.tips button.q{background:var(--accent);color:#000}
+.tabs button.q{flex:none;align-self:center;margin:0 8px}
+.shHead .q{margin-right:auto;margin-left:4px}
 #left{display:flex;flex-direction:column;min-height:0;min-width:0}
 #left #stageWrap{flex:1}
 #tl{position:relative;height:62px;flex:none;overflow:hidden;background:var(--panel);border-top:1px solid var(--line);touch-action:none;cursor:grab;display:none;-webkit-user-select:none;user-select:none}
@@ -185,6 +191,7 @@ input[type=color]{width:30px;height:30px;border:0;background:none;padding:0;curs
       <button data-tab="tr">Přepis</button>
       <button data-tab="style">Styl</button>
       <button data-tab="set">Nastavení</button>
+      <button class="q" title="Zobrazit / skrýt nápovědu">?</button>
     </div>
 
     <!-- TEXT -->
@@ -196,13 +203,13 @@ input[type=color]{width:30px;height:30px;border:0;background:none;padding:0;curs
         </div>
         <button class="mini" id="undoBtn" disabled title="Vrátit poslední změnu">↶ Zpět</button>
       </div>
-      <p class="hint" style="margin-bottom:10px"><b>↑</b> pošle první slovo do titulku nad, <b>↓</b> poslední slovo do titulku pod. Napiš <b>/</b> mezi slova a od toho místa začne nový řádek. <b>Časování:</b> klepni na slovo v pásu pod videem.</p>
+      <p class="hint tip" style="margin-bottom:10px"><b>↑</b> pošle první slovo do titulku nad, <b>↓</b> poslední slovo do titulku pod. Napiš <b>/</b> mezi slova a od toho místa začne nový řádek. <b>Časování:</b> klepni na slovo v pásu pod videem.</p>
       <div id="pages"><p class="hint">Po nahrání videa se tu objeví titulky.</p></div>
     </div>
 
     <!-- PŘEPIS -->
     <div class="pane" id="tab-tr">
-      <p class="hint" style="margin-bottom:10px">Celý přepis na jednom místě. Cokoli tu přepíšeš, se samo přenese do titulků ve videu na správné místo. Odstavce si můžeš libovolně upravit, nemají vliv na titulky.</p>
+      <p class="hint tip" style="margin-bottom:10px">Celý přepis na jednom místě. Cokoli tu přepíšeš, se samo přenese do titulků ve videu na správné místo. Odstavce si můžeš libovolně upravit, nemají vliv na titulky.</p>
       <div class="trbar">
         <button class="mini primary" id="trCopy">Kopírovat celý přepis</button>
         <button class="mini" id="trUndo" title="Vrátit poslední změnu">↶ Zpět</button>
@@ -270,25 +277,25 @@ input[type=color]{width:30px;height:30px;border:0;background:none;padding:0;curs
         <div class="field">
           <label>Groq API klíč</label>
           <input type="password" id="key" placeholder="gsk_…" autocomplete="off">
-          <p class="hint" style="margin-top:6px">Uloží se jen v tomhle zařízení. Klíč získáš na console.groq.com/keys.</p>
+          <p class="hint tip" style="margin-top:6px">Uloží se jen v tomhle zařízení. Klíč získáš na console.groq.com/keys.</p>
         </div>
         <div class="field">
           <label>Slovník (jména a slova, co říkáš často)</label>
           <textarea id="vocab" placeholder="Bauhaus, Akulux, Jenda Kazda, stěrka, rozbrus, Makita"></textarea>
-          <p class="hint" style="margin-top:6px">Přepis se podle nich řídí, takže je častěji napíše správně. Platí od dalšího přepisu.</p>
+          <p class="hint tip" style="margin-top:6px">Přepis se podle nich řídí, takže je častěji napíše správně. Platí od dalšího přepisu.</p>
         </div>
         <div class="field">
           <label>Automatické opravy</label>
           <textarea id="fixes" placeholder="Balhouzu = Bauhausu&#10;rozbrusem = rozbrusem"></textarea>
-          <p class="hint" style="margin-top:6px">Jedna oprava na řádek: <b>špatně = správně</b>. Opraví se po každém přepisu samy.</p>
+          <p class="hint tip" style="margin-top:6px">Jedna oprava na řádek: <b>špatně = správně</b>. Opraví se po každém přepisu samy.</p>
         </div>
         <div class="row" style="margin-bottom:14px">
           <button id="fixBtn" disabled style="flex:1">Opravit teď</button>
           <button id="retrBtn" disabled style="flex:1">Přepsat znovu</button>
         </div>
-        <p class="hint">Limit Groq zdarma: zvuk do 25 MB, což je zhruba 13 minut řeči.</p>
+        <p class="hint tip">Limit Groq zdarma: zvuk do 25 MB, což je zhruba 13 minut řeči.</p>
       </div>
-      <p class="hint">Styly, slovník i klíč se ukládají jen v tomhle zařízení. Na iPhonu a Macu je nastavíš zvlášť.</p>
+      <p class="hint tip">Styly, slovník i klíč se ukládají jen v tomhle zařízení. Na iPhonu a Macu je nastavíš zvlášť.</p>
     </div>
 
     <div id="status"><span id="msg">Připraveno.</span><div id="bar"><i></i></div><button class="icon" id="cancelBtn" style="display:none">Zrušit</button></div>
@@ -296,11 +303,11 @@ input[type=color]{width:30px;height:30px;border:0;background:none;padding:0;curs
 </main>
 
 <div id="tmSheet">
-  <div class="shHead"><b>🕒 Časování</b><div class="seg" id="tmMode"><button data-v="word">Slovo</button><button data-v="page">Celý titulek</button></div></div>
+  <div class="shHead"><b>🕒 Časování</b><button class="q" title="Zobrazit / skrýt nápovědu">?</button><div class="seg" id="tmMode"><button data-v="word">Slovo</button><button data-v="page">Celý titulek</button></div></div>
   <div class="shRow"><span class="nb" id="tmPrev"></span><div id="tmBar"><div id="tmSel"><i class="h" data-h="l"></i><i class="h" data-h="r"></i></div><div id="tmPh"></div></div><span class="nb" id="tmNext"></span></div>
   <div id="tmName"></div>
   <div class="shRow2"><button class="icon" id="tmPlay">▶</button><span id="tmTime"></span><span style="width:44px"></span></div>
-  <p class="hint" style="text-align:center;margin-bottom:12px">Táhni bílá táhla = začátek a konec. Táhni prostředek = posun celého.</p>
+  <p class="hint tip" style="text-align:center;margin-bottom:12px">Táhni bílá táhla = začátek a konec. Táhni prostředek = posun celého.</p>
   <div class="shBtns"><button id="tmCancel">Zrušit</button><button class="primary" id="tmOk">Použít</button></div>
 </div>
 
@@ -1100,9 +1107,10 @@ $('presetOk').onclick = () => {
 $('presetName').onkeydown = e => { if(e.key === 'Enter') $('presetOk').click(); if(e.key === 'Escape') closeSave(); };
 
 syncStyleUI(); ensureFont();
+document.querySelectorAll('button.q').forEach(b => b.onclick = e => { e.stopPropagation(); document.body.classList.toggle('tips'); });
 
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+document.querySelectorAll('.tabs button[data-tab]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button[data-tab]').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'tab-' + b.dataset.tab));
 });
 
