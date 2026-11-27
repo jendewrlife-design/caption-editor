@@ -14,11 +14,11 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&family=Poppins:wght@800&family=Inter:wght@400;600;700;800&family=Nunito:wght@900&family=Rubik:wght@800&family=Oswald:wght@700&family=Anton&family=Roboto:wght@900&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#0b0b0f;--panel:#15151c;--panel2:#1d1d26;--line:#2a2a36;
-  --text:#f3f3f6;--muted:#8b8b9a;--accent:#FFD400;--danger:#ff5d5d;--ok:#3ddc84;
+  --text:#f3f3f6;--muted:#8b8b9a;--accent:#FFD400;--danger:#ff5d5d;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
@@ -30,7 +30,8 @@ button{font:600 14px Inter,sans-serif;border:0;border-radius:10px;padding:10px 1
 button.primary{background:var(--accent);color:#000}
 button:disabled{opacity:.35;cursor:default}
 button.icon{padding:8px 10px}
-main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 380px;min-height:0}
+button.mini{padding:6px 9px;font-size:13px;border-radius:8px}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:0}
 #stageWrap{display:flex;align-items:center;justify-content:center;padding:16px;min-height:0;position:relative}
 #stage{position:relative;background:#000;border-radius:14px;overflow:hidden;display:none}
 #stage video,#stage canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -45,27 +46,47 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
 .tabs button.on{color:var(--text);box-shadow:inset 0 -2px var(--accent)}
 .pane{flex:1;overflow:auto;padding:14px 16px;display:none}
 .pane.on{display:block}
-.field{margin-bottom:16px}
-.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:.6px}
-.field input[type=password],.field input[type=text]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text);font:14px Inter,sans-serif}
+.group{border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:14px}
+.group:last-child{border-bottom:0}
+.gtitle{font:800 13px Inter,sans-serif;margin-bottom:10px;color:var(--text)}
+.field{margin-bottom:14px}
+.field label,.lbl{display:block;font-size:11px;color:var(--muted);margin-bottom:6px;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+.field input[type=password],.field input[type=text],.field textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text);font:14px Inter,sans-serif}
+textarea{resize:vertical;min-height:70px;line-height:1.45}
+select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#888 50%),linear-gradient(135deg,#888 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat}
 .row{display:flex;align-items:center;gap:10px}
 .row input[type=range]{flex:1;accent-color:var(--accent)}
-.row output{min-width:36px;text-align:right;color:var(--muted);font-size:13px}
+.row output{min-width:40px;text-align:right;color:var(--muted);font-size:13px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{flex:1;padding:9px 6px;font-size:13px}
 .seg button.on{background:var(--text);color:#000}
 .swatches{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.sw{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
-.sw.on{border-color:#fff;transform:scale(1.1)}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.15);cursor:pointer;padding:0}
+.sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
 input[type=color]{width:30px;height:30px;border:0;background:none;padding:0;cursor:pointer}
-.toggle{display:flex;align-items:center;justify-content:space-between;padding:8px 0;font-size:14px}
+.toggle{display:flex;align-items:center;justify-content:space-between;padding:7px 0;font-size:14px}
 .toggle input{width:20px;height:20px;accent-color:var(--accent)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{display:inline-flex;align-items:center;gap:2px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:0 4px 0 0}
+.chip.on{border-color:var(--accent);background:#2b2610}
+.chip .n{background:none;padding:8px 6px 8px 12px;font-size:13px;border-radius:999px}
+.chip .x{background:none;color:var(--muted);padding:6px 8px;font-size:13px;border-radius:999px}
+.chip .x.sure{background:var(--danger);color:#fff}
+.chip.builtin{padding-right:0}
+.chip.builtin .n{padding-right:12px}
+#saveRow{display:none;gap:6px;margin-bottom:10px}
+#saveRow input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--text);font:14px Inter,sans-serif}
 #pages{display:flex;flex-direction:column;gap:6px}
-.pg{display:flex;gap:8px;align-items:center;background:var(--panel2);border:1px solid transparent;border-radius:10px;padding:6px 8px}
+.pg{display:flex;gap:4px;align-items:center;background:var(--panel2);border:1px solid transparent;border-radius:10px;padding:4px 4px 4px 8px}
 .pg.on{border-color:var(--accent)}
-.pg .t{font-size:11px;color:var(--muted);min-width:34px;cursor:pointer}
-.pg input{flex:1;min-width:0;background:none;border:0;color:var(--text);font:600 15px Inter,sans-serif;padding:4px 0;outline:none}
+.pg .t{font-size:11px;color:var(--muted);min-width:32px;cursor:pointer}
+.pg input{flex:1;min-width:0;background:none;border:0;color:var(--text);font:600 15px Inter,sans-serif;padding:6px 2px;outline:none}
+.pg .mv{background:none;color:var(--muted);padding:6px 7px;font-size:15px;line-height:1;border-radius:7px}
+.pg .mv:hover{background:var(--line);color:var(--text)}
+.texthead{display:flex;gap:10px;align-items:flex-end;margin-bottom:10px}
+.texthead .field{flex:1;margin:0}
 .hint{color:var(--muted);font-size:13px;line-height:1.5}
+.hint b{color:var(--text)}
 #status{font-size:13px;color:var(--muted);padding:10px 16px;border-top:1px solid var(--line);min-height:40px;display:flex;align-items:center;gap:10px}
 #status.err{color:var(--danger)}
 #bar{flex:1;height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;display:none}
@@ -117,59 +138,93 @@ input[type=color]{width:30px;height:30px;border:0;background:none;padding:0;curs
       <button data-tab="set">Nastavení</button>
     </div>
 
+    <!-- TEXT -->
     <div class="pane on" id="tab-text">
-      <div class="field">
-        <label>Slov na obrazovce</label>
-        <div class="row"><input type="range" id="wpp" min="1" max="6" value="3"><output id="wppO">3</output></div>
-      </div>
-      <div id="pages"><p class="hint">Po nahrání videa se tu objeví titulky. Klikni do řádku a oprav text, klikni na čas a video skočí na to místo.</p></div>
-    </div>
-
-    <div class="pane" id="tab-style">
-      <div class="field">
-        <label>Zvýraznění slova</label>
-        <div class="seg" id="modeSeg">
-          <button data-v="box">Box</button>
-          <button data-v="color">Barva</button>
-          <button data-v="none">Nic</button>
+      <div class="texthead">
+        <div class="field">
+          <label>Slov na obrazovce</label>
+          <div class="row"><input type="range" id="wpp" min="1" max="6" value="3"><output id="wppO">3</output></div>
         </div>
+        <button class="mini" id="undoBtn" disabled title="Vrátit poslední změnu">↶ Zpět</button>
       </div>
-      <div class="field">
-        <label>Barva zvýraznění</label>
-        <div class="swatches" id="hlSw"></div>
-      </div>
-      <div class="field">
-        <label>Barva textu</label>
-        <div class="swatches" id="txSw"></div>
-      </div>
-      <div class="field">
-        <label>Velikost</label>
-        <div class="row"><input type="range" id="size" min="4" max="12" step="0.25"><output id="sizeO"></output></div>
-      </div>
-      <div class="field">
-        <label>Výška na videu</label>
-        <div class="row"><input type="range" id="pos" min="8" max="85"><output id="posO"></output></div>
-      </div>
-      <div class="field">
-        <label>Obrys</label>
-        <div class="row"><input type="range" id="outline" min="0" max="30"><output id="outlineO"></output></div>
-      </div>
-      <div class="toggle">VELKÁ PÍSMENA <input type="checkbox" id="upper"></div>
-      <div class="toggle">Interpunkce <input type="checkbox" id="punct"></div>
-      <div class="toggle">Animace (pop) <input type="checkbox" id="anim"></div>
+      <p class="hint" style="margin-bottom:10px"><b>↑</b> pošle první slovo do titulku nad, <b>↓</b> poslední slovo do titulku pod. Napiš <b>/</b> mezi slova a od toho místa začne nový řádek.</p>
+      <div id="pages"><p class="hint">Po nahrání videa se tu objeví titulky.</p></div>
     </div>
 
+    <!-- STYL -->
+    <div class="pane" id="tab-style">
+      <div class="group">
+        <div class="gtitle">Uložené styly</div>
+        <div class="presets" id="presets"></div>
+        <div id="saveRow"><input type="text" id="presetName" placeholder="Název, např. Klient DK Race" maxlength="30"><button class="mini primary" id="presetOk">Uložit</button><button class="mini" id="presetCancel">✕</button></div>
+        <button class="mini" id="presetNew" style="width:100%;margin-bottom:8px">＋ Uložit aktuální styl</button>
+      </div>
+
+      <div class="group">
+        <div class="gtitle">Písmo</div>
+        <div class="field"><select id="font"></select></div>
+        <div class="field"><label>Barva textu</label><div class="swatches" id="txSw"></div></div>
+        <div class="field"><label>Velikost</label><div class="row"><input type="range" id="size" min="4" max="12" step="0.25"><output id="sizeO"></output></div></div>
+        <div class="field"><label>Výška na videu</label><div class="row"><input type="range" id="pos" min="8" max="85"><output id="posO"></output></div></div>
+        <div class="field"><label>Řádky</label>
+          <div class="seg" id="linesSeg"><button data-v="auto">Automaticky</button><button data-v="one">Vždy 1 řádek</button></div>
+        </div>
+        <div class="toggle">VELKÁ PÍSMENA <input type="checkbox" id="upper"></div>
+        <div class="toggle">Interpunkce <input type="checkbox" id="punct"></div>
+      </div>
+
+      <div class="group">
+        <div class="gtitle">Zvýraznění aktivního slova</div>
+        <div class="field"><div class="seg" id="modeSeg"><button data-v="box">Box</button><button data-v="color">Barva</button><button data-v="none">Nic</button></div></div>
+        <div class="field"><label id="hlLabel">Barva boxu</label><div class="swatches" id="hlSw"></div></div>
+        <div class="field boxonly"><label>Průhlednost boxu</label><div class="row"><input type="range" id="boxOpacity" min="10" max="100" step="5"><output id="boxOpacityO"></output></div></div>
+        <div class="field boxonly"><label>Text v boxu</label><div class="seg" id="activeSeg"><button data-v="auto">Auto</button><button data-v="same">Jako text</button><button data-v="#000000">Černý</button><button data-v="#FFFFFF">Bílý</button></div></div>
+      </div>
+
+      <div class="group">
+        <div class="gtitle">Obrys a stín</div>
+        <div class="field"><label>Obrys</label><div class="row"><input type="range" id="outline" min="0" max="30"><output id="outlineO"></output></div></div>
+        <div class="field"><label>Barva obrysu</label><div class="swatches" id="olSw"></div></div>
+        <div class="field"><label>Stín (záře kolem písma)</label><div class="row"><input type="range" id="shadow" min="0" max="100" step="5"><output id="shadowO"></output></div></div>
+      </div>
+
+      <div class="group">
+        <div class="gtitle">Animace</div>
+        <div class="field"><label>Nástup titulku</label><select id="pageAnim">
+          <option value="none">Žádná</option><option value="pop">Pop</option><option value="fade">Prolnutí</option>
+          <option value="slide">Vyjetí zdola</option><option value="bounce">Bounce</option><option value="zoom">Zoom</option></select></div>
+        <div class="field"><label>Aktivní slovo</label><select id="wordAnim">
+          <option value="none">Bez animace</option><option value="pop">Slovo se zvětší</option>
+          <option value="slide">Box plynule přejíždí</option><option value="reveal">Slova se objevují postupně</option></select></div>
+      </div>
+    </div>
+
+    <!-- NASTAVENÍ -->
     <div class="pane" id="tab-set">
-      <div class="field">
-        <label>Groq API klíč</label>
-        <input type="password" id="key" placeholder="gsk_…" autocomplete="off">
-        <p class="hint" style="margin-top:6px">Uloží se jen v tomhle prohlížeči. Klíč získáš na console.groq.com/keys (zdarma, bez karty).</p>
+      <div class="group">
+        <div class="gtitle">Přepis</div>
+        <div class="field">
+          <label>Groq API klíč</label>
+          <input type="password" id="key" placeholder="gsk_…" autocomplete="off">
+          <p class="hint" style="margin-top:6px">Uloží se jen v tomhle zařízení. Klíč získáš na console.groq.com/keys.</p>
+        </div>
+        <div class="field">
+          <label>Slovník (jména a slova, co říkáš často)</label>
+          <textarea id="vocab" placeholder="Bauhaus, Akulux, Jenda Kazda, stěrka, rozbrus, Makita"></textarea>
+          <p class="hint" style="margin-top:6px">Přepis se podle nich řídí, takže je častěji napíše správně. Platí od dalšího přepisu.</p>
+        </div>
+        <div class="field">
+          <label>Automatické opravy</label>
+          <textarea id="fixes" placeholder="Balhouzu = Bauhausu&#10;rozbrusem = rozbrusem"></textarea>
+          <p class="hint" style="margin-top:6px">Jedna oprava na řádek: <b>špatně = správně</b>. Opraví se po každém přepisu samy.</p>
+        </div>
+        <div class="row" style="margin-bottom:14px">
+          <button id="fixBtn" disabled style="flex:1">Opravit teď</button>
+          <button id="retrBtn" disabled style="flex:1">Přepsat znovu</button>
+        </div>
+        <p class="hint">Limit Groq zdarma: zvuk do 25 MB, což je zhruba 13 minut řeči.</p>
       </div>
-      <div class="field">
-        <label>Přepis</label>
-        <button id="retrBtn" disabled style="width:100%">Přepsat znovu</button>
-      </div>
-      <p class="hint">Limit Groq zdarma: soubor se zvukem do 25 MB, což je zhruba 13 minut řeči. Video samotné může být větší.</p>
+      <p class="hint">Styly, slovník i klíč se ukládají jen v tomhle zařízení. Na iPhonu a Macu je nastavíš zvlášť.</p>
     </div>
 
     <div id="status"><span id="msg">Připraveno.</span><div id="bar"><i></i></div><button class="icon" id="cancelBtn" style="display:none">Zrušit</button></div>
@@ -197,167 +252,253 @@ import {
 const $ = id => document.getElementById(id);
 const vid = $('vid'), ov = $('ov'), octx = ov.getContext('2d');
 
-/* ---------- uložení ---------- */
+/* ================= uložení ================= */
 const store = {
   get(k, d){ try{ const v = localStorage.getItem('tk_'+k); return v==null ? d : JSON.parse(v); }catch{ return d; } },
   set(k, v){ try{ localStorage.setItem('tk_'+k, JSON.stringify(v)); }catch{} }
 };
 
-const DEFAULT_STYLE = { mode:'box', hl:'#FFD400', tx:'#FFFFFF', size:7.5, pos:24, outline:14, upper:true, punct:false, anim:true };
+const FONTS = {
+  'Montserrat': { w: 900 }, 'Poppins': { w: 800 }, 'Inter': { w: 800 }, 'Nunito': { w: 900 },
+  'Rubik': { w: 800 }, 'Roboto': { w: 900 }, 'Oswald': { w: 700 }, 'Anton': { w: 400 }
+};
+
+const DEFAULT_STYLE = {
+  font: 'Montserrat', tx: '#FFFFFF', size: 7.5, pos: 24, lines: 'auto', upper: true, punct: false,
+  mode: 'box', hl: '#FFD400', boxOpacity: 100, activeTx: 'auto',
+  outline: 14, outlineColor: '#000000', shadow: 0,
+  pageAnim: 'pop', wordAnim: 'pop'
+};
+const STYLE_KEYS = Object.keys(DEFAULT_STYLE);
+
+const BUILTIN = [
+  { name: 'Jako Captions', style: { font: 'Poppins', tx: '#F9D84A', size: 6.5, pos: 30, lines: 'auto', upper: false, punct: false,
+      mode: 'box', hl: '#3A3A3A', boxOpacity: 75, activeTx: 'same', outline: 0, outlineColor: '#000000', shadow: 70,
+      pageAnim: 'none', wordAnim: 'slide' } },
+  { name: 'Žlutý box', style: { ...DEFAULT_STYLE } }
+];
+
 const st = Object.assign({}, DEFAULT_STYLE, store.get('style', {}));
 let wpp = store.get('wpp', 3);
+let userPresets = store.get('presets', []);
 
-let file = null, words = [], pages = [], currentPage = -1, conversion = null, outFile = null;
+let file = null, pages = [], currentPage = -1, conversion = null, outFile = null;
+const hist = [];
 
-/* ---------- stav ---------- */
+/* ================= stav ================= */
 function status(text, kind){ $('msg').textContent = text; $('status').className = kind==='err' ? 'err' : ''; }
 function progress(p){ const b=$('bar'); if(p==null){ b.style.display='none'; return; } b.style.display='block'; b.firstElementChild.style.width = Math.round(p*100)+'%'; }
 const fmt = s => { s = Math.max(0, s||0); return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'); };
+const clamp01 = x => Math.max(0, Math.min(1, x));
+const allWords = () => pages.flat();
 
-/* ---------- rozdělení na obrazovky ---------- */
-function buildPages(){
-  pages = [];
-  let cur = [];
-  const flush = () => { if(cur.length){ pages.push(cur); cur = []; } };
-  words.forEach((w, i) => {
-    const prev = words[i-1];
+/* ================= rozdělení na titulky ================= */
+function autoPages(ws){
+  const out = []; let cur = [];
+  const flush = () => { if(cur.length){ out.push(cur); cur = []; } };
+  ws.forEach((w, i) => {
+    w.nl = false;
+    const prev = ws[i-1];
     if(cur.length && prev && (w.start - prev.end > 0.6)) flush();
     cur.push(w);
     const chars = cur.reduce((a, x) => a + x.text.length + 1, 0);
     if(cur.length >= wpp || /[.!?…]$/.test(w.text) || (chars > 22 && wpp > 1)) flush();
   });
   flush();
-  currentPage = -1;
-  renderPageList();
+  return out;
 }
 const pageStart = p => p[0].start;
 const pageEnd = p => p[p.length-1].end;
 
 function pageAt(t){
   for(let i = 0; i < pages.length; i++){
+    if(!pages[i].length) continue;
     const s = pageStart(pages[i]);
-    const next = pages[i+1] ? pageStart(pages[i+1]) : Infinity;
+    const next = pages[i+1] && pages[i+1].length ? pageStart(pages[i+1]) : Infinity;
     const e = Math.min(pageEnd(pages[i]) + 0.35, next);
     if(t >= s - 0.02 && t < e) return i;
   }
   return -1;
 }
 
-/* ---------- text ---------- */
+/* ================= text ================= */
 function shown(text){
   let t = text;
-  if(!st.punct) t = t.replace(/[.,;:…]+$/u, '').replace(/^[„"“]+|[“"”]+$/gu, '');
+  if(!st.punct) t = t.replace(/[.,;:…!?]+$/u, '').replace(/^[„"“]+|[“"”]+$/gu, '');
   return st.upper ? t.toLocaleUpperCase('cs') : t;
 }
+const fontStr = fs => `${(FONTS[st.font]||FONTS.Montserrat).w} ${fs}px "${st.font}", "Arial Black", sans-serif`;
 
-/* ---------- KRESLENÍ: stejná funkce pro náhled i export ---------- */
+/* ================= KRESLENÍ (stejné pro náhled i export) ================= */
 const layoutCache = new Map();
 function layout(ctx, page, W){
-  const fs = W * st.size / 100;
-  const key = page.map(w => w.text).join('\u0001') + '|' + W + '|' + st.size + st.upper + st.punct;
+  const key = page.map(w => (w.nl?'/':'') + w.text).join('\u0001') + '|' + W + '|' + [st.size, st.upper, st.punct, st.font, st.lines].join(',');
   let L = layoutCache.get(key);
   if(L) return L;
-  ctx.font = `900 ${fs}px Montserrat, "Arial Black", sans-serif`;
-  const space = fs * 0.28, maxW = W * 0.86;
-  const items = page.map(w => ({ w, txt: shown(w.text), width: ctx.measureText(shown(w.text)).width }));
-  const lines = [];
-  let line = [], lw = 0;
-  for(const it of items){
-    const add = (line.length ? space : 0) + it.width;
-    if(line.length && lw + add > maxW){ lines.push({ items: line, width: lw }); line = []; lw = 0; }
-    lw += (line.length ? space : 0) + it.width;
-    line.push(it);
+  let fs = W * st.size / 100;
+  const maxW = W * 0.88;
+  const items = page.map(w => ({ w, txt: shown(w.text), width: 0 }));
+  const measure = () => { ctx.font = fontStr(fs); for(const it of items) it.width = ctx.measureText(it.txt).width; };
+  const sp = () => fs * 0.36;
+  const rowWidth = arr => arr.reduce((a, it, k) => a + it.width + (k ? sp() : 0), 0);
+  measure();
+
+  let lines;
+  if(st.lines === 'one'){
+    const tw = rowWidth(items);
+    if(tw > maxW){ fs *= maxW / tw; measure(); }
+    lines = [items];
+  } else {
+    lines = []; let line = [];
+    for(const it of items){
+      if(line.length && (it.w.nl || rowWidth([...line, it]) > maxW)){ lines.push(line); line = []; }
+      line.push(it);
+    }
+    if(line.length) lines.push(line);
+    const widest = Math.max(...lines.map(rowWidth));
+    if(widest > maxW){ fs *= maxW / widest; measure(); }
   }
-  if(line.length) lines.push({ items: line, width: lw });
-  for(const ln of lines){
-    let x = (W - ln.width) / 2;
-    for(const it of ln.items){ it.x = x; x += it.width + space; }
-  }
-  L = { fs, lines };
-  if(layoutCache.size > 500) layoutCache.clear();
+  ctx.font = fontStr(fs);
+  const capH = ctx.measureText('H').actualBoundingBoxAscent || fs * 0.72;
+  const out = lines.map(arr => {
+    const width = rowWidth(arr); let x = (W - width) / 2;
+    for(const it of arr){ it.x = x; x += it.width + sp(); }
+    return { items: arr, width };
+  });
+  L = { fs, capH, lines: out };
+  if(layoutCache.size > 600) layoutCache.clear();
   layoutCache.set(key, L);
   return L;
 }
 
-function easeOutBack(x){ const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x-1, 3) + c1 * Math.pow(x-1, 2); }
+const easeOutBack = x => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x-1, 3) + c1 * Math.pow(x-1, 2); };
+const easeOutCubic = x => 1 - Math.pow(1 - x, 3);
+function easeOutBounce(x){
+  const n1 = 7.5625, d1 = 2.75;
+  if(x < 1/d1) return n1*x*x;
+  if(x < 2/d1) return n1*(x-=1.5/d1)*x + .75;
+  if(x < 2.5/d1) return n1*(x-=2.25/d1)*x + .9375;
+  return n1*(x-=2.625/d1)*x + .984375;
+}
+function pageFx(dt){
+  switch(st.pageAnim){
+    case 'pop':    { const k = clamp01(dt/0.14); return { s: 0.82 + 0.18*easeOutBack(k), a: clamp01(k*2), dy: 0 }; }
+    case 'fade':   { const k = clamp01(dt/0.2);  return { s: 1, a: k, dy: 0 }; }
+    case 'slide':  { const k = clamp01(dt/0.2);  return { s: 1, a: clamp01(k*1.6), dy: (1 - easeOutCubic(k)) * 0.6 }; }
+    case 'bounce': { const k = clamp01(dt/0.4);  return { s: 0.55 + 0.45*easeOutBounce(k), a: clamp01(k*4), dy: 0 }; }
+    case 'zoom':   { const k = clamp01(dt/0.18); return { s: 1.35 - 0.35*easeOutCubic(k), a: clamp01(k*1.5), dy: 0 }; }
+    default: return { s: 1, a: 1, dy: 0 };
+  }
+}
+function contrastOn(hex){
+  const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  return (0.299*r + 0.587*g + 0.114*b) > 150 ? '#000000' : '#FFFFFF';
+}
+function activeTextColor(){
+  if(st.mode === 'color') return st.hl;
+  if(st.mode !== 'box') return st.tx;
+  if(st.activeTx === 'same') return st.tx;
+  if(st.activeTx === 'auto') return st.boxOpacity >= 55 ? contrastOn(st.hl) : st.tx;
+  return st.activeTx;
+}
 
 function drawCaptions(ctx, t, W, H){
   const i = pageAt(t);
   if(i < 0) return;
   const page = pages[i];
   const L = layout(ctx, page, W);
-  const fs = L.fs, lh = fs * 1.22;
+  const { fs, capH } = L, lh = fs * 1.22;
   const baseY = H * (1 - st.pos / 100);
   const firstY = baseY - (L.lines.length - 1) * lh;
-
-  // pop animace celé obrazovky (časově, takže export = náhled)
-  let scale = 1, alpha = 1;
-  if(st.anim){
-    const k = Math.min(1, Math.max(0, (t - pageStart(page)) / 0.14));
-    scale = 0.82 + 0.18 * easeOutBack(k);
-    alpha = Math.min(1, k * 2);
-  }
-  ctx.save();
-  ctx.globalAlpha = alpha;
-  const cy = firstY + (L.lines.length - 1) * lh / 2 - fs * 0.35;
-  ctx.translate(W/2, cy); ctx.scale(scale, scale); ctx.translate(-W/2, -cy);
-
-  ctx.font = `900 ${fs}px Montserrat, "Arial Black", sans-serif`;
-  ctx.textBaseline = 'alphabetic';
-  ctx.textAlign = 'left';
-  ctx.lineJoin = 'round';
-  ctx.miterLimit = 2;
+  const fx = pageFx(t - pageStart(page));
 
   // aktivní slovo
-  let active = null;
-  for(const ln of L.lines) for(const it of ln.items) if(t >= it.w.start - 0.03 && t < it.w.end + 0.03) active = it;
-  if(!active){ // mezi slovy drž poslední vyslovené
-    for(const ln of L.lines) for(const it of ln.items) if(t >= it.w.start) active = it;
+  const flat = L.lines.flatMap(l => l.items);
+  let ai = -1;
+  for(let k = 0; k < flat.length; k++) if(t >= flat[k].w.start - 0.03) ai = k;
+  for(let k = 0; k < flat.length; k++) if(t >= flat[k].w.start - 0.03 && t < flat[k].w.end + 0.03) ai = k;
+  const active = ai >= 0 ? flat[ai] : null;
+  const lineOf = it => L.lines.findIndex(l => l.items.includes(it));
+
+  ctx.save();
+  ctx.globalAlpha = fx.a;
+  const cy = firstY + (L.lines.length - 1) * lh / 2 - capH / 2;
+  ctx.translate(W/2, cy + fx.dy * fs); ctx.scale(fx.s, fx.s); ctx.translate(-W/2, -cy);
+  ctx.font = fontStr(fs);
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  ctx.lineJoin = 'round'; ctx.miterLimit = 2;
+
+  const wordScale = it => {
+    if(st.wordAnim !== 'pop' || it !== active) return 1;
+    return 1 + 0.06 * easeOutBack(clamp01((t - it.w.start) / 0.12));
+  };
+  const boxRect = (it, y) => {
+    const padX = fs * 0.13, top = y - capH - fs * 0.2, h = capH + fs * 0.44;
+    return { x: it.x - padX, y: top, w: it.width + padX * 2, h };
+  };
+
+  // 1) box
+  if(st.mode === 'box' && active){
+    const li = lineOf(active), y = firstY + li * lh;
+    let r = boxRect(active, y);
+    if(st.wordAnim === 'slide' && ai > 0 && lineOf(flat[ai-1]) === li){
+      const k = easeOutCubic(clamp01((t - active.w.start) / 0.12));
+      const p = boxRect(flat[ai-1], y);
+      r = { x: p.x + (r.x - p.x) * k, y: r.y, w: p.w + (r.w - p.w) * k, h: r.h };
+    }
+    const s = wordScale(active);
+    if(s !== 1){ const cx = r.x + r.w/2, cyy = r.y + r.h/2; r = { x: cx - r.w*s/2, y: cyy - r.h*s/2, w: r.w*s, h: r.h*s }; }
+    ctx.save();
+    ctx.globalAlpha = fx.a * st.boxOpacity / 100;
+    ctx.fillStyle = st.hl;
+    ctx.beginPath(); ctx.roundRect(r.x, r.y, r.w, r.h, fs * 0.18); ctx.fill();
+    ctx.restore();
   }
 
+  // 2) slova
+  const shadowOn = st.shadow > 0;
+  const aColor = activeTextColor();
   L.lines.forEach((ln, li) => {
     const y = firstY + li * lh;
-    // 1) box pod aktivním slovem (nemění rozložení → nic neskáče)
-    if(st.mode === 'box' && active && ln.items.includes(active)){
-      const k = st.anim ? Math.min(1, Math.max(0, (t - active.w.start) / 0.09)) : 1;
-      const s = 0.85 + 0.15 * k;
-      const padX = fs * 0.16, top = y - fs * 0.86, h = fs * 1.08;
-      const bw = (active.width + padX * 2) * s, bh = h * s;
-      const cx = active.x + active.width / 2, cyy = top + h / 2;
-      ctx.fillStyle = st.hl;
-      ctx.beginPath();
-      ctx.roundRect(cx - bw/2, cyy - bh/2, bw, bh, fs * 0.16);
-      ctx.fill();
-    }
-    // 2) obrys
-    if(st.outline > 0){
-      ctx.strokeStyle = '#000';
-      ctx.lineWidth = fs * st.outline / 100;
-      for(const it of ln.items){
-        if(st.mode === 'box' && it === active) continue;
+    for(const it of ln.items){
+      const isA = it === active;
+      let a = 1;
+      if(st.wordAnim === 'reveal') a = clamp01((t - (it.w.start - 0.04)) / 0.08);
+      if(a <= 0) continue;
+      ctx.save();
+      ctx.globalAlpha = fx.a * a;
+      const s = wordScale(it);
+      if(s !== 1){ const cx = it.x + it.width/2, cyy = y - capH/2; ctx.translate(cx, cyy); ctx.scale(s, s); ctx.translate(-cx, -cyy); }
+      const inBox = isA && st.mode === 'box';
+      const useOutline = st.outline > 0 && !(inBox && st.boxOpacity >= 55);
+      const useShadow = shadowOn && !(inBox && st.boxOpacity >= 90);
+      if(useShadow){
+        ctx.shadowColor = `rgba(0,0,0,${Math.min(0.95, 0.45 + st.shadow/200)})`;
+        ctx.shadowBlur = fs * (0.08 + st.shadow/100 * 0.35);
+        ctx.shadowOffsetY = fs * 0.03;
+      }
+      if(useOutline){
+        ctx.strokeStyle = st.outlineColor;
+        ctx.lineWidth = fs * st.outline / 100;
         ctx.strokeText(it.txt, it.x, y);
       }
-    }
-    // 3) výplň
-    for(const it of ln.items){
-      let c = st.tx;
-      if(it === active){
-        if(st.mode === 'box') c = contrastOn(st.hl);
-        else if(st.mode === 'color') c = st.hl;
-      }
-      ctx.fillStyle = c;
+      ctx.fillStyle = isA ? aColor : st.tx;
+      if(useShadow && !useOutline){ ctx.fillText(it.txt, it.x, y); }
+      ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
       ctx.fillText(it.txt, it.x, y);
+      ctx.restore();
     }
   });
   ctx.restore();
 }
 
-function contrastOn(hex){
-  const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
-  return (0.299*r + 0.587*g + 0.114*b) > 150 ? '#000000' : '#FFFFFF';
+async function ensureFont(){
+  const f = FONTS[st.font] || FONTS.Montserrat;
+  try{ await document.fonts.load(`${f.w} 40px "${st.font}"`, 'AÁČĎÉĚÍŇÓŘŠŤÚŮÝŽaáčďéěíňóřšťúůýž'); }catch{}
+  layoutCache.clear();
 }
 
-/* ---------- náhled ---------- */
+/* ================= náhled ================= */
 function fitStage(){
   if(!vid.videoWidth) return;
   const wrap = $('stageWrap'), stage = $('stage');
@@ -368,6 +509,7 @@ function fitStage(){
   stage.style.width = w + 'px'; stage.style.height = h + 'px';
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   ov.width = Math.round(w * dpr); ov.height = Math.round(h * dpr);
+  layoutCache.clear();
 }
 function previewLoop(){
   const t = vid.currentTime;
@@ -392,9 +534,25 @@ vid.onpause = () => $('playBtn').textContent = '▶';
 $('stage').addEventListener('click', e => { if(e.target === vid) vid.paused ? vid.play() : vid.pause(); });
 $('seek').oninput = e => { if(vid.duration) vid.currentTime = e.target.value / 1000 * vid.duration; };
 
-/* ---------- seznam textů ---------- */
+/* ================= úpravy textu ================= */
+function snapshot(){ hist.push(JSON.stringify(pages)); if(hist.length > 60) hist.shift(); $('undoBtn').disabled = false; }
+$('undoBtn').onclick = () => {
+  if(!hist.length) return;
+  pages = JSON.parse(hist.pop());
+  $('undoBtn').disabled = !hist.length;
+  changed();
+};
+function changed(){
+  pages = pages.filter(p => p.length);
+  layoutCache.clear(); currentPage = -1;
+  renderPageList();
+  $('exportBtn').disabled = !pages.length;
+}
+
+const pageText = pg => pg.map((w, k) => (k && w.nl ? '/ ' : '') + w.text).join(' ');
+
 function renderPageList(){
-  const box = $('pages');
+  const box = $('pages'), pane = $('tab-text'), keep = pane.scrollTop;
   box.textContent = '';
   if(!pages.length){
     const p = document.createElement('p'); p.className = 'hint';
@@ -402,96 +560,225 @@ function renderPageList(){
     box.appendChild(p); return;
   }
   pages.forEach((pg, i) => {
-    const row = document.createElement('div'); row.className = 'pg'; row.dataset.i = i;
+    const row = document.createElement('div'); row.className = 'pg' + (i === currentPage ? ' on' : ''); row.dataset.i = i;
     const t = document.createElement('span'); t.className = 't'; t.textContent = fmt(pageStart(pg));
     t.onclick = () => { vid.currentTime = pageStart(pg) + 0.01; };
-    const inp = document.createElement('input'); inp.type = 'text'; inp.value = pg.map(w => w.text).join(' ');
+    const up = document.createElement('button'); up.className = 'mv'; up.textContent = '↑'; up.title = 'První slovo do titulku nad';
+    up.disabled = i === 0; up.onclick = () => moveUp(i);
+    const inp = document.createElement('input'); inp.type = 'text'; inp.value = pageText(pg);
     inp.onfocus = () => { vid.pause(); vid.currentTime = pageStart(pg) + 0.01; };
     inp.onchange = () => editPage(i, inp.value);
     inp.onkeydown = e => { if(e.key === 'Enter') inp.blur(); };
-    row.append(t, inp); box.appendChild(row);
+    const dn = document.createElement('button'); dn.className = 'mv'; dn.textContent = '↓'; dn.title = 'Poslední slovo do titulku pod';
+    dn.disabled = i === pages.length - 1 && pg.length < 2; dn.onclick = () => moveDown(i);
+    row.append(t, up, inp, dn); box.appendChild(row);
   });
+  pane.scrollTop = keep;
+}
+
+function moveUp(i){
+  if(i === 0) return;
+  snapshot();
+  const w = pages[i].shift(); w.nl = false;
+  if(pages[i][0]) pages[i][0].nl = false;
+  pages[i-1].push(w);
+  changed();
+}
+function moveDown(i){
+  if(i === pages.length - 1 && pages[i].length < 2) return;
+  snapshot();
+  const w = pages[i].pop(); w.nl = false;
+  if(i + 1 < pages.length){ if(pages[i+1][0]) pages[i+1][0].nl = false; pages[i+1].unshift(w); }
+  else pages.push([w]);
+  changed();
 }
 
 function editPage(i, value){
   const pg = pages[i];
-  const tokens = value.trim().split(/\s+/).filter(Boolean);
+  const raw = value.replace(/\//g, ' / ').trim().split(/\s+/).filter(Boolean);
+  const toks = []; let nl = false;
+  for(const r of raw){ if(r === '/'){ nl = toks.length > 0; continue; } toks.push({ text: r, nl }); nl = false; }
+  snapshot();
   const s = pageStart(pg), e = pageEnd(pg);
-  let fresh;
-  if(tokens.length === pg.length){
-    fresh = pg.map((w, k) => ({ ...w, text: tokens[k] }));
-  } else if(!tokens.length){
-    fresh = [];
+  if(toks.length === pg.length){
+    pages[i] = pg.map((w, k) => ({ ...w, text: toks[k].text, nl: toks[k].nl }));
+  } else if(!toks.length){
+    pages[i] = [];
   } else {
-    const total = tokens.reduce((a, x) => a + x.length + 1, 0);
+    const total = toks.reduce((a, x) => a + x.text.length + 1, 0);
     let acc = s;
-    fresh = tokens.map(tok => { const d = (e - s) * (tok.length + 1) / total; const w = { text: tok, start: acc, end: acc + d }; acc += d; return w; });
+    pages[i] = toks.map(tok => { const d = (e - s) * (tok.text.length + 1) / total; const w = { text: tok.text, nl: tok.nl, start: acc, end: acc + d }; acc += d; return w; });
   }
-  const first = words.indexOf(pg[0]);
-  words.splice(first, pg.length, ...fresh);
-  pages[i] = fresh;
-  if(!fresh.length) pages.splice(i, 1);
-  layoutCache.clear();
-  renderPageList();
+  changed();
 }
 
 $('wpp').value = wpp; $('wppO').textContent = wpp;
-$('wpp').oninput = e => { wpp = +e.target.value; $('wppO').textContent = wpp; store.set('wpp', wpp); if(words.length) buildPages(); };
+$('wpp').oninput = e => {
+  wpp = +e.target.value; $('wppO').textContent = wpp; store.set('wpp', wpp);
+  if(pages.length){ snapshot(); pages = autoPages(allWords()); changed(); }
+};
 
-/* ---------- styl ---------- */
-const HL = ['#FFD400','#3DDC84','#00C2FF','#FF3B6B','#A855F7','#FF8A00','#FFFFFF'];
-const TX = ['#FFFFFF','#FFD400','#000000'];
+/* ================= styl ================= */
+const HL = ['#FFD400','#3A3A3A','#000000','#3DDC84','#00C2FF','#FF3B6B','#A855F7','#FF8A00','#FFFFFF'];
+const TX = ['#FFFFFF','#F9D84A','#FFD400','#000000'];
+const OL = ['#000000','#FFFFFF','#3A3A3A'];
+
 function swatches(el, list, prop){
   el.textContent = '';
   for(const c of list){
     const b = document.createElement('button'); b.className = 'sw' + (st[prop].toUpperCase() === c ? ' on' : '');
-    b.style.background = c; b.onclick = () => { st[prop] = c; saveStyle(); swatches(el, list, prop); };
+    b.style.background = c; b.title = c; b.onclick = () => { st[prop] = c; saveStyle(); };
     el.appendChild(b);
   }
-  const pick = document.createElement('input'); pick.type = 'color'; pick.value = st[prop];
-  pick.oninput = () => { st[prop] = pick.value.toUpperCase(); saveStyle(); };
-  pick.onchange = () => swatches(el, list, prop);
+  const pick = document.createElement('input'); pick.type = 'color'; pick.value = st[prop]; pick.title = 'Vlastní barva';
+  pick.oninput = () => { st[prop] = pick.value.toUpperCase(); store.set('style', st); layoutCache.clear(); renderPresets(); };
+  pick.onchange = () => saveStyle();
   el.appendChild(pick);
 }
+
+const fontSel = $('font');
+for(const name of Object.keys(FONTS)){
+  const o = document.createElement('option'); o.value = name; o.textContent = name;
+  o.style.fontFamily = `"${name}"`; o.style.fontWeight = FONTS[name].w;
+  fontSel.appendChild(o);
+}
+fontSel.onchange = async () => { st.font = fontSel.value; saveStyle(); await ensureFont(); };
+
 function saveStyle(){ store.set('style', st); layoutCache.clear(); syncStyleUI(); }
 function syncStyleUI(){
-  document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === st.mode));
-  for(const k of ['size','pos','outline']){ $(k).value = st[k]; $(k+'O').textContent = st[k]; }
-  for(const k of ['upper','punct','anim']) $(k).checked = st[k];
+  const seg = (id, v) => document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  seg('modeSeg', st.mode); seg('linesSeg', st.lines); seg('activeSeg', st.activeTx);
+  for(const k of ['size','pos','outline','shadow','boxOpacity']){ $(k).value = st[k]; $(k+'O').textContent = st[k] + (k === 'boxOpacity' ? ' %' : ''); }
+  for(const k of ['upper','punct']) $(k).checked = st[k];
+  fontSel.value = st.font; $('pageAnim').value = st.pageAnim; $('wordAnim').value = st.wordAnim;
+  $('hlLabel').textContent = st.mode === 'color' ? 'Barva aktivního slova' : 'Barva boxu';
+  document.querySelectorAll('.boxonly').forEach(e => e.style.display = st.mode === 'box' ? '' : 'none');
+  $('hlSw').parentElement.style.display = st.mode === 'none' ? 'none' : '';
+  swatches($('hlSw'), HL, 'hl'); swatches($('txSw'), TX, 'tx'); swatches($('olSw'), OL, 'outlineColor');
+  renderPresets();
 }
-document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => { st.mode = b.dataset.v; saveStyle(); });
-for(const k of ['size','pos','outline']) $(k).oninput = e => { st[k] = +e.target.value; saveStyle(); };
-for(const k of ['upper','punct','anim']) $(k).onchange = e => { st[k] = e.target.checked; saveStyle(); };
-swatches($('hlSw'), HL, 'hl'); swatches($('txSw'), TX, 'tx'); syncStyleUI();
+const bindSeg = (id, prop) => document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => { st[prop] = b.dataset.v; saveStyle(); });
+bindSeg('modeSeg', 'mode'); bindSeg('linesSeg', 'lines'); bindSeg('activeSeg', 'activeTx');
+for(const k of ['size','pos','outline','shadow','boxOpacity']) $(k).oninput = e => { st[k] = +e.target.value; saveStyle(); };
+for(const k of ['upper','punct']) $(k).onchange = e => { st[k] = e.target.checked; saveStyle(); };
+$('pageAnim').onchange = e => { st.pageAnim = e.target.value; saveStyle(); replayPage(); };
+$('wordAnim').onchange = e => { st.wordAnim = e.target.value; saveStyle(); replayPage(); };
+function replayPage(){ // ukáže animaci na aktuálním titulku
+  const i = pageAt(vid.currentTime);
+  if(i >= 0 && vid.paused){ vid.currentTime = pageStart(pages[i]) + 0.001; vid.play(); }
+}
+
+/* ---- uložené styly ---- */
+const styleSig = s => JSON.stringify(STYLE_KEYS.map(k => s[k]));
+function applyStyle(s){ Object.assign(st, DEFAULT_STYLE, s); saveStyle(); ensureFont(); }
+function renderPresets(){
+  const box = $('presets'); box.textContent = '';
+  const cur = styleSig(st);
+  const add = (p, builtin) => {
+    const chip = document.createElement('div');
+    chip.className = 'chip' + (builtin ? ' builtin' : '') + (styleSig({ ...DEFAULT_STYLE, ...p.style }) === cur ? ' on' : '');
+    const n = document.createElement('button'); n.className = 'n'; n.textContent = p.name;
+    n.onclick = () => { applyStyle(p.style); status(`Styl „${p.name}“ zapnutý.`); };
+    chip.appendChild(n);
+    if(!builtin){
+      const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕'; x.title = 'Smazat styl';
+      let armed = false;
+      x.onclick = () => {
+        if(!armed){ armed = true; x.textContent = 'Smazat?'; x.classList.add('sure'); setTimeout(() => { armed = false; x.textContent = '✕'; x.classList.remove('sure'); }, 3000); return; }
+        userPresets = userPresets.filter(q => q !== p); store.set('presets', userPresets); renderPresets();
+        status(`Styl „${p.name}“ smazaný.`);
+      };
+      chip.appendChild(x);
+    }
+    box.appendChild(chip);
+  };
+  BUILTIN.forEach(p => add(p, true));
+  userPresets.forEach(p => add(p, false));
+}
+$('presetNew').onclick = () => { $('saveRow').style.display = 'flex'; $('presetNew').style.display = 'none'; $('presetName').focus(); };
+const closeSave = () => { $('saveRow').style.display = 'none'; $('presetNew').style.display = ''; $('presetName').value = ''; };
+$('presetCancel').onclick = closeSave;
+$('presetOk').onclick = () => {
+  const name = $('presetName').value.trim();
+  if(!name){ $('presetName').focus(); return; }
+  const style = {}; STYLE_KEYS.forEach(k => style[k] = st[k]);
+  const ex = userPresets.find(p => p.name.toLowerCase() === name.toLowerCase());
+  if(ex) ex.style = style; else userPresets.push({ name, style });
+  store.set('presets', userPresets); closeSave(); renderPresets();
+  status(ex ? `Styl „${name}“ přepsaný aktuálním nastavením.` : `Styl „${name}“ uložený.`);
+};
+$('presetName').onkeydown = e => { if(e.key === 'Enter') $('presetOk').click(); if(e.key === 'Escape') closeSave(); };
+
+syncStyleUI(); ensureFont();
 
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'tab-' + b.dataset.tab));
 });
 
-/* ---------- klíč ---------- */
+/* ================= nastavení ================= */
 $('key').value = store.get('key', '');
 $('key').oninput = e => store.set('key', e.target.value.trim());
+$('vocab').value = store.get('vocab', '');
+$('vocab').oninput = e => store.set('vocab', e.target.value);
+$('fixes').value = store.get('fixes', '');
+$('fixes').oninput = e => store.set('fixes', e.target.value);
 
-/* ---------- nahrání videa ---------- */
+const norm = s => s.toLocaleLowerCase('cs').replace(/[^\p{L}\p{N}]/gu, '');
+function parseFixes(){
+  return (store.get('fixes', '') || '').split('\n').map(l => l.split(/\s*(?:=|→|->)\s*/)).filter(p => p.length === 2 && p[0].trim() && p[1].trim())
+    .map(([a, b]) => ({ from: a.trim().split(/\s+/).map(norm), to: b.trim() }));
+}
+function applyFixes(ws){
+  const fixes = parseFixes();
+  if(!fixes.length) return { ws, n: 0 };
+  let n = 0; const out = [];
+  for(let i = 0; i < ws.length; i++){
+    let hit = null;
+    for(const f of fixes){
+      if(i + f.from.length > ws.length) continue;
+      if(f.from.every((x, k) => norm(ws[i+k].text) === x)){ hit = f; break; }
+    }
+    if(!hit){ out.push(ws[i]); continue; }
+    const first = ws[i], last = ws[i + hit.from.length - 1];
+    const lead = (first.text.match(/^[^\p{L}\p{N}]+/u) || [''])[0];
+    const trail = (last.text.match(/[^\p{L}\p{N}]+$/u) || [''])[0];
+    let to = hit.to;
+    if(/^\p{Lu}/u.test(first.text.replace(/^[^\p{L}]+/u, '')) && /^\p{Ll}/u.test(to)) to = to[0].toLocaleUpperCase('cs') + to.slice(1);
+    out.push({ ...first, text: lead + to + trail, end: last.end });
+    i += hit.from.length - 1; n++;
+  }
+  return { ws: out, n };
+}
+$('fixBtn').onclick = () => {
+  if(!pages.length) return;
+  snapshot();
+  // opravy po titulcích, aby zůstalo ruční rozdělení
+  let total = 0;
+  pages = pages.map(pg => { const r = applyFixes(pg); total += r.n; return r.ws; });
+  changed();
+  status(total ? `Opraveno ${total}×.` : 'Nenašel jsem nic k opravě.');
+};
+
+/* ================= nahrání videa ================= */
 $('drop').onclick = $('newBtn').onclick = () => $('file').click();
 $('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if(f) loadFile(f); };
 document.addEventListener('dragover', e => e.preventDefault());
 document.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if(f && f.type.startsWith('video')) loadFile(f); });
 
 async function loadFile(f){
-  file = f; words = []; pages = []; layoutCache.clear(); renderPageList();
+  file = f; pages = []; hist.length = 0; $('undoBtn').disabled = true; layoutCache.clear(); renderPageList();
   if(vid.src) URL.revokeObjectURL(vid.src);
   vid.src = URL.createObjectURL(f);
   await new Promise((res, rej) => { vid.onloadedmetadata = res; vid.onerror = () => rej(new Error('Tohle video prohlížeč neumí přehrát.')); }).catch(err => { status(err.message, 'err'); throw err; });
   $('drop').style.display = 'none'; $('stage').style.display = 'block'; $('controls').style.display = 'flex';
   fitStage();
   $('retrBtn').disabled = false;
-  await document.fonts.load('900 40px Montserrat').catch(() => {});
+  await ensureFont();
   transcribe();
 }
 
-/* ---------- přepis ---------- */
+/* ================= přepis ================= */
 async function extractWav(f){
   try{
     const input = new Input({ source: new BlobSource(f), formats: ALL_FORMATS });
@@ -518,10 +805,8 @@ async function extractWav(f){
   }
 }
 
-// doplní interpunkci z celého textu ke slovům
 function attachPunctuation(ws, fullText){
   const toks = (fullText || '').trim().split(/\s+/);
-  const norm = s => s.toLocaleLowerCase('cs').replace(/[^\p{L}\p{N}]/gu, '');
   let j = 0;
   return ws.map(w => {
     const n = norm(w.text);
@@ -530,6 +815,13 @@ function attachPunctuation(ws, fullText){
     }
     return w;
   });
+}
+
+function buildPrompt(){
+  const vocab = (store.get('vocab', '') || '').split(/[,\n;]+/).map(s => s.trim()).filter(Boolean);
+  let p = 'Ahoj, tady Jenda Kazda. Dneska vám ukážu, jak na to.';
+  if(vocab.length) p += ' Používám ' + vocab.join(', ') + '.';
+  return p.slice(0, 700);
 }
 
 async function transcribe(){
@@ -547,7 +839,8 @@ async function transcribe(){
     fd.append('response_format', 'verbose_json');
     fd.append('timestamp_granularities[]', 'word');
     fd.append('timestamp_granularities[]', 'segment');
-    fd.append('prompt', 'Ahoj, tady Jenda. Dneska vám ukážu, jak na to.');
+    fd.append('temperature', '0');
+    fd.append('prompt', buildPrompt());
     const r = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: 'Bearer ' + key }, body: fd });
     if(!r.ok){
       const t = await r.text();
@@ -558,19 +851,22 @@ async function transcribe(){
     const d = await r.json();
     let ws = (d.words || []).map(w => ({ text: String(w.word || '').trim(), start: +w.start, end: +w.end })).filter(w => w.text);
     ws = attachPunctuation(ws, d.text);
-    setWords(ws);
-    status(ws.length ? `Hotovo: ${ws.length} slov. Oprav text, nastav styl a exportuj.` : 'V tom videu jsem nenašel řeč.');
+    const fx = applyFixes(ws);
+    setWords(fx.ws);
+    status(fx.ws.length ? `Hotovo: ${fx.ws.length} slov${fx.n ? `, ${fx.n} automatických oprav` : ''}. Oprav text, nastav styl a exportuj.` : 'V tom videu jsem nenašel řeč.');
   }catch(err){
     console.error(err); status(err.message || String(err), 'err');
   }finally{ progress(null); }
 }
 function setWords(ws){
-  words = ws; layoutCache.clear(); buildPages();
-  $('exportBtn').disabled = !words.length;
+  hist.length = 0; $('undoBtn').disabled = true;
+  pages = autoPages(ws);
+  $('fixBtn').disabled = false;
+  changed();
 }
 $('retrBtn').onclick = () => file && transcribe();
 
-/* ---------- export MP4 se zvukem ---------- */
+/* ================= export MP4 se zvukem ================= */
 $('exportBtn').onclick = exportVideo;
 $('cancelBtn').onclick = () => conversion && conversion.cancel();
 
@@ -580,17 +876,16 @@ async function exportVideo(){
   $('exportBtn').disabled = true; $('cancelBtn').style.display = 'inline-block';
   status('Exportuju… nech appku otevřenou.'); progress(0);
   try{
-    await document.fonts.load('900 40px Montserrat').catch(() => {});
+    await ensureFont();
     const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
     const vt = await input.getPrimaryVideoTrack();
     if(!vt) throw new Error('Ve videu není obrazová stopa.');
     let W = vt.displayWidth, H = vt.displayHeight;
-    const maxSide = 1920, k = Math.min(1, maxSide / Math.max(W, H));
+    const k = Math.min(1, 1920 / Math.max(W, H));
     W = Math.round(W * k / 2) * 2; H = Math.round(H * k / 2) * 2;
 
     const videoCodec = await getFirstEncodableVideoCodec(['avc', 'hevc', 'vp9', 'av1'], { width: W, height: H });
     if(!videoCodec) throw new Error('Tenhle prohlížeč neumí kódovat video. Zkus Chrome nebo Safari.');
-    // Zvuk: AAC se jen zkopíruje (beze ztráty). Jiný formát převedeme na AAC, když to prohlížeč umí.
     const at = await input.getPrimaryAudioTrack();
     let audioOpts = { discard: true };
     if(at){
@@ -627,7 +922,7 @@ async function exportVideo(){
     console.error(err);
     status(err && err.name === 'ConversionCanceledError' ? 'Export zrušen.' : 'Export selhal: ' + (err.message || err), 'err');
   }finally{
-    conversion = null; progress(null);
+    conversion = null; progress(null); layoutCache.clear();
     $('exportBtn').disabled = false; $('cancelBtn').style.display = 'none';
   }
 }
@@ -652,7 +947,8 @@ $('saveBtn').onclick = async () => {
 };
 
 // pro automatický test
-window.__tk = { setWords, loadFile, exportVideo, get outFile(){ return outFile; }, st };
+window.__tk = { setWords, exportVideo, applyStyle, moveUp, moveDown, editPage, applyFixes,
+  get pages(){ return pages; }, get outFile(){ return outFile; }, st, BUILTIN };
 </script>
 </body>
 </html>
