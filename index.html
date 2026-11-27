@@ -135,6 +135,8 @@ body.tips button.q{background:var(--accent);color:#000}
 .shRow2{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 #tmTime{color:var(--muted);font-variant-numeric:tabular-nums}
 .shBtns{display:flex;gap:10px}
+.shTg{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);white-space:nowrap}
+.shTg input{width:16px;height:16px;accent-color:var(--accent)}
 .shBtns button{flex:1;padding:13px}
 .tmp{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px 10px;margin:-2px 0 6px}
 .tmp .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
@@ -306,7 +308,7 @@ body.tips button.q{background:var(--accent);color:#000}
   <div class="shHead"><b>🕒 Časování</b><button class="q" title="Zobrazit / skrýt nápovědu">?</button><div class="seg" id="tmMode"><button data-v="word">Slovo</button><button data-v="page">Celý titulek</button></div></div>
   <div class="shRow"><span class="nb" id="tmPrev"></span><div id="tmBar"><div id="tmSel"><i class="h" data-h="l"></i><i class="h" data-h="r"></i></div><div id="tmPh"></div></div><span class="nb" id="tmNext"></span></div>
   <div id="tmName"></div>
-  <div class="shRow2"><button class="icon" id="tmPlay">▶</button><span id="tmTime"></span><span style="width:44px"></span></div>
+  <div class="shRow2"><button class="icon" id="tmPlay">▶</button><span id="tmTime"></span><label class="shTg"><input type="checkbox" id="tmAfter">i vše za tím</label></div>
   <p class="hint tip" style="text-align:center;margin-bottom:12px">Táhni bílá táhla = začátek a konec. Táhni prostředek = posun celého.</p>
   <div class="shBtns"><button id="tmCancel">Zrušit</button><button class="primary" id="tmOk">Použít</button></div>
 </div>
@@ -666,6 +668,7 @@ function openSheet(pi, wi){
   sheet = { pi, wi, mode: 'word', backup: JSON.stringify(pages) };
   setupSheet();
   $('tmSheet').classList.add('on');
+  fitAboveSheet();
 }
 function setupSheet(){
   const S = sheet, pg = pages[S.pi], flat = allWords();
@@ -683,9 +686,11 @@ function setupSheet(){
   const s = words[0].start, e = words[words.length-1].end, dur = vid.duration || e + 2;
   S.words = words; S.prevW = prevW; S.nextW = nextW;
   S.orig = words.map(w => [w.start, w.end]); S.os = s; S.oe = e;
-  S.prevEnd = prevW ? prevW.end : 0; S.nextStart = nextW ? nextW.start : 0;
-  S.lo = prevW ? prevW.start + 0.05 : 0;
-  S.hi = nextW ? nextW.end - 0.05 : dur;
+  const lastK = flat.indexOf(words[words.length-1]);
+  S.after = flat.slice(lastK + 1); S.afterOrig = S.after.map(w => [w.start, w.end]); S.dur = dur;
+  S.lo = prevW ? Math.min(prevW.end, s) : 0;
+  S.hiN = nextW ? Math.max(nextW.start, e) : dur;
+  S.hi = $('tmAfter').checked ? dur : S.hiN;
   S.minD = S.mode === 'word' ? 0.05 : 0.2;
   S.winS = prevW ? prevW.start : Math.max(0, s - 1.5);
   S.winE = nextW ? nextW.end : Math.min(dur, e + 1.5);
@@ -709,8 +714,8 @@ function applyRange(s, e){
     const k = (e - s) / Math.max(0.001, S.oe - S.os);
     S.words.forEach((w, i) => { w.start = s + (S.orig[i][0] - S.os) * k; w.end = s + (S.orig[i][1] - S.os) * k; });
   }
-  if(S.prevW) S.prevW.end = Math.min(S.prevEnd, s);
-  if(S.nextW) S.nextW.start = Math.max(S.nextStart, e);
+  const d = $('tmAfter').checked ? e - S.oe : 0;
+  S.after.forEach((w, i) => { w.start = S.afterOrig[i][0] + d; w.end = S.afterOrig[i][1] + d; });
   drawSheet(); renderTimeline();
 }
 let shDrag = null;
@@ -734,12 +739,18 @@ $('tmBar').addEventListener('pointermove', e => {
 const shEnd = () => { shDrag = null; };
 $('tmBar').addEventListener('pointerup', shEnd); $('tmBar').addEventListener('pointercancel', shEnd);
 document.querySelectorAll('#tmMode button').forEach(b => b.onclick = () => { if(!sheet || sheet.mode === b.dataset.v) return; sheet.mode = b.dataset.v; setupSheet(); });
+$('tmAfter').onchange = () => { if(!sheet) return; sheet.hi = $('tmAfter').checked ? sheet.dur : sheet.hiN; let e = Math.min(sheet.e, sheet.hi); applyRange(sheet.s, e); };
 $('tmPlay').onclick = () => {
   if(!sheet) return;
   if(playRange){ vid.pause(); return; }
   playRange = { e: sheet.e }; vid.currentTime = sheet.s; vid.play(); $('tmPlay').textContent = '❚❚';
 };
-function closeSheet(){ sheet = null; playRange = null; vid.pause(); $('tmSheet').classList.remove('on'); }
+function fitAboveSheet(){
+  if(window.innerWidth > 820) return;
+  const top = $('tmSheet').getBoundingClientRect().top, wt = $('stageWrap').getBoundingClientRect().top;
+  mainEl.style.setProperty('--stageH', Math.max(120, top - wt - 62 - 4) + 'px'); fitStage();
+}
+function closeSheet(){ sheet = null; playRange = null; vid.pause(); $('tmSheet').classList.remove('on'); applySplit(); fitStage(); }
 $('tmCancel').onclick = () => { if(!sheet) return; pages = JSON.parse(sheet.backup); closeSheet(); changed(); };
 $('tmOk').onclick = () => {
   if(!sheet) return;
@@ -750,7 +761,7 @@ $('tmOk').onclick = () => {
 };
 
 requestAnimationFrame(previewLoop);
-window.addEventListener('resize', () => { applySplit(); fitStage(); });
+window.addEventListener('resize', () => { applySplit(); fitStage(); if(sheet) fitAboveSheet(); });
 
 /* tažení hranice mezi videem a panelem (mobil) */
 const grip = $('grip'), mainEl = document.querySelector('main');
