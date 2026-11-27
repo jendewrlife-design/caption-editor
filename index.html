@@ -605,8 +605,8 @@ function previewLoop(){
     const el = document.querySelector(`.pg[data-i="${pi}"]`);
     if(el){ el.classList.add('on'); if(!vid.paused) el.scrollIntoView({ block:'nearest' }); }
   }
-  if(vid.duration){ $('seek').value = Math.round(t / vid.duration * 1000); $('tm').textContent = fmt(t) + ' / ' + fmt(vid.duration); }
-  tlTick(t);
+  if(vid.duration){ if(!seekDrag) $('seek').value = Math.round(t / vid.duration * 1000); $('tm').textContent = fmt(t) + ' / ' + fmt(vid.duration); }
+  tlTick(tlDrag && tlDrag.moved ? tlDrag.cur : t);
   if(playRange && (t >= playRange.e || vid.paused)){ if(!vid.paused) vid.pause(); playRange = null; $('tmPlay').textContent = '▶'; }
   if(sheet) $('tmPh').style.left = (clamp01((t - sheet.winS) / (sheet.winE - sheet.winS)) * 100) + '%';
   requestAnimationFrame(previewLoop);
@@ -641,14 +641,15 @@ function tlTick(t){
 let tlDrag = null;
 tlEl.addEventListener('pointerdown', e => {
   const chip = e.target.closest('.tlw');
-  tlDrag = { x: e.clientX, t0: vid.currentTime, moved: false, chip };
+  vid.pause(); seekPending = null;
+  tlDrag = { x: e.clientX, t0: vid.currentTime, cur: vid.currentTime, moved: false, chip };
   tlEl.setPointerCapture(e.pointerId);
 });
 tlEl.addEventListener('pointermove', e => {
   if(!tlDrag) return;
   const dx = e.clientX - tlDrag.x;
-  if(!tlDrag.moved && Math.abs(dx) > 6){ tlDrag.moved = true; vid.pause(); }
-  if(tlDrag.moved) vid.currentTime = Math.max(0, Math.min(vid.duration || 0, tlDrag.t0 - dx / PX));
+  if(!tlDrag.moved && Math.abs(dx) > 6) tlDrag.moved = true;
+  if(tlDrag.moved){ tlDrag.cur = Math.max(0, Math.min(vid.duration || 0, tlDrag.t0 - dx / PX)); seekTo(tlDrag.cur); }
 });
 const tlEnd = () => {
   if(!tlDrag) return;
@@ -728,7 +729,7 @@ $('tmBar').addEventListener('pointermove', e => {
   else if(shDrag.kind === 'r') en = Math.min(S.hi, Math.max(s + S.minD, en + dt));
   else { const d = Math.max(S.lo - s, Math.min(S.hi - en, dt)); s += d; en += d; }
   applyRange(s, en);
-  vid.currentTime = shDrag.kind === 'r' ? Math.max(s, en - 0.03) : s + 0.01;
+  seekTo(shDrag.kind === 'r' ? Math.max(s, en - 0.03) : s + 0.01);
 });
 const shEnd = () => { shDrag = null; };
 $('tmBar').addEventListener('pointerup', shEnd); $('tmBar').addEventListener('pointercancel', shEnd);
@@ -778,7 +779,15 @@ $('playBtn').onclick = () => vid.paused ? vid.play() : vid.pause();
 vid.onplay = () => $('playBtn').textContent = '❚❚';
 vid.onpause = () => $('playBtn').textContent = '▶';
 $('stage').addEventListener('click', e => { if(e.target === vid) vid.paused ? vid.play() : vid.pause(); });
-$('seek').oninput = e => { if(vid.duration) vid.currentTime = e.target.value / 1000 * vid.duration; };
+let seekPending = null, seekDrag = false;
+function seekTo(t){
+  t = Math.max(0, Math.min(vid.duration || 0, t));
+  if(vid.seeking) seekPending = t; else vid.currentTime = t;   // další přeskok až po dokončení předchozího (jinak se na pomalých videích přepisují)
+}
+vid.addEventListener('seeked', () => { if(seekPending != null){ const t = seekPending; seekPending = null; vid.currentTime = t; } });
+$('seek').addEventListener('pointerdown', () => { seekDrag = true; vid.pause(); });
+for(const ev of ['pointerup', 'pointercancel', 'change']) $('seek').addEventListener(ev, () => { seekDrag = false; });
+$('seek').oninput = e => { if(vid.duration) seekTo(e.target.value / 1000 * vid.duration); };
 
 /* ================= úpravy textu ================= */
 function snapshot(){ hist.push(JSON.stringify(pages)); if(hist.length > 60) hist.shift(); $('undoBtn').disabled = false; }
