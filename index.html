@@ -117,19 +117,21 @@ body.tips button.q{background:var(--accent);color:#000}
 #tl{position:relative;height:62px;flex:none;overflow:hidden;background:var(--panel);border-top:1px solid var(--line);touch-action:none;cursor:grab;display:none;-webkit-user-select:none;user-select:none}
 #tlTrack{position:absolute;top:0;bottom:0;left:0;will-change:transform}
 .tlp{position:absolute;top:8px;height:46px;border-radius:10px;background:#20202b;border:1px solid #33334a}
-.tlw{position:absolute;top:13px;height:36px;border-radius:7px;background:#30303f;color:#fff;font:600 14px Inter,sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;padding:0 3px;cursor:pointer}
+.tlw{position:absolute;top:13px;height:36px;border-radius:8px;background:#30303f;color:#fff;font:600 14px Inter,sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;padding:0 8px;cursor:pointer;box-sizing:border-box}
 .tlw.on{background:var(--accent);color:#000}
 #tlHead{position:absolute;left:50%;top:2px;bottom:2px;width:2px;margin-left:-1px;background:#fff;border-radius:1px;pointer-events:none;z-index:2}
 #wSheet,#tmSheet{display:none;position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--panel);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.5)}
 #wSheet.on,#tmSheet.on{display:block}
 @media (min-width:821px){#wSheet,#tmSheet{left:auto;width:400px}}
 .wHead{display:flex;align-items:center;gap:8px;margin-bottom:12px}
-.wHead b{flex:1;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wHead b{flex:1;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+#wPrev,#wNext{font-size:24px;line-height:1}
+#wPrev:disabled,#wNext:disabled{opacity:.25}
 #wEdit{display:none;gap:8px;margin-bottom:12px}
 #wEdit.on{display:flex}
 #wEdit input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--accent);border-radius:10px;padding:11px 12px;color:var(--text);font:600 16px Inter,sans-serif}
 #wEdit button{padding:0 18px}
-.wBtns{display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
+.wBtns{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 2px}
 .wBtns button{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;color:var(--text);padding:8px 0;font-size:10.5px;font-weight:600;border-radius:10px;white-space:nowrap}
 .wBtns button span{font-size:20px;line-height:1}
 .wBtns button:disabled{opacity:.3}
@@ -317,12 +319,13 @@ body.tips button.q{background:var(--accent);color:#000}
 </main>
 
 <div id="wSheet">
-  <div class="wHead"><b id="wName"></b><button class="icon" id="wClose" title="Zavřít">✕</button></div>
+  <div class="wHead"><button class="icon" id="wPrev" title="Předchozí slovo">‹</button><b id="wName"></b><button class="icon" id="wNext" title="Další slovo">›</button><button class="icon" id="wClose" title="Zavřít">✕</button></div>
   <div id="wEdit"><input type="text" id="wInput" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="primary" id="wSave">Uložit</button></div>
   <div class="wBtns">
     <button data-a="edit"><span>✎</span>Upravit</button>
+    <button data-a="add"><span>＋</span>Přidat</button>
     <button data-a="time"><span>🕒</span>Časování</button>
-    <button data-a="split"><span>↵</span>Nový titulek</button>
+    <button data-a="split"><span>✂</span>Rozdělit</button>
     <button data-a="prev"><span>←</span>Do předch.</button>
     <button data-a="next"><span>→</span>Do dalšího</button>
     <button data-a="del" class="danger"><span>🗑</span>Smazat</button>
@@ -746,27 +749,60 @@ function previewLoop(){
 /* ================= časová osa ================= */
 const PX = 170, tlEl = $('tl'), tlTrack = $('tlTrack');
 let tlChips = [], tlActive = null, playRange = null;
+// pás se slovy: každé slovo je tak široké, aby šlo přečíst a klepnout; čas se mapuje po kouscích
+let tlKeys = [[0, 0]];
+const tlMeasure = document.createElement('canvas').getContext('2d');
+function timeToX(t){
+  const k = tlKeys; if(t <= k[0][0]) return k[0][1] - (k[0][0] - t) * 60;
+  const L = k[k.length-1]; if(t >= L[0]) return L[1] + (t - L[0]) * 60;
+  let lo = 0, hi = k.length - 1;
+  while(hi - lo > 1){ const m = (lo + hi) >> 1; if(k[m][0] <= t) lo = m; else hi = m; }
+  const [t0, x0] = k[lo], [t1, x1] = k[hi];
+  return t1 > t0 ? x0 + (x1 - x0) * (t - t0) / (t1 - t0) : x1;
+}
+function xToTime(x){
+  const k = tlKeys; if(x <= k[0][1]) return Math.max(0, k[0][0] - (k[0][1] - x) / 60);
+  const L = k[k.length-1]; if(x >= L[1]) return L[0] + (x - L[1]) / 60;
+  let lo = 0, hi = k.length - 1;
+  while(hi - lo > 1){ const m = (lo + hi) >> 1; if(k[m][1] <= x) lo = m; else hi = m; }
+  const [t0, x0] = k[lo], [t1, x1] = k[hi];
+  return x1 > x0 ? t0 + (t1 - t0) * (x - x0) / (x1 - x0) : t0;
+}
 function renderTimeline(){
   tlEl.style.display = file ? 'block' : 'none';
   tlTrack.textContent = ''; tlChips = []; tlActive = null;
+  tlMeasure.font = '600 14px Inter, sans-serif';
+  const keys = [[0, 0]]; let x = 0, tPrev = 0;
+  const gapPx = dt => dt <= 0.02 ? 4 : Math.min(70, 6 + dt * 45);
   pages.forEach((pg, pi) => {
     if(!pg.length) return;
     const g = document.createElement('div'); g.className = 'tlp';
-    g.style.left = (pageStart(pg) * PX - 4) + 'px'; g.style.width = ((pageEnd(pg) - pageStart(pg)) * PX + 8) + 'px';
-    tlTrack.appendChild(g);
+    let gx0 = null;
     pg.forEach((w, wi) => {
+      const st0 = Math.max(tPrev, w.start);
+      x += gapPx(st0 - tPrev) + (wi === 0 && pi > 0 ? 6 : 0);
+      keys.push([st0, x]);
+      const label = shown(w.text) || w.text;
+      const wd = Math.max(34, Math.ceil(tlMeasure.measureText(label).width) + 16);
       const c = document.createElement('div'); c.className = 'tlw';
-      c.style.left = (w.start * PX + 1) + 'px'; c.style.width = Math.max(4, (w.end - w.start) * PX - 2) + 'px';
-      c.textContent = shown(w.text) || w.text; c.dataset.p = pi; c.dataset.w = wi;
+      c.style.left = x + 'px'; c.style.width = wd + 'px';
+      c.textContent = label; c.dataset.p = pi; c.dataset.w = wi;
       if(wsel && wsel.w === w) c.classList.add('sel');
       tlTrack.appendChild(c); tlChips.push({ c, w });
+      if(gx0 === null) gx0 = x;
+      x += wd; tPrev = Math.max(st0, w.end); keys.push([tPrev, x]);
     });
+    g.style.left = (gx0 - 4) + 'px'; g.style.width = (x - gx0 + 8) + 'px';
+    tlTrack.insertBefore(g, tlTrack.firstChild);
   });
+  // časy musí jít jen dopředu
+  for(let i = 1; i < keys.length; i++) if(keys[i][0] < keys[i-1][0]) keys[i][0] = keys[i-1][0];
+  tlKeys = keys;
 }
 function tlTick(t){
   if(tlEl.style.display === 'none') return;
   if(tlEl.scrollLeft) tlEl.scrollLeft = 0;
-  tlTrack.style.transform = `translateX(${tlEl.clientWidth / 2 - t * PX}px)`;
+  tlTrack.style.transform = `translateX(${tlEl.clientWidth / 2 - timeToX(t)}px)`;
   let a = null;
   for(const x of tlChips) if(t >= x.w.start && t < x.w.end){ a = x; break; }
   if(a !== tlActive){ if(tlActive) tlActive.c.classList.remove('on'); if(a) a.c.classList.add('on'); tlActive = a; }
@@ -775,14 +811,14 @@ let tlDrag = null;
 tlEl.addEventListener('pointerdown', e => {
   const chip = e.target.closest('.tlw');
   vid.pause(); seekPending = null;
-  tlDrag = { x: e.clientX, t0: vid.currentTime, cur: vid.currentTime, moved: false, chip };
+  tlDrag = { x: e.clientX, x0: timeToX(vid.currentTime), cur: vid.currentTime, moved: false, chip };
   tlEl.setPointerCapture(e.pointerId);
 });
 tlEl.addEventListener('pointermove', e => {
   if(!tlDrag) return;
   const dx = e.clientX - tlDrag.x;
   if(!tlDrag.moved && Math.abs(dx) > 6) tlDrag.moved = true;
-  if(tlDrag.moved){ tlDrag.cur = Math.max(0, Math.min(vid.duration || 0, tlDrag.t0 - dx / PX)); seekTo(tlDrag.cur); }
+  if(tlDrag.moved){ tlDrag.cur = Math.max(0, Math.min(vid.duration || 0, xToTime(tlDrag.x0 - dx))); seekTo(tlDrag.cur); }
 });
 const tlEnd = () => {
   if(!tlDrag) return;
@@ -881,9 +917,11 @@ let wsel = null;
 function openWord(pi, wi){
   vid.pause();
   const w = pages[pi] && pages[pi][wi]; if(!w) return;
-  wsel = { pi, wi, w };
+  wsel = { pi, wi, w, mode: 'edit' };
   $('wName').textContent = w.text;
   $('wEdit').classList.remove('on');
+  $('wPrev').disabled = pi === 0 && wi === 0;
+  $('wNext').disabled = pi === pages.length - 1 && wi === pages[pi].length - 1;
   const b = a => document.querySelector(`.wBtns [data-a=${a}]`);
   b('split').disabled = wi === 0;
   b('prev').disabled = pi === 0;
@@ -894,10 +932,18 @@ function openWord(pi, wi){
 }
 function closeWord(){ if(!wsel) return; wsel = null; $('wSheet').classList.remove('on'); renderTimeline(); if(!sheet){ applySplit(); fitStage(); } }
 $('wClose').onclick = closeWord;
+function stepWord(d){
+  if(!wsel) return;
+  const flat = allWords(), k = flat.indexOf(wsel.w) + d; if(k < 0 || k >= flat.length) return;
+  const w = flat[k];
+  for(let pi = 0; pi < pages.length; pi++){ const wi = pages[pi].indexOf(w); if(wi >= 0){ openWord(pi, wi); return; } }
+}
+$('wPrev').onclick = () => stepWord(-1); $('wNext').onclick = () => stepWord(1);
 function wordAction(a){
   if(!wsel) return;
   const { pi, wi, w } = wsel, pg = pages[pi];
-  if(a === 'edit'){ $('wInput').value = w.text; $('wEdit').classList.add('on'); $('wInput').focus(); $('wInput').select(); return; }
+  if(a === 'edit'){ wsel.mode = 'edit'; $('wInput').value = w.text; $('wInput').placeholder = ''; $('wSave').textContent = 'Uložit'; $('wEdit').classList.add('on'); $('wInput').focus(); $('wInput').select(); return; }
+  if(a === 'add'){ wsel.mode = 'add'; $('wInput').value = ''; $('wInput').placeholder = 'Slovo za „' + w.text + '“'; $('wSave').textContent = 'Přidat'; $('wEdit').classList.add('on'); $('wInput').focus(); return; }
   if(a === 'time'){ closeWord(); openSheet(pi, wi); return; }
   snapshot();
   if(a === 'del'){
@@ -915,8 +961,26 @@ function wordAction(a){
   closeWord(); changed();
 }
 document.querySelectorAll('.wBtns button').forEach(b => b.onclick = () => wordAction(b.dataset.a));
+function addWords(){
+  const { pi, wi, w } = wsel, toks = $('wInput').value.trim().split(/\s+/).filter(Boolean);
+  if(!toks.length){ closeWord(); return; }
+  snapshot();
+  const flat = allWords(), next = flat[flat.indexOf(w) + 1];
+  const need = 0.18 * toks.length, gap = next ? next.start - w.end : (vid.duration || w.end + 2) - w.end;
+  let s0, s1;
+  if(gap >= need){ s0 = w.end; s1 = w.end + Math.min(gap, 0.35 * toks.length); }      // vejde se do mezery
+  else {                                                                                // rozdělí si čas s vybraným slovem
+    const mid = w.start + (w.end - w.start) * Math.max(0.35, 1 - toks.length / (toks.length + 1));
+    s0 = mid; s1 = Math.max(w.end, mid + 0.06 * toks.length); w.end = mid;
+  }
+  const total = toks.reduce((x, t) => x + t.length + 1, 0); let acc = s0;
+  const nw = toks.map(t => { const d = (s1 - s0) * (t.length + 1) / total; const o = { text: t, nl: false, start: acc, end: acc + d }; acc += d; return o; });
+  pages[pi].splice(wi + 1, 0, ...nw);
+  closeWord(); changed();
+}
 function saveWordEdit(){
   if(!wsel) return;
+  if(wsel.mode === 'add') return addWords();
   const { pi, wi, w } = wsel, toks = $('wInput').value.trim().split(/\s+/).filter(Boolean);
   if(toks.length === 1 && toks[0] === w.text){ closeWord(); return; }
   snapshot();
