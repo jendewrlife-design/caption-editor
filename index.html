@@ -520,6 +520,47 @@ const ZONES = [
   { name: 'YouTube Shorts', short: 'YT', top: 155, bottom: 460, right: 175, railFrom: 0.45 },
 ];
 let zone = 0;
+// zjednodušené obecné ikonky rozhraní (ne loga), jen pro představu
+function drawUi(ctx, z, W, H, top, bot, rw, rf){
+  const u = W / 1080, C = 'rgba(255,255,255,0.92)';
+  ctx.save(); ctx.setLineDash([]); ctx.fillStyle = C; ctx.strokeStyle = C; ctx.lineWidth = 7 * u; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const icon = {
+    heart(x, y, r){ ctx.beginPath(); ctx.moveTo(x, y + r * .8); ctx.bezierCurveTo(x - r * 1.3, y - r * .1, x - r * .7, y - r * 1.1, x, y - r * .45); ctx.bezierCurveTo(x + r * .7, y - r * 1.1, x + r * 1.3, y - r * .1, x, y + r * .8); ctx.stroke(); },
+    bubble(x, y, r){ ctx.beginPath(); ctx.arc(x, y, r * .8, Math.PI * .7, Math.PI * 2.55); ctx.lineTo(x - r * .85, y + r * .85); ctx.closePath(); ctx.stroke(); },
+    share(x, y, r){ ctx.beginPath(); ctx.moveTo(x - r * .8, y + r * .1); ctx.lineTo(x + r * .85, y - r * .7); ctx.lineTo(x + r * .2, y + r * .85); ctx.lineTo(x - r * .05, y + r * .15); ctx.closePath(); ctx.stroke(); },
+    save(x, y, r){ ctx.beginPath(); ctx.moveTo(x - r * .6, y - r * .8); ctx.lineTo(x + r * .6, y - r * .8); ctx.lineTo(x + r * .6, y + r * .85); ctx.lineTo(x, y + r * .35); ctx.lineTo(x - r * .6, y + r * .85); ctx.closePath(); ctx.stroke(); },
+    thumb(x, y, r, down){ ctx.save(); if(down){ ctx.translate(x, y); ctx.rotate(Math.PI); ctx.translate(-x, -y); } ctx.beginPath(); ctx.roundRect(x - r * .85, y - r * .1, r * .35, r * .9, r * .1); ctx.moveTo(x - r * .35, y - r * .1); ctx.lineTo(x, y - r * .85); ctx.quadraticCurveTo(x + r * .3, y - r * .85, x + r * .2, y - r * .2); ctx.lineTo(x + r * .8, y - r * .2); ctx.quadraticCurveTo(x + r * .95, y + r * .3, x + r * .6, y + r * .8); ctx.lineTo(x - r * .35, y + r * .8); ctx.stroke(); ctx.restore(); },
+    dots(x, y, r){ for(const d of [-1, 0, 1]){ ctx.beginPath(); ctx.arc(x + d * r * .55, y, r * .14, 0, Math.PI * 2); ctx.fill(); } },
+    avatar(x, y, r){ ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(x, y - r * .2, r * .35, 0, Math.PI * 2); ctx.fill(); },
+    disc(x, y, r){ ctx.beginPath(); ctx.arc(x, y, r * .8, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.arc(x, y, r * .2, 0, Math.PI * 2); ctx.fill(); },
+    remix(x, y, r){ ctx.beginPath(); ctx.arc(x, y, r * .7, 0, Math.PI * 1.6); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x + r * .75, y - r * .5); ctx.lineTo(x + r * .45, y - r * .05); ctx.lineTo(x + r * .1, y - r * .55); ctx.stroke(); },
+  };
+  const sets = {
+    IG: ['heart', 'bubble', 'share', 'dots', 'disc'],
+    TT: ['avatar', 'heart', 'bubble', 'save', 'share', 'disc'],
+    YT: ['thumb', 'thumbDown', 'bubble', 'share', 'remix', 'disc'],
+  };
+  const list = sets[z.short], r = 34 * u, cx = W - rw / 2;
+  const y0 = rf + r * 1.6, y1 = H - bot * 0.55, step = (y1 - y0) / Math.max(1, list.length - 1);
+  list.forEach((k, i) => { const y = y0 + i * step; if(k === 'thumbDown') icon.thumb(cx, y, r, true); else icon[k](cx, y, r); });
+  // spodní pás: profil, popisek, hudba
+  const lx = 40 * u, by = H - bot + bot * 0.22;
+  icon.avatar(lx + 30 * u, by, 30 * u);
+  ctx.font = `700 ${30 * u}px Inter, sans-serif`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.fillText(z.short === 'YT' ? '@kanal  ·  Odebírat' : z.short === 'TT' ? '@uzivatel' : 'uzivatel  ·  Sledovat', lx + 75 * u, by);
+  ctx.globalAlpha = 0.7;
+  ctx.beginPath(); ctx.roundRect(lx, by + 52 * u, W * 0.62, 22 * u, 11 * u); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(lx, by + 92 * u, W * 0.42, 22 * u, 11 * u); ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.font = `600 ${26 * u}px Inter, sans-serif`; ctx.fillText('♫  původní zvuk', lx, by + 150 * u);
+  // horní lišta
+  ctx.font = `700 ${32 * u}px Inter, sans-serif`; ctx.textAlign = 'center';
+  const ty = top * 0.78;
+  if(z.short === 'TT') ctx.fillText('Sledování     Pro vás', W / 2, ty);
+  else if(z.short === 'IG'){ ctx.textAlign = 'left'; ctx.fillText('Reels', lx, ty); }
+  ctx.beginPath(); ctx.arc(W - 70 * u, ty, 18 * u, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(W - 57 * u, ty + 13 * u); ctx.lineTo(W - 44 * u, ty + 26 * u); ctx.stroke();
+  ctx.restore();
+}
 function drawZones(ctx, W, H){
   const z = ZONES[zone]; if(!z) return;
   const top = H * z.top / 1920, bot = H * z.bottom / 1920, rw = W * z.right / 1080, rf = H * z.railFrom;
@@ -533,11 +574,12 @@ function drawZones(ctx, W, H){
   ctx.moveTo(0, top); ctx.lineTo(W, top);
   ctx.moveTo(0, H - bot); ctx.lineTo(W - rw, H - bot); ctx.lineTo(W - rw, rf); ctx.lineTo(W, rf);
   ctx.stroke();
+  drawUi(ctx, z, W, H, top, bot, rw, rf);
   const fsz = Math.max(11, W / 26);
   ctx.setLineDash([]); ctx.font = `700 ${fsz}px Inter, sans-serif`; ctx.textBaseline = 'middle';
-  const label = z.name + ' – sem ikonky zasahují', tw = ctx.measureText(label).width;
-  ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.beginPath(); ctx.roundRect(W / 2 - tw / 2 - fsz * 0.6, top / 2 - fsz * 0.8, tw + fsz * 1.2, fsz * 1.6, fsz * 0.5); ctx.fill();
-  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(label, W / 2, top / 2);
+  const label = z.name, tw = ctx.measureText(label).width;
+  ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.beginPath(); ctx.roundRect(W / 2 - tw / 2 - fsz * 0.6, H - fsz * 1.6 - fsz * 0.8, tw + fsz * 1.2, fsz * 1.6, fsz * 0.5); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(label, W / 2, H - fsz * 1.6);
   ctx.restore();
 }
 function drawCaptions(ctx, t, W, H){
@@ -561,7 +603,7 @@ function drawCaptions(ctx, t, W, H){
   let dxp = W * ((st.posX ?? 50) - 50) / 100;
   { let x0 = Infinity, x1 = -Infinity; for(const it of flat){ x0 = Math.min(x0, it.x); x1 = Math.max(x1, it.x + it.width); }
     const m = W * 0.03; dxp = Math.max(m - x0, Math.min(W - m - x1, dxp));   // text nikdy neuteče z obrazu
-    capBox = { x0: x0 + dxp - fs * 0.4, x1: x1 + dxp + fs * 0.4, y0: firstY - capH - fs * 0.5, y1: baseY + fs * 0.5, W, H }; }
+    capBox = { cy: (firstY - capH + baseY) / 2, x0: x0 + dxp - fs * 0.4, x1: x1 + dxp + fs * 0.4, y0: firstY - capH - fs * 0.5, y1: baseY + fs * 0.5, W, H }; }
   ctx.save();
   ctx.translate(dxp, 0);
   ctx.globalAlpha = fx.a;
@@ -661,6 +703,15 @@ function previewLoop(){
   capBox = null;
   if(pages.length) drawCaptions(octx, t, ov.width, ov.height);
   if(zone) drawZones(octx, ov.width, ov.height);
+  if(guideV || guideH){
+    const W = ov.width, H = ov.height;
+    octx.save(); octx.strokeStyle = '#fff'; octx.lineWidth = Math.max(1.5, W / 250); octx.setLineDash([W / 40, W / 60]);
+    octx.shadowColor = 'rgba(0,0,0,.6)'; octx.shadowBlur = 4;
+    octx.beginPath();
+    if(guideV){ octx.moveTo(W / 2, 0); octx.lineTo(W / 2, H); }
+    if(guideH){ octx.moveTo(0, H / 2); octx.lineTo(W, H / 2); }
+    octx.stroke(); octx.restore();
+  }
   const pi = pageAt(t);
   if(pi !== currentPage){
     currentPage = pi;
@@ -871,7 +922,7 @@ $('zoneBtn').onclick = () => {
 };
 
 /* ================= posun a zvětšení titulku prsty v náhledu ================= */
-const ptrs = new Map(); let gest = null, gestDirty = false;
+const ptrs = new Map(); let gest = null, gestDirty = false, guideV = false, guideH = false;
 function stagePt(e){ const r = ov.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height, r }; }
 function onCaption(p){
   if(!capBox) return false;
@@ -902,8 +953,15 @@ $('stage').addEventListener('pointermove', e => {
   gestDirty = true;
   if(gest.kind === 'drag'){
     const p = stagePt(e);
-    st.posX = Math.round(Math.max(10, Math.min(90, gest.posX0 + (p.x - gest.x0) * 100)));
-    st.pos = Math.round(Math.max(8, Math.min(85, gest.pos0 - (p.y - gest.y0) * 100)));
+    let px = Math.max(10, Math.min(90, gest.posX0 + (p.x - gest.x0) * 100));
+    let py = Math.max(8, Math.min(85, gest.pos0 - (p.y - gest.y0) * 100));
+    guideV = Math.abs(px - 50) < 2.5; if(guideV) px = 50;
+    guideH = false;
+    if(capBox){                                   // střed titulku vs. střed videa (výška)
+      const off = (capBox.cy + (st.pos - py) / 100 * capBox.H) / capBox.H - 0.5;
+      if(Math.abs(off) < 0.025){ py += off * 100; guideH = true; }
+    }
+    st.posX = Math.round(px * 10) / 10; st.pos = Math.round(py * 10) / 10;
   } else {
     const pts = [...ptrs.values()];
     if(pts.length < 2) return;
@@ -916,6 +974,7 @@ const endPtr = e => {
   if(!ptrs.has(e.pointerId)) return;
   ptrs.delete(e.pointerId);
   startGesture();
+  if(!gest || gest.kind !== 'drag'){ guideV = guideH = false; }
   if(!ptrs.size && gestDirty){ gestDirty = false; saveStyle(); }
 };
 $('stage').addEventListener('pointerup', endPtr); $('stage').addEventListener('pointercancel', endPtr);
@@ -934,8 +993,8 @@ $('tmCancel').onclick = () => { if(!sheet) return; pages = JSON.parse(sheet.back
 $('tmOk').onclick = () => {
   if(!sheet) return;
   const changedAny = sheet.backup !== JSON.stringify(pages);
-  if(changedAny) pushHist(sheet.backup);
-  closeSheet(); changed();
+  
+  closeSheet(); changed(); commit();
   if(changedAny) status('Časování uložené.');
 };
 
@@ -982,19 +1041,40 @@ $('seek').oninput = e => { if(vid.duration) seekTo(e.target.value / 1000 * vid.d
 /* ================= úpravy textu ================= */
 const fut = [];
 function updUR(){ $('undoBtn').disabled = !hist.length; $('redoBtn').disabled = !fut.length; }
-function pushHist(state){ hist.push(state); if(hist.length > 60) hist.shift(); fut.length = 0; updUR(); }
-function snapshot(){ pushHist(JSON.stringify(pages)); }
-function clearHist(){ hist.length = 0; fut.length = 0; updUR(); }
+// historie = titulky + styl; každá změna se zapíše jako jeden krok (posuvníky a tažení se sloučí)
+const curState = () => JSON.stringify({ p: pages, s: st });
+let committed = null, restoring = false, styleTimer = null;
+function commit(){
+  clearTimeout(styleTimer); styleTimer = null;
+  if(restoring) return;
+  const now = curState();
+  if(committed === null){ committed = now; return; }
+  if(now === committed) return;
+  hist.push(committed); if(hist.length > 80) hist.shift();
+  fut.length = 0; committed = now; updUR();
+}
+function snapshot(){ commit(); }
+function clearHist(){ hist.length = 0; fut.length = 0; committed = curState(); updUR(); }
+function restoreState(json){
+  const o = JSON.parse(json);
+  restoring = true;
+  pages = o.p; Object.assign(st, o.s);
+  store.set('style', st); layoutCache.clear(); syncStyleUI(); ensureFont();
+  changed();
+  restoring = false;
+  committed = curState(); updUR();
+}
 $('undoBtn').onclick = () => {
-  if(!hist.length) return;
-  closeWord(); fut.push(JSON.stringify(pages)); pages = JSON.parse(hist.pop()); updUR(); changed();
+  commit(); if(!hist.length) return;
+  closeWord(); fut.push(committed); restoreState(hist.pop());
 };
 $('redoBtn').onclick = () => {
-  if(!fut.length) return;
-  closeWord(); hist.push(JSON.stringify(pages)); pages = JSON.parse(fut.pop()); updUR(); changed();
+  commit(); if(!fut.length) return;
+  closeWord(); hist.push(committed); restoreState(fut.pop());
 };
 function changed(){
   pages = pages.filter(p => p.length);
+  if(!restoring && !sheet) setTimeout(commit, 0);
   layoutCache.clear(); currentPage = -1;
   renderPageList();
   $('exportBtn').disabled = !pages.length;
@@ -1242,7 +1322,7 @@ for(const name of Object.keys(FONTS)){
 }
 fontSel.onchange = async () => { st.font = fontSel.value; saveStyle(); await ensureFont(); };
 
-function saveStyle(){ store.set('style', st); layoutCache.clear(); syncStyleUI(); }
+function saveStyle(){ store.set('style', st); layoutCache.clear(); syncStyleUI(); if(!restoring){ clearTimeout(styleTimer); styleTimer = setTimeout(commit, 500); } }
 function syncStyleUI(){
   const seg = (id, v) => document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('on', b.dataset.v === v));
   seg('modeSeg', st.mode); seg('linesSeg', st.lines); seg('weightSeg', st.weight); seg('activeSeg', st.activeTx);
