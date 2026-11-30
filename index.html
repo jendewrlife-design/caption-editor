@@ -96,6 +96,9 @@ input[type=color]{width:30px;height:30px;border:0;background:none;padding:0;curs
 #bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
 #controls{flex:none;padding:6px 10px;display:none;gap:8px;align-items:center;background:var(--panel);border-top:1px solid var(--line)}
 #controls .icon:disabled{opacity:.3}
+#zoneBtn{width:auto;min-width:40px;padding:0 8px;font-size:13px;font-weight:700;white-space:nowrap}
+#zoneBtn.on{background:#ff5a5a;color:#fff}
+#stage{touch-action:none}
 #seek{flex:1;min-width:0;accent-color:var(--accent)}
 #tm{font-size:13px;color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums}
 #done{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:10;align-items:center;justify-content:center;padding:20px}
@@ -193,6 +196,7 @@ body.tips button.q{background:var(--accent);color:#000}
     <button class="icon" id="playBtn">▶</button>
     <span id="tm">0:00 / 0:00</span>
     <input type="range" id="seek" min="0" max="1000" value="0">
+    <button class="icon" id="zoneBtn" title="Ukázat, kam zasahují ikonky sociálních sítí">📱</button>
     <button class="icon" id="undoBtn" disabled title="Zpět">↶</button>
     <button class="icon" id="redoBtn" disabled title="Znovu">↷</button>
   </div>
@@ -203,27 +207,20 @@ body.tips button.q{background:var(--accent);color:#000}
 
   <aside>
     <div class="tabs">
-      <button class="on" data-tab="text">Text</button>
-      <button data-tab="tr">Přepis</button>
+      <button class="on" data-tab="tr">Přepis</button>
       <button data-tab="style">Styl</button>
       <button data-tab="set">Nastavení</button>
       <button class="q" title="Zobrazit / skrýt nápovědu">?</button>
     </div>
 
     <!-- TEXT -->
-    <div class="pane on" id="tab-text">
-      <div class="texthead">
-        <div class="field">
-          <label>Slov na obrazovce</label>
-          <div class="row"><input type="range" id="wpp" min="1" max="6" value="3"><output id="wppO">3</output></div>
-        </div>
-      </div>
+    <div class="pane" id="tab-text" style="display:none">
       <p class="hint tip" style="margin-bottom:10px">Klepni na slovo v pásu pod videem a vyber, co s ním chceš udělat (upravit, časování, nový titulek, přesunout, smazat). Tady můžeš přepsat celý titulek, <b>/</b> mezi slovy začne nový řádek.</p>
       <div id="pages"><p class="hint">Po nahrání videa se tu objeví titulky.</p></div>
     </div>
 
     <!-- PŘEPIS -->
-    <div class="pane" id="tab-tr">
+    <div class="pane on" id="tab-tr">
       <p class="hint tip" style="margin-bottom:10px">Celý přepis na jednom místě. Cokoli tu přepíšeš, se samo přenese do titulků ve videu na správné místo. Odstavce si můžeš libovolně upravit, nemají vliv na titulky.</p>
       <div class="trbar">
         <button class="mini primary" id="trCopy">Kopírovat celý přepis</button>
@@ -250,6 +247,8 @@ body.tips button.q{background:var(--accent);color:#000}
         <div class="field"><label>Barva textu</label><div class="swatches" id="txSw"></div></div>
         <div class="field"><label>Velikost</label><div class="row"><input type="range" id="size" min="4" max="12" step="0.25"><output id="sizeO"></output></div></div>
         <div class="field"><label>Výška na videu</label><div class="row"><input type="range" id="pos" min="8" max="85"><output id="posO"></output></div></div>
+        <div class="field"><label>Vodorovně</label><div class="row"><input type="range" id="posX" min="10" max="90"><output id="posXO"></output></div></div>
+        <div class="field"><label>Slov na obrazovce</label><div class="row"><input type="range" id="wpp" min="1" max="6" value="3"><output id="wppO">3</output></div></div>
         <div class="field"><label>Řádky</label>
           <div class="seg" id="linesSeg"><button data-v="auto">Automaticky</button><button data-v="one">Vždy 1 řádek</button></div>
         </div>
@@ -372,7 +371,7 @@ const FONTS = {
 };
 
 const DEFAULT_STYLE = {
-  font: 'Montserrat', tx: '#FFFFFF', size: 7.5, pos: 24, lines: 'auto', upper: true, punct: false,
+  font: 'Montserrat', tx: '#FFFFFF', size: 7.5, pos: 24, posX: 50, lines: 'auto', upper: true, punct: false,
   mode: 'box', hl: '#FFD400', boxOpacity: 100, activeTx: 'auto',
   outline: 14, outlineColor: '#000000', shadow: 0, boxOutline: true, boxSize: 100,
   weight: 'black', italic: false,
@@ -512,6 +511,35 @@ function activeTextColor(){
   return st.activeTx;
 }
 
+let capBox = null;
+// oblasti, kam sítě kreslí svoje ikonky a texty (podíl z 1080×1920, orientačně podle veřejných šablon)
+const ZONES = [
+  null,
+  { name: 'Instagram Reels', short: 'IG', top: 220, bottom: 420, right: 130, railFrom: 0.45 },
+  { name: 'TikTok', short: 'TT', top: 220, bottom: 480, right: 140, railFrom: 0.40 },
+  { name: 'YouTube Shorts', short: 'YT', top: 155, bottom: 460, right: 175, railFrom: 0.45 },
+];
+let zone = 0;
+function drawZones(ctx, W, H){
+  const z = ZONES[zone]; if(!z) return;
+  const top = H * z.top / 1920, bot = H * z.bottom / 1920, rw = W * z.right / 1080, rf = H * z.railFrom;
+  ctx.save();
+  ctx.fillStyle = 'rgba(255,40,40,0.38)';
+  ctx.fillRect(0, 0, W, top);
+  ctx.fillRect(0, H - bot, W, bot);
+  ctx.fillRect(W - rw, rf, rw, H - bot - rf);
+  ctx.strokeStyle = 'rgba(255,90,90,0.9)'; ctx.lineWidth = Math.max(1, W / 300); ctx.setLineDash([W / 60, W / 90]);
+  ctx.beginPath();
+  ctx.moveTo(0, top); ctx.lineTo(W, top);
+  ctx.moveTo(0, H - bot); ctx.lineTo(W - rw, H - bot); ctx.lineTo(W - rw, rf); ctx.lineTo(W, rf);
+  ctx.stroke();
+  const fsz = Math.max(11, W / 26);
+  ctx.setLineDash([]); ctx.font = `700 ${fsz}px Inter, sans-serif`; ctx.textBaseline = 'middle';
+  const label = z.name + ' – sem ikonky zasahují', tw = ctx.measureText(label).width;
+  ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.beginPath(); ctx.roundRect(W / 2 - tw / 2 - fsz * 0.6, top / 2 - fsz * 0.8, tw + fsz * 1.2, fsz * 1.6, fsz * 0.5); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(label, W / 2, top / 2);
+  ctx.restore();
+}
 function drawCaptions(ctx, t, W, H){
   const i = pageAt(t);
   if(i < 0) return;
@@ -530,7 +558,12 @@ function drawCaptions(ctx, t, W, H){
   const active = ai >= 0 ? flat[ai] : null;
   const lineOf = it => L.lines.findIndex(l => l.items.includes(it));
 
+  let dxp = W * ((st.posX ?? 50) - 50) / 100;
+  { let x0 = Infinity, x1 = -Infinity; for(const it of flat){ x0 = Math.min(x0, it.x); x1 = Math.max(x1, it.x + it.width); }
+    const m = W * 0.03; dxp = Math.max(m - x0, Math.min(W - m - x1, dxp));   // text nikdy neuteče z obrazu
+    capBox = { x0: x0 + dxp - fs * 0.4, x1: x1 + dxp + fs * 0.4, y0: firstY - capH - fs * 0.5, y1: baseY + fs * 0.5, W, H }; }
   ctx.save();
+  ctx.translate(dxp, 0);
   ctx.globalAlpha = fx.a;
   const cy = firstY + (L.lines.length - 1) * lh / 2 - capH / 2;
   ctx.translate(W/2, cy + fx.dy * fs); ctx.scale(fx.s, fx.s); ctx.translate(-W/2, -cy);
@@ -625,7 +658,9 @@ function fitStage(){
 function previewLoop(){
   const t = vid.currentTime;
   octx.clearRect(0, 0, ov.width, ov.height);
+  capBox = null;
   if(pages.length) drawCaptions(octx, t, ov.width, ov.height);
+  if(zone) drawZones(octx, ov.width, ov.height);
   const pi = pageAt(t);
   if(pi !== currentPage){
     currentPage = pi;
@@ -827,6 +862,63 @@ function saveWordEdit(){
 }
 $('wSave').onclick = saveWordEdit;
 $('wInput').onkeydown = e => { if(e.key === 'Enter') saveWordEdit(); if(e.key === 'Escape') closeWord(); };
+
+$('zoneBtn').onclick = () => {
+  zone = (zone + 1) % ZONES.length;
+  $('zoneBtn').textContent = zone ? '📱 ' + ZONES[zone].short : '📱';
+  $('zoneBtn').classList.toggle('on', !!zone);
+  $('zoneBtn').title = zone ? ZONES[zone].name + ' (klepni pro další síť)' : 'Ukázat, kam zasahují ikonky sociálních sítí';
+};
+
+/* ================= posun a zvětšení titulku prsty v náhledu ================= */
+const ptrs = new Map(); let gest = null, gestDirty = false;
+function stagePt(e){ const r = ov.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height, r }; }
+function onCaption(p){
+  if(!capBox) return false;
+  const x = p.x * capBox.W, y = p.y * capBox.H;
+  return x >= capBox.x0 && x <= capBox.x1 && y >= capBox.y0 && y <= capBox.y1;
+}
+function startGesture(){
+  const pts = [...ptrs.values()];
+  if(pts.length >= 2){
+    const d = Math.hypot(pts[0].clientX - pts[1].clientX, pts[0].clientY - pts[1].clientY);
+    gest = { kind: 'pinch', d0: Math.max(10, d), size0: st.size };
+  } else if(pts.length === 1){
+    const p = stagePt(pts[0]);
+    gest = onCaption(p) ? { kind: 'drag', x0: p.x, y0: p.y, pos0: st.pos, posX0: st.posX ?? 50 } : null;
+  } else gest = null;
+}
+$('stage').addEventListener('pointerdown', e => {
+  if(e.target.closest('button,input')) return;
+  ptrs.set(e.pointerId, e);
+  try{ $('stage').setPointerCapture(e.pointerId); }catch{}
+  startGesture();
+  if(gest) vid.pause();
+});
+$('stage').addEventListener('pointermove', e => {
+  if(!ptrs.has(e.pointerId)) return;
+  ptrs.set(e.pointerId, e);
+  if(!gest) return;
+  gestDirty = true;
+  if(gest.kind === 'drag'){
+    const p = stagePt(e);
+    st.posX = Math.round(Math.max(10, Math.min(90, gest.posX0 + (p.x - gest.x0) * 100)));
+    st.pos = Math.round(Math.max(8, Math.min(85, gest.pos0 - (p.y - gest.y0) * 100)));
+  } else {
+    const pts = [...ptrs.values()];
+    if(pts.length < 2) return;
+    const d = Math.hypot(pts[0].clientX - pts[1].clientX, pts[0].clientY - pts[1].clientY);
+    st.size = Math.round(Math.max(4, Math.min(12, gest.size0 * d / gest.d0)) * 4) / 4;
+    layoutCache.clear();
+  }
+});
+const endPtr = e => {
+  if(!ptrs.has(e.pointerId)) return;
+  ptrs.delete(e.pointerId);
+  startGesture();
+  if(!ptrs.size && gestDirty){ gestDirty = false; saveStyle(); }
+};
+$('stage').addEventListener('pointerup', endPtr); $('stage').addEventListener('pointercancel', endPtr);
 
 // žádné zvětšování prsty ani dvojklepnutím
 document.addEventListener('gesturestart', e => e.preventDefault());
@@ -1154,7 +1246,7 @@ function saveStyle(){ store.set('style', st); layoutCache.clear(); syncStyleUI()
 function syncStyleUI(){
   const seg = (id, v) => document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('on', b.dataset.v === v));
   seg('modeSeg', st.mode); seg('linesSeg', st.lines); seg('weightSeg', st.weight); seg('activeSeg', st.activeTx);
-  for(const k of ['size','pos','outline','shadow','boxOpacity','boxSize']){ $(k).value = st[k]; $(k+'O').textContent = st[k] + (k === 'boxOpacity' || k === 'boxSize' ? ' %' : ''); }
+  for(const k of ['size','pos','posX','outline','shadow','boxOpacity','boxSize']){ $(k).value = st[k]; $(k+'O').textContent = st[k] + (k === 'boxOpacity' || k === 'boxSize' ? ' %' : ''); }
   for(const k of ['upper','punct','italic','boxOutline']) $(k).checked = st[k];
   fontSel.value = st.font; $('pageAnim').value = st.pageAnim; $('wordAnim').value = st.wordAnim;
   $('hlLabel').textContent = st.mode === 'color' ? 'Barva aktivního slova' : 'Barva boxu';
@@ -1165,7 +1257,7 @@ function syncStyleUI(){
 }
 const bindSeg = (id, prop) => document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => { st[prop] = b.dataset.v; saveStyle(); if(prop === 'weight') ensureFont(); });
 bindSeg('modeSeg', 'mode'); bindSeg('linesSeg', 'lines'); bindSeg('weightSeg', 'weight'); bindSeg('activeSeg', 'activeTx');
-for(const k of ['size','pos','outline','shadow','boxOpacity','boxSize']) $(k).oninput = e => { st[k] = +e.target.value; saveStyle(); };
+for(const k of ['size','pos','posX','outline','shadow','boxOpacity','boxSize']) $(k).oninput = e => { st[k] = +e.target.value; saveStyle(); };
 for(const k of ['upper','punct','italic','boxOutline']) $(k).onchange = e => { st[k] = e.target.checked; saveStyle(); };
 $('pageAnim').onchange = e => { st.pageAnim = e.target.value; saveStyle(); replayPage(); };
 $('wordAnim').onchange = e => { st.wordAnim = e.target.value; saveStyle(); replayPage(); };
