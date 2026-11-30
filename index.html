@@ -2,7 +2,7 @@
 <html lang="cs">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -21,6 +21,7 @@
   --text:#f3f3f6;--muted:#8b8b9a;--accent:#FFD400;--danger:#ff5d5d;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{touch-action:manipulation}
 html,body{height:100%;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
 body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
@@ -93,9 +94,10 @@ input[type=color]{width:30px;height:30px;border:0;background:none;padding:0;curs
 #status.err{color:var(--danger)}
 #bar{flex:1;height:6px;background:var(--panel2);border-radius:3px;overflow:hidden;display:none}
 #bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
-#controls{position:absolute;left:0;right:0;bottom:0;padding:10px;display:none;gap:8px;align-items:center;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+#controls{flex:none;padding:6px 10px;display:none;gap:8px;align-items:center;background:var(--panel);border-top:1px solid var(--line)}
+#controls .icon:disabled{opacity:.3}
 #seek{flex:1;min-width:0;accent-color:var(--accent)}
-#tm{font-size:12px;color:#ddd;white-space:nowrap;text-align:right}
+#tm{font-size:13px;color:var(--text);white-space:nowrap;font-variant-numeric:tabular-nums}
 #done{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:10;align-items:center;justify-content:center;padding:20px}
 #done .box{background:var(--panel);border-radius:18px;padding:18px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:12px}
 #done video{width:100%;max-height:55vh;border-radius:12px;background:#000}
@@ -115,9 +117,21 @@ body.tips button.q{background:var(--accent);color:#000}
 .tlw{position:absolute;top:13px;height:36px;border-radius:7px;background:#30303f;color:#fff;font:600 14px Inter,sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;padding:0 3px;cursor:pointer}
 .tlw.on{background:var(--accent);color:#000}
 #tlHead{position:absolute;left:50%;top:2px;bottom:2px;width:2px;margin-left:-1px;background:#fff;border-radius:1px;pointer-events:none;z-index:2}
-#tmSheet{display:none;position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--panel);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.5)}
-#tmSheet.on{display:block}
-@media (min-width:821px){#tmSheet{left:auto;width:400px}}
+#wSheet,#tmSheet{display:none;position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--panel);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.5)}
+#wSheet.on,#tmSheet.on{display:block}
+@media (min-width:821px){#wSheet,#tmSheet{left:auto;width:400px}}
+.wHead{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.wHead b{flex:1;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wEdit{display:none;gap:8px;margin-bottom:12px}
+#wEdit.on{display:flex}
+#wEdit input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--accent);border-radius:10px;padding:11px 12px;color:var(--text);font:600 16px Inter,sans-serif}
+#wEdit button{padding:0 18px}
+.wBtns{display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
+.wBtns button{display:flex;flex-direction:column;align-items:center;gap:5px;background:none;color:var(--text);padding:8px 0;font-size:10.5px;font-weight:600;border-radius:10px;white-space:nowrap}
+.wBtns button span{font-size:20px;line-height:1}
+.wBtns button:disabled{opacity:.3}
+.wBtns button.danger{color:#ff8a80}
+.tlw.sel{box-shadow:0 0 0 2px #fff inset}
 .shHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
 .shHead .seg{flex:0 0 auto;flex-wrap:nowrap}
 .shHead .seg button{white-space:nowrap;padding:8px 12px}
@@ -144,8 +158,6 @@ body.tips button.q{background:var(--accent);color:#000}
 .tmp .chips button small{color:var(--muted);font-size:11px;font-weight:600}
 .tmp .nud{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
 .pg .mv.on{color:var(--accent)}
-#stage.tiny #tm,#stage.tiny #seek{display:none}
-#stage.tiny #controls{padding:4px}
 @media (max-width:820px){
   main{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr)}
   #left #stageWrap{flex:none;padding:10px;height:var(--stageH,46vh)}
@@ -175,12 +187,14 @@ body.tips button.q{background:var(--accent);color:#000}
     <div id="stage">
       <video id="vid" playsinline preload="auto"></video>
       <canvas id="ov"></canvas>
-      <div id="controls">
-        <button class="icon" id="playBtn">▶</button>
-        <input type="range" id="seek" min="0" max="1000" value="0">
-        <span id="tm">0:00 / 0:00</span>
-      </div>
     </div>
+  </div>
+  <div id="controls">
+    <button class="icon" id="playBtn">▶</button>
+    <span id="tm">0:00 / 0:00</span>
+    <input type="range" id="seek" min="0" max="1000" value="0">
+    <button class="icon" id="undoBtn" disabled title="Zpět">↶</button>
+    <button class="icon" id="redoBtn" disabled title="Znovu">↷</button>
   </div>
   <div id="tl"><div id="tlTrack"></div><div id="tlHead"></div></div>
   </div>
@@ -203,9 +217,8 @@ body.tips button.q{background:var(--accent);color:#000}
           <label>Slov na obrazovce</label>
           <div class="row"><input type="range" id="wpp" min="1" max="6" value="3"><output id="wppO">3</output></div>
         </div>
-        <button class="mini" id="undoBtn" disabled title="Vrátit poslední změnu">↶ Zpět</button>
       </div>
-      <p class="hint tip" style="margin-bottom:10px"><b>↑</b> pošle první slovo do titulku nad, <b>↓</b> poslední slovo do titulku pod. Napiš <b>/</b> mezi slova a od toho místa začne nový řádek. <b>Časování:</b> klepni na slovo v pásu pod videem.</p>
+      <p class="hint tip" style="margin-bottom:10px">Klepni na slovo v pásu pod videem a vyber, co s ním chceš udělat (upravit, časování, nový titulek, přesunout, smazat). Tady můžeš přepsat celý titulek, <b>/</b> mezi slovy začne nový řádek.</p>
       <div id="pages"><p class="hint">Po nahrání videa se tu objeví titulky.</p></div>
     </div>
 
@@ -303,6 +316,19 @@ body.tips button.q{background:var(--accent);color:#000}
     <div id="status"><span id="msg">Připraveno.</span><div id="bar"><i></i></div><button class="icon" id="cancelBtn" style="display:none">Zrušit</button></div>
   </aside>
 </main>
+
+<div id="wSheet">
+  <div class="wHead"><b id="wName"></b><button class="icon" id="wClose" title="Zavřít">✕</button></div>
+  <div id="wEdit"><input type="text" id="wInput" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="primary" id="wSave">Uložit</button></div>
+  <div class="wBtns">
+    <button data-a="edit"><span>✎</span>Upravit</button>
+    <button data-a="time"><span>🕒</span>Časování</button>
+    <button data-a="split"><span>↵</span>Nový titulek</button>
+    <button data-a="prev"><span>←</span>Do předch.</button>
+    <button data-a="next"><span>→</span>Do dalšího</button>
+    <button data-a="del" class="danger"><span>🗑</span>Smazat</button>
+  </div>
+</div>
 
 <div id="tmSheet">
   <div class="shHead"><b>🕒 Časování</b><button class="q" title="Zobrazit / skrýt nápovědu">?</button><div class="seg" id="tmMode"><button data-v="word">Slovo</button><button data-v="page">Celý titulek</button></div></div>
@@ -629,12 +655,14 @@ function renderTimeline(){
       const c = document.createElement('div'); c.className = 'tlw';
       c.style.left = (w.start * PX + 1) + 'px'; c.style.width = Math.max(4, (w.end - w.start) * PX - 2) + 'px';
       c.textContent = shown(w.text) || w.text; c.dataset.p = pi; c.dataset.w = wi;
+      if(wsel && wsel.w === w) c.classList.add('sel');
       tlTrack.appendChild(c); tlChips.push({ c, w });
     });
   });
 }
 function tlTick(t){
   if(tlEl.style.display === 'none') return;
+  if(tlEl.scrollLeft) tlEl.scrollLeft = 0;
   tlTrack.style.transform = `translateX(${tlEl.clientWidth / 2 - t * PX}px)`;
   let a = null;
   for(const x of tlChips) if(t >= x.w.start && t < x.w.end){ a = x; break; }
@@ -656,7 +684,7 @@ tlEl.addEventListener('pointermove', e => {
 const tlEnd = () => {
   if(!tlDrag) return;
   const d = tlDrag; tlDrag = null;
-  if(!d.moved && d.chip) openSheet(+d.chip.dataset.p, +d.chip.dataset.w);
+  if(!d.moved && d.chip && !sheet) openWord(+d.chip.dataset.p, +d.chip.dataset.w);
 };
 tlEl.addEventListener('pointerup', tlEnd); tlEl.addEventListener('pointercancel', () => tlDrag = null);
 
@@ -745,17 +773,76 @@ $('tmPlay').onclick = () => {
   if(playRange){ vid.pause(); return; }
   playRange = { e: sheet.e }; vid.currentTime = sheet.s; vid.play(); $('tmPlay').textContent = '❚❚';
 };
-function fitAboveSheet(){
+/* ================= menu slova ================= */
+let wsel = null;
+function openWord(pi, wi){
+  vid.pause();
+  const w = pages[pi] && pages[pi][wi]; if(!w) return;
+  wsel = { pi, wi, w };
+  $('wName').textContent = w.text;
+  $('wEdit').classList.remove('on');
+  const b = a => document.querySelector(`.wBtns [data-a=${a}]`);
+  b('split').disabled = wi === 0;
+  b('prev').disabled = pi === 0;
+  b('next').disabled = pi === pages.length - 1 && wi === 0;
+  $('wSheet').classList.add('on');
+  renderTimeline(); fitAboveSheet('wSheet');
+  if(vid.currentTime < w.start || vid.currentTime >= w.end) seekTo(w.start + 0.01);
+}
+function closeWord(){ if(!wsel) return; wsel = null; $('wSheet').classList.remove('on'); renderTimeline(); if(!sheet){ applySplit(); fitStage(); } }
+$('wClose').onclick = closeWord;
+function wordAction(a){
+  if(!wsel) return;
+  const { pi, wi, w } = wsel, pg = pages[pi];
+  if(a === 'edit'){ $('wInput').value = w.text; $('wEdit').classList.add('on'); $('wInput').focus(); $('wInput').select(); return; }
+  if(a === 'time'){ closeWord(); openSheet(pi, wi); return; }
+  snapshot();
+  if(a === 'del'){
+    pg.splice(wi, 1); if(pg[0]) pg[0].nl = false;
+  } else if(a === 'split'){
+    const rest = pg.splice(wi); rest[0].nl = false; pages.splice(pi + 1, 0, rest);
+  } else if(a === 'prev'){
+    const moved = pg.splice(0, wi + 1); moved.forEach(x => x.nl = false);
+    pages[pi-1].push(...moved);
+  } else if(a === 'next'){
+    const moved = pg.splice(wi); moved.forEach(x => x.nl = false);
+    if(pi + 1 < pages.length){ if(pages[pi+1][0]) pages[pi+1][0].nl = false; pages[pi+1].unshift(...moved); }
+    else pages.push(moved);
+  }
+  closeWord(); changed();
+}
+document.querySelectorAll('.wBtns button').forEach(b => b.onclick = () => wordAction(b.dataset.a));
+function saveWordEdit(){
+  if(!wsel) return;
+  const { pi, wi, w } = wsel, toks = $('wInput').value.trim().split(/\s+/).filter(Boolean);
+  if(toks.length === 1 && toks[0] === w.text){ closeWord(); return; }
+  snapshot();
+  if(!toks.length){ pages[pi].splice(wi, 1); }
+  else {
+    const total = toks.reduce((x, t) => x + t.length + 1, 0); let acc = w.start;
+    const nw = toks.map((t, k) => { const d = (w.end - w.start) * (t.length + 1) / total; const o = { ...w, text: t, nl: k === 0 ? w.nl : false, start: acc, end: acc + d }; acc += d; return o; });
+    pages[pi].splice(wi, 1, ...nw);
+  }
+  closeWord(); changed();
+}
+$('wSave').onclick = saveWordEdit;
+$('wInput').onkeydown = e => { if(e.key === 'Enter') saveWordEdit(); if(e.key === 'Escape') closeWord(); };
+
+// žádné zvětšování prsty ani dvojklepnutím
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('touchmove', e => { if(e.touches.length > 1) e.preventDefault(); }, { passive: false });
+
+function fitAboveSheet(id = 'tmSheet'){
   if(window.innerWidth > 820) return;
-  const top = $('tmSheet').getBoundingClientRect().top, wt = $('stageWrap').getBoundingClientRect().top;
-  mainEl.style.setProperty('--stageH', Math.max(120, top - wt - 62 - 4) + 'px'); fitStage();
+  const top = $(id).getBoundingClientRect().top, wt = $('stageWrap').getBoundingClientRect().top;
+  mainEl.style.setProperty('--stageH', Math.max(120, top - wt - 62 - $('controls').offsetHeight - 4) + 'px'); fitStage();
 }
 function closeSheet(){ sheet = null; playRange = null; vid.pause(); $('tmSheet').classList.remove('on'); applySplit(); fitStage(); }
 $('tmCancel').onclick = () => { if(!sheet) return; pages = JSON.parse(sheet.backup); closeSheet(); changed(); };
 $('tmOk').onclick = () => {
   if(!sheet) return;
   const changedAny = sheet.backup !== JSON.stringify(pages);
-  if(changedAny){ hist.push(sheet.backup); if(hist.length > 60) hist.shift(); $('undoBtn').disabled = false; }
+  if(changedAny) pushHist(sheet.backup);
   closeSheet(); changed();
   if(changedAny) status('Časování uložené.');
 };
@@ -766,7 +853,7 @@ window.addEventListener('resize', () => { applySplit(); fitStage(); if(sheet) fi
 /* tažení hranice mezi videem a panelem (mobil) */
 const grip = $('grip'), mainEl = document.querySelector('main');
 let stageH = store.get('split', 0);
-function splitLimits(){ const mh = mainEl.clientHeight; return [110, Math.max(130, mh - 30 - 62 - 140)]; }
+function splitLimits(){ const mh = mainEl.clientHeight; return [110, Math.max(130, mh - 30 - 62 - 48 - 140)]; }
 function applySplit(){
   if(!stageH || window.innerWidth > 820){ mainEl.style.removeProperty('--stageH'); return; }
   const [lo, hi] = splitLimits(); stageH = Math.max(lo, Math.min(hi, stageH));
@@ -801,12 +888,18 @@ for(const ev of ['pointerup', 'pointercancel', 'change']) $('seek').addEventList
 $('seek').oninput = e => { if(vid.duration) seekTo(e.target.value / 1000 * vid.duration); };
 
 /* ================= úpravy textu ================= */
-function snapshot(){ hist.push(JSON.stringify(pages)); if(hist.length > 60) hist.shift(); $('undoBtn').disabled = false; }
+const fut = [];
+function updUR(){ $('undoBtn').disabled = !hist.length; $('redoBtn').disabled = !fut.length; }
+function pushHist(state){ hist.push(state); if(hist.length > 60) hist.shift(); fut.length = 0; updUR(); }
+function snapshot(){ pushHist(JSON.stringify(pages)); }
+function clearHist(){ hist.length = 0; fut.length = 0; updUR(); }
 $('undoBtn').onclick = () => {
   if(!hist.length) return;
-  pages = JSON.parse(hist.pop());
-  $('undoBtn').disabled = !hist.length;
-  changed();
+  closeWord(); fut.push(JSON.stringify(pages)); pages = JSON.parse(hist.pop()); updUR(); changed();
+};
+$('redoBtn').onclick = () => {
+  if(!fut.length) return;
+  closeWord(); hist.push(JSON.stringify(pages)); pages = JSON.parse(fut.pop()); updUR(); changed();
 };
 function changed(){
   pages = pages.filter(p => p.length);
@@ -868,15 +961,11 @@ function renderPageList(){
     const row = document.createElement('div'); row.className = 'pg' + (i === currentPage ? ' on' : ''); row.dataset.i = i;
     const t = document.createElement('span'); t.className = 't'; t.textContent = fmt(pageStart(pg));
     t.onclick = () => { vid.currentTime = pageStart(pg) + 0.01; };
-    const up = document.createElement('button'); up.className = 'mv'; up.textContent = '↑'; up.title = 'První slovo do titulku nad';
-    up.disabled = i === 0; up.onclick = () => moveUp(i);
     const inp = document.createElement('input'); inp.type = 'text'; inp.value = pageText(pg);
     inp.onfocus = () => { vid.pause(); vid.currentTime = pageStart(pg) + 0.01; };
     inp.onchange = () => editPage(i, inp.value);
     inp.onkeydown = e => { if(e.key === 'Enter') inp.blur(); };
-    const dn = document.createElement('button'); dn.className = 'mv'; dn.textContent = '↓'; dn.title = 'Poslední slovo do titulku pod';
-    dn.disabled = i === pages.length - 1 && pg.length < 2; dn.onclick = () => moveDown(i);
-    row.append(t, up, inp, dn); box.appendChild(row);
+    row.append(t, inp); box.appendChild(row);
   });
   pane.scrollTop = keep;
 }
@@ -1185,7 +1274,7 @@ document.addEventListener('dragover', e => e.preventDefault());
 document.addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if(f && f.type.startsWith('video')) loadFile(f); });
 
 async function loadFile(f){
-  file = f; pages = []; hist.length = 0; $('undoBtn').disabled = true; layoutCache.clear(); renderPageList();
+  file = f; pages = []; clearHist(); layoutCache.clear(); renderPageList();
   if(vid.src) URL.revokeObjectURL(vid.src);
   vid.src = URL.createObjectURL(f);
   await new Promise((res, rej) => { vid.onloadedmetadata = res; vid.onerror = () => rej(new Error('Tohle video prohlížeč neumí přehrát.')); }).catch(err => { status(err.message, 'err'); throw err; });
@@ -1277,7 +1366,7 @@ async function transcribe(){
   }finally{ progress(null); }
 }
 function setWords(ws){
-  hist.length = 0; $('undoBtn').disabled = true;
+  clearHist();
   pages = autoPages(ws);
   $('fixBtn').disabled = false;
   changed();
@@ -1365,7 +1454,7 @@ $('saveBtn').onclick = async () => {
 };
 
 // pro automatický test
-window.__tk = { openSheet, applyRange: (s,e)=>applyRange(s,e), get sheet(){ return sheet; }, syncTranscript, setWords, exportVideo, applyStyle, moveUp, moveDown, editPage, applyFixes,
+window.__tk = { openWord, wordAction, saveWordEdit, openSheet, applyRange: (s,e)=>applyRange(s,e), get sheet(){ return sheet; }, syncTranscript, setWords, exportVideo, applyStyle, moveUp, moveDown, editPage, applyFixes,
   get pages(){ return pages; }, get outFile(){ return outFile; }, st, BUILTIN };
 </script>
 </body>
