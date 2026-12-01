@@ -304,7 +304,10 @@ body.tips button.q{background:var(--accent);color:#000}
           <div class="seg" id="linesSeg"><button data-v="auto">Automaticky</button><button data-v="one">Vždy 1 řádek</button></div>
         </div>
         <div class="toggle">VELKÁ PÍSMENA <input type="checkbox" id="upper"></div>
-        <div class="toggle">Interpunkce <input type="checkbox" id="punct"></div>
+        <div class="field" style="margin-top:12px"><label>Interpunkce (tečky, čárky, ? ! …)</label>
+          <div class="seg" id="punctSeg"><button data-v="none">Žádná</button><button data-v="emo">Jen ? ! …</button><button data-v="manual">Jen moje</button><button data-v="all">Vše</button></div>
+          <p class="hint tip" style="margin-top:6px">„Jen moje“ = ukáže jen znaménka, která sám dopíšeš (Upravit, Přepis, Nahradit, Opravit úsek).</p>
+        </div>
       </div>
 
       <div class="group">
@@ -509,9 +512,16 @@ function pageAt(t){
 }
 
 /* ================= text ================= */
-function shown(text){
+const punctMode = () => st.punct === true ? 'all' : (!st.punct ? 'manual' : st.punct);   // staré nastavení vypnuto → „Jen moje“ (vypadá stejně, dokud nic nedopíšeš)
+function shown(text, w){
   let t = text;
-  if(!st.punct) t = t.replace(/[.,;:…!?]+$/u, '').replace(/^[„"“]+|[“"”]+$/gu, '');
+  const m = punctMode();
+  if(m === 'all' || (m === 'manual' && w && w.mp)) {}
+  else {
+    t = t.replace(/^[„"“]+|[“"”]+$/gu, '');
+    if(m === 'emo'){ const e = t.match(/(\.{3}|…|[?!]+)$/u); t = (e ? t.slice(0, -e[0].length) : t).replace(/[.,;:]+$/u, '') + (e ? e[0] : ''); }
+    else t = t.replace(/[.,;:…!?]+$/u, '');
+  }
   return st.upper ? t.toLocaleUpperCase('cs') : t;
 }
 const fontWeight = () => { const f = FONTS[st.font] || FONTS.Montserrat; if(f.fixed) return f.w; return st.weight === 'regular' ? 400 : st.weight === 'bold' ? 700 : f.w; };
@@ -520,12 +530,12 @@ const fontStr = fs => `${st.italic ? 'italic ' : ''}${fontWeight()} ${fs}px "${s
 /* ================= KRESLENÍ (stejné pro náhled i export) ================= */
 const layoutCache = new Map();
 function layout(ctx, page, W){
-  const key = page.map(w => (w.nl?'/':'') + (w.big > 1 ? w.big + '^' : '') + w.text).join('\u0001') + '|' + W + '|' + [st.size, st.upper, st.punct, st.font, st.lines, st.weight, st.italic].join(',');
+  const key = page.map(w => (w.nl?'/':'') + (w.mp?'!':'') + (w.big > 1 ? w.big + '^' : '') + w.text).join('\u0001') + '|' + W + '|' + [st.size, st.upper, st.punct, st.font, st.lines, st.weight, st.italic].join(',');
   let L = layoutCache.get(key);
   if(L) return L;
   let fs = W * st.size / 100;
   const maxW = W * 0.88;
-  const items = page.map(w => ({ w, txt: shown(w.text), sc: w.big > 1 ? w.big : 1, width: 0 }));
+  const items = page.map(w => ({ w, txt: shown(w.text, w), sc: w.big > 1 ? w.big : 1, width: 0 }));
   const measure = () => { for(const it of items){ ctx.font = fontStr(fs * it.sc); it.width = ctx.measureText(it.txt).width; } };
   const sp = () => fs * 0.36;
   const rowWidth = arr => arr.reduce((a, it, k) => a + it.width + (k ? sp() : 0), 0);
@@ -896,7 +906,7 @@ function renderTimeline(){
       if(st0 - tPrev >= GAP) addGap(tPrev, st0, x, gw);
       x += gw + (wi === 0 && pi > 0 ? 6 : 0);
       keys.push([st0, x]);
-      const label = shown(w.text) || w.text;
+      const label = shown(w.text, w) || w.text;
       const wd = Math.max(34, Math.ceil(tlMeasure.measureText(label).width) + 16);
       const c = document.createElement('div'); c.className = 'tlw';
       c.style.left = x + 'px'; c.style.width = wd + 'px';
@@ -1099,7 +1109,7 @@ function addWords(){
     s0 = mid; s1 = Math.max(w.end, mid + 0.06 * toks.length); w.end = mid;
   }
   const total = toks.reduce((x, t) => x + t.length + 1, 0); let acc = s0;
-  const nw = toks.map(t => { const d = (s1 - s0) * (t.length + 1) / total; const o = { text: t, nl: false, start: acc, end: acc + d }; acc += d; return o; });
+  const nw = toks.map(t => { const d = (s1 - s0) * (t.length + 1) / total; const o = { text: t, mp: 1, nl: false, start: acc, end: acc + d }; acc += d; return o; });
   pages[pi].splice(wi + 1, 0, ...nw);
   closeWord(); changed();
 }
@@ -1112,7 +1122,7 @@ function saveWordEdit(){
   if(!toks.length){ pages[pi].splice(wi, 1); }
   else {
     const total = toks.reduce((x, t) => x + t.length + 1, 0); let acc = w.start;
-    const nw = toks.map((t, k) => { const d = (w.end - w.start) * (t.length + 1) / total; const o = { ...w, text: t, nl: k === 0 ? w.nl : false, start: acc, end: acc + d }; acc += d; return o; });
+    const nw = toks.map((t, k) => { const d = (w.end - w.start) * (t.length + 1) / total; const o = { ...w, text: t, mp: 1, nl: k === 0 ? w.nl : false, start: acc, end: acc + d }; acc += d; return o; });
     pages[pi].splice(wi, 1, ...nw);
   }
   closeWord(); changed();
@@ -1299,7 +1309,7 @@ $('rgOwn').onclick = () => {
   if(!rg) return;
   const toks = $('rgText').value.trim().split(/\s+/).filter(Boolean); if(!toks.length){ $('rgText').focus(); return; }
   const n = toks.length, a = rg.s, b = rg.e;
-  replaceRange(a, b, spreadWords(toks, a + 0.05, b - 0.05));
+  replaceRange(a, b, spreadWords(toks, a + 0.05, b - 0.05).map(w => ({ ...w, mp: 1 })));
   closeRange(); status(`Vloženo ${n} ${n === 1 ? 'slovo' : n < 5 ? 'slova' : 'slov'}. Časy jsou odhadnuté, případně je dolaď v Časování. Vrátit jde přes ↶.`);
 };
 $('rgText').onkeydown = e => { if(e.key === 'Enter') $('rgOwn').click(); };
@@ -1376,10 +1386,12 @@ grip.addEventListener('pointerup', gEnd); grip.addEventListener('pointercancel',
 grip.addEventListener('dblclick', () => { stageH = 0; store.set('split', 0); applySplit(); fitStage(); });
 applySplit();
 
-$('playBtn').onclick = () => vid.paused ? vid.play() : vid.pause();
+// iPhone občas po hodně přeskocích ztratí zvuk – mini přeskok na stejné místo před spuštěním ho vrátí
+function playNow(){ try{ const t = vid.currentTime; if(!vid.ended) vid.currentTime = t; }catch{} const p = vid.play(); if(p && p.catch) p.catch(() => {}); }
+$('playBtn').onclick = () => vid.paused ? playNow() : vid.pause();
 vid.onplay = () => $('playBtn').textContent = '❚❚';
 vid.onpause = () => $('playBtn').textContent = '▶';
-$('stage').addEventListener('click', e => { if(e.target === vid) vid.paused ? vid.play() : vid.pause(); });
+$('stage').addEventListener('click', e => { if(e.target === vid) vid.paused ? playNow() : vid.pause(); });
 let seekPending = null, seekDrag = false;
 let seekAt = 0;
 function seekTo(t){
@@ -1594,7 +1606,7 @@ function syncTranscript(){
   }
 
   const res = new Array(m).fill(null);
-  for(let j = 0; j < m; j++) if(match[j] >= 0){ const o = old[match[j]]; res[j] = { ...o.w, text: toks[j], p: o.p }; }
+  for(let j = 0; j < m; j++) if(match[j] >= 0){ const o = old[match[j]]; res[j] = { ...o.w, text: toks[j], p: o.p }; if(toks[j] !== o.w.text) res[j].mp = 1; }
   let changedN = 0;
   let j = 0;
   while(j < m){
@@ -1608,7 +1620,7 @@ function syncTranscript(){
     if(oldSeg.length){ s0 = oldSeg[0].w.start; s1 = oldSeg[oldSeg.length-1].w.end; }
     else { s0 = pj >= 0 ? res[pj].end : (nj < m ? res[nj].start : 0); s1 = nj < m ? res[nj].start : s0; }
     if(oldSeg.length === cnt){
-      for(let k = 0; k < cnt; k++){ const o = oldSeg[k]; res[j+k] = { ...o.w, text: toks[j+k], nl: false, p: o.p }; }
+      for(let k = 0; k < cnt; k++){ const o = oldSeg[k]; res[j+k] = { ...o.w, text: toks[j+k], nl: false, p: o.p }; if(toks[j+k] !== o.w.text) res[j+k].mp = 1; }
     } else if(oldSeg.length){
       // nová slova rozložíme po čase, kdy se v původním úseku opravdu mluvilo (pauzy zůstanou pauzami)
       const segs = oldSeg.map(o => [o.w.start, Math.max(o.w.start + 0.02, o.w.end)]);
@@ -1622,7 +1634,7 @@ function syncTranscript(){
         en = Math.min(en, st0 + Math.max(0.6, toks[j+k].length * 0.12));   // žádné slovo nevisí na obrazovce věčnost
         const o = oldSeg[Math.min(oldSeg.length - 1, Math.floor(k * oldSeg.length / cnt))];
         const look = {}; if(o.w.color) look.color = o.w.color; if(o.w.big) look.big = o.w.big;
-        res[j+k] = { ...look, text: toks[j+k], nl: false, start: st0, end: Math.max(st0 + 0.05, en), p: o.p, _n: 1 };
+        res[j+k] = { ...look, text: toks[j+k], mp: 1, nl: false, start: st0, end: Math.max(st0 + 0.05, en), p: o.p, _n: 1 };
         u += du;
       }
     } else {
@@ -1639,7 +1651,7 @@ function syncTranscript(){
       for(let k = 0; k < cnt; k++){
         const d = (s1 - s0) * (toks[j+k].length + 1) / total;
         const pp = oldSeg.length ? oldSeg[Math.min(oldSeg.length-1, Math.floor(k * oldSeg.length / cnt))].p : (pj >= 0 ? res[pj].p : (nj < m ? res[nj].p : 0));
-        res[j+k] = { text: toks[j+k], nl: false, start: acc, end: acc + d, p: pp, _n: 1 }; acc += d;
+        res[j+k] = { text: toks[j+k], mp: 1, nl: false, start: acc, end: acc + d, p: pp, _n: 1 }; acc += d;
       }
     }
     j = j2;
@@ -1711,11 +1723,11 @@ $('frGo').onclick = () => {
       r[0] = lead + r[0]; r[r.length-1] += trail;
     }
     let nw;
-    if(r.length === old.length) nw = old.map((w, j) => ({ ...w, text: r[j] }));
+    if(r.length === old.length) nw = old.map((w, j) => ({ ...w, text: r[j], mp: 1 }));
     else {
       const s0 = first.start, s1 = last.end, total = r.reduce((x, t) => x + t.length + 1, 0); let acc = s0;
       const look = {}; if(first.color) look.color = first.color; if(first.big) look.big = first.big;
-      nw = r.map((t, j) => { const d = (s1 - s0) * (t.length + 1) / total; const o = { ...look, text: t, nl: j === 0 ? first.nl : false, start: acc, end: acc + d }; acc += d; return o; });
+      nw = r.map((t, j) => { const d = (s1 - s0) * (t.length + 1) / total; const o = { ...look, text: t, mp: 1, nl: j === 0 ? first.nl : false, start: acc, end: acc + d }; acc += d; return o; });
     }
     pg.splice(k, fl, ...nw);
   }
@@ -1777,7 +1789,8 @@ function syncStyleUI(){
   const seg = (id, v) => document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('on', b.dataset.v === v));
   seg('modeSeg', st.mode); seg('linesSeg', st.lines); seg('weightSeg', st.weight); seg('activeSeg', st.activeTx);
   for(const k of ['size','pos','posX','outline','shadow','boxOpacity','boxSize']){ $(k).value = st[k]; $(k+'O').textContent = st[k] + (k === 'boxOpacity' || k === 'boxSize' ? ' %' : ''); }
-  for(const k of ['upper','punct','italic','boxOutline']) $(k).checked = st[k];
+  for(const k of ['upper','italic','boxOutline']) $(k).checked = st[k];
+  document.querySelectorAll('#punctSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === punctMode()));
   fontSel.value = st.font; $('pageAnim').value = st.pageAnim; $('wordAnim').value = st.wordAnim;
   $('hlLabel').textContent = st.mode === 'color' ? 'Barva aktivního slova' : 'Barva boxu';
   document.querySelectorAll('.boxonly').forEach(e => e.style.display = st.mode === 'box' ? '' : 'none');
@@ -1788,7 +1801,8 @@ function syncStyleUI(){
 const bindSeg = (id, prop) => document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => { st[prop] = b.dataset.v; saveStyle(); if(prop === 'weight') ensureFont(); });
 bindSeg('modeSeg', 'mode'); bindSeg('linesSeg', 'lines'); bindSeg('weightSeg', 'weight'); bindSeg('activeSeg', 'activeTx');
 for(const k of ['size','pos','posX','outline','shadow','boxOpacity','boxSize']) $(k).oninput = e => { st[k] = +e.target.value; saveStyle(); };
-for(const k of ['upper','punct','italic','boxOutline']) $(k).onchange = e => { st[k] = e.target.checked; saveStyle(); };
+document.querySelectorAll('#punctSeg button').forEach(b => b.onclick = () => { st.punct = b.dataset.v; saveStyle(); renderTimeline(); });
+for(const k of ['upper','italic','boxOutline']) $(k).onchange = e => { st[k] = e.target.checked; saveStyle(); };
 $('pageAnim').onchange = e => { st.pageAnim = e.target.value; saveStyle(); replayPage(); };
 $('wordAnim').onchange = e => { st.wordAnim = e.target.value; saveStyle(); replayPage(); };
 function replayPage(){ // ukáže animaci na aktuálním titulku
@@ -2084,7 +2098,7 @@ async function extractWav(f){
   }catch(err){
     console.warn('mediabunny audio fallback', err);
     const ac = new (window.AudioContext || window.webkitAudioContext)();
-    const buf = await ac.decodeAudioData(await f.arrayBuffer());
+    let buf; try{ buf = await ac.decodeAudioData(await f.arrayBuffer()); } finally { try{ ac.close(); }catch{} }   // zvukový kanál hned zavřít
     const sr = 16000, oc = new OfflineAudioContext(1, Math.ceil(buf.duration * sr), sr);
     const src = oc.createBufferSource(); src.buffer = buf; src.connect(oc.destination); src.start();
     const r = await oc.startRendering(), d = r.getChannelData(0);
