@@ -781,7 +781,12 @@ function fitStage(){
   ov.width = Math.round(w * dpr); ov.height = Math.round(h * dpr);
   layoutCache.clear();
 }
+let loopErr = 0;
 function previewLoop(){
+  requestAnimationFrame(previewLoop);   // smyčka běží dál, i kdyby něco níž spadlo
+  try{ previewStep(); }catch(err){ if(loopErr++ < 3){ console.error(err); showErr(err); } }
+}
+function previewStep(){
   const t = vid.currentTime;
   octx.clearRect(0, 0, ov.width, ov.height);
   capBox = null;
@@ -807,7 +812,26 @@ function previewLoop(){
   tlTick(tlDrag && tlDrag.moved ? tlDrag.cur : t);
   if(playRange && (t >= playRange.e || vid.paused)){ if(!vid.paused) vid.pause(); playRange = null; $('tmPlay').textContent = '▶'; }
   if(sheet) $('tmPh').style.left = (clamp01((t - sheet.winS) / (sheet.winE - sheet.winS)) * 100) + '%';
-  requestAnimationFrame(previewLoop);
+  watchdog(t);
+}
+// hláška chyby: ukáže se dole, ať se dá poslat screenshot
+function showErr(err){
+  const m = (err && (err.message || err.reason && err.reason.message)) || String(err);
+  const where = err && err.stack ? ' @' + (String(err.stack).split('\n').find(l => /\d+:\d+/.test(l)) || '').replace(/.*[/(]/, '').replace(')', '').trim() : '';
+  status('⚠ Chyba aplikace (pošli screenshot): ' + m.slice(0, 140) + where, 'err');
+}
+window.addEventListener('error', e => showErr(e.error || e.message));
+window.addEventListener('unhandledrejection', e => { const r = e.reason; if(r && r.name === 'ConversionCanceledError') return; showErr(r); });
+// hlídač: video hraje, ale čas stojí → napiš proč
+let wdT = -1, wdSince = 0, wdShown = false;
+function watchdog(t){
+  if(vid.paused || vid.ended || !vid.duration){ wdT = t; wdSince = performance.now(); return; }
+  if(t !== wdT){ wdT = t; wdSince = performance.now(); wdShown = false; return; }
+  if(!wdShown && performance.now() - wdSince > 2500){
+    wdShown = true;
+    status(`⚠ Video hraje, ale aplikace nedostává čas (pošli screenshot) · r${vid.readyState} n${vid.networkState} s${vid.seeking ? 1 : 0} t${t.toFixed(2)}`, 'err');
+    if(vid.seeking){ seekPending = null; seekAt = 0; const c = vid.currentTime; vid.pause(); vid.currentTime = c; }   // pokus o rozseknutí zaseknutého přeskoku
+  }
 }
 
 /* ================= časová osa ================= */
@@ -1202,11 +1226,14 @@ vid.onplay = () => $('playBtn').textContent = '❚❚';
 vid.onpause = () => $('playBtn').textContent = '▶';
 $('stage').addEventListener('click', e => { if(e.target === vid) vid.paused ? vid.play() : vid.pause(); });
 let seekPending = null, seekDrag = false;
+let seekAt = 0;
 function seekTo(t){
   t = Math.max(0, Math.min(vid.duration || 0, t));
-  if(vid.seeking) seekPending = t; else vid.currentTime = t;   // další přeskok až po dokončení předchozího (jinak se na pomalých videích přepisují)
+  if(!isFinite(t)) return;
+  if(vid.seeking && performance.now() - seekAt < 800) seekPending = t;   // přeskok, co trvá déle, nečekáme
+  else { seekPending = null; seekAt = performance.now(); vid.currentTime = t; }   // další přeskok až po dokončení předchozího (jinak se na pomalých videích přepisují)
 }
-vid.addEventListener('seeked', () => { if(seekPending != null){ const t = seekPending; seekPending = null; vid.currentTime = t; } });
+vid.addEventListener('seeked', () => { if(seekPending != null){ const t = seekPending; seekPending = null; seekAt = performance.now(); vid.currentTime = t; } });
 $('seek').addEventListener('pointerdown', () => { seekDrag = true; vid.pause(); });
 for(const ev of ['pointerup', 'pointercancel', 'change']) $('seek').addEventListener(ev, () => { seekDrag = false; });
 $('seek').oninput = e => { if(vid.duration) seekTo(e.target.value / 1000 * vid.duration); };
@@ -1717,13 +1744,9 @@ function makeThumb(){
     return c.toDataURL('image/jpeg', 0.7);
   }catch{ return null; }
 }
-async function grabThumb(){   // náhledový obrázek ze začátku videa (ne úplně první, často černý snímek)
-  if(!proj || proj.meta.thumb) return;
-  const t = Math.min(1, (vid.duration || 0) * 0.2);
-  await new Promise(res => { const to = setTimeout(res, 3000); vid.addEventListener('seeked', () => { clearTimeout(to); res(); }, { once: true }); vid.currentTime = t; });
-  await new Promise(r => setTimeout(r, 80));
-  const th = makeThumb(); if(proj && th) proj.meta.thumb = th;
-  vid.currentTime = 0;
+function grabThumb(){   // náhled projektu z aktuálního snímku – bez přeskakování ve videu
+  if(!proj || proj.meta.thumb || vid.readyState < 2 || vid.seeking || vid.currentTime < 0.4) return;
+  const th = makeThumb(); if(th) proj.meta.thumb = th;
 }
 function autoName(){
   const ws = allWords().slice(0, 5).map(w => w.text.replace(/[.,;:…!?„“"]/g, '')).filter(Boolean);
@@ -1735,6 +1758,7 @@ async function saveNow(){
   clearTimeout(saveTimer); saveTimer = null;
   if(!proj) return;
   const m = proj.meta;
+  grabThumb();
   m.updated = Date.now(); if(vid.duration) m.dur = vid.duration;
   if(!m.named){ const n = autoName(); if(n) m.name = n; }
   const style = {}; STYLE_KEYS.forEach(k => style[k] = st[k]);
@@ -1779,7 +1803,7 @@ async function loadFile(f){
       try{ navigator.storage && navigator.storage.persist && await navigator.storage.persist(); }catch{}
       await dbPut('video', f, me.meta.id);
       await dbPut('meta', { ...me.meta });
-      if(proj === me){ await grabThumb(); scheduleSave(); }
+      if(proj === me) scheduleSave();
     }catch(err){
       console.warn(err);
       if(proj === me){ proj = null; projErr = 'Projekt se nepodařilo uložit, v zařízení je asi málo místa. Titulky i export fungují, jen se projekt neuloží.'; status(projErr, 'err'); }
@@ -1805,7 +1829,6 @@ async function openProject(id){
     $('fixBtn').disabled = !pages.length;
     clearHist(); changed(); clearTimeout(saveTimer); saveTimer = null;
     vid.currentTime = 0;
-    if(!meta.thumb) grabThumb().then(scheduleSave);
     if(pages.length) status(`Projekt „${meta.name}“ otevřený.`); else transcribe();
   }catch(err){ console.error(err); status(err.message || String(err), 'err'); }
 }
