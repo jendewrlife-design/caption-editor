@@ -75,6 +75,9 @@ input[type=color]{width:30px;height:30px;border:0;background:none;padding:0;curs
 .chip .x.sure{background:var(--danger);color:#fff}
 .chip.builtin{padding-right:0}
 .chip.builtin .n{padding-right:12px}
+.trApplyRow{display:none;position:sticky;top:0;z-index:3;box-shadow:0 6px 16px rgba(0,0,0,.6);align-items:center;gap:8px;background:#2b2610;border:1px solid var(--accent);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.trApplyRow{background:#2b2610}
+.trApplyRow.on{display:flex}.trApplyRow .hint{flex:1;color:var(--text)}
 #frBox{display:none;flex-direction:column;gap:8px;background:var(--panel2);border-radius:12px;padding:12px;margin-bottom:10px}
 #frBox.on{display:flex}
 #frBox input[type=text]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text);font:16px Inter,sans-serif}
@@ -251,13 +254,14 @@ body.tips button.q{background:var(--accent);color:#000}
 
     <!-- PŘEPIS -->
     <div class="pane on" id="tab-tr">
-      <p class="hint tip" style="margin-bottom:10px">Celý přepis na jednom místě. Cokoli tu přepíšeš, se samo přenese do titulků ve videu na správné místo. Odstavce si můžeš libovolně upravit, nemají vliv na titulky.</p>
+      <p class="hint tip" style="margin-bottom:10px">Celý přepis na jednom místě. Uprav text, jak potřebuješ, a pak klepni na „✓ Použít změny“. Titulky se přepočítají. Mezery, odstavce a smajlíky nevadí.</p>
       <div class="trbar">
         <button class="mini primary" id="trCopy">Kopírovat celý přepis</button>
         <button class="mini" id="trUndo" title="Vrátit poslední změnu">↶ Zpět</button>
         <button class="mini" id="frOpen" title="Najít a nahradit slovo v celém videu">🔍 Nahradit</button>
         <span class="hint" id="trCount"></span>
       </div>
+      <div class="trApplyRow" id="trApplyRow"><span class="hint">Neuložené změny</span><button class="mini" id="trRevert">Zrušit změny</button><button class="mini primary" id="trApply">✓ Použít změny</button></div>
       <div id="frBox">
         <input type="text" id="frFind" placeholder="Najít, např. Balhouzu" autocomplete="off" autocapitalize="off" spellcheck="false">
         <input type="text" id="frRepl" placeholder="Nahradit za, např. Bauhausu" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -781,7 +785,7 @@ function previewLoop(){
   const t = vid.currentTime;
   octx.clearRect(0, 0, ov.width, ov.height);
   capBox = null;
-  if(pages.length) drawCaptions(octx, t, ov.width, ov.height);
+  if(pages.length){ try{ drawCaptions(octx, t, ov.width, ov.height); }catch(err){ console.error('kreslení', err); } }
   if(zone) drawZones(octx, ov.width, ov.height);
   if(guideV || guideH){
     const W = ov.width, H = ov.height;
@@ -1350,7 +1354,7 @@ function editPage(i, value){
 
 /* ================= celý přepis ================= */
 const trBox = $('trText');
-let trSyncing = false, trSnap = false, trTimer = null, trDirty = false;
+let trSyncing = false, trDirty = false;
 function transcriptText(){
   const ws = allWords(), paras = []; let cur = [];
   ws.forEach((w, i) => {
@@ -1364,16 +1368,19 @@ function transcriptText(){
 const trTokens = v => v.split(/\s+/).filter(t => t && t !== '/');
 function trCount(){ const n = trTokens(trBox.value).length; $('trCount').textContent = n ? n + ' slov' : ''; }
 function refreshTranscript(){
-  if(trSyncing || document.activeElement === trBox) return;
+  if(trSyncing || trDirty) return;
   trBox.value = transcriptText(); trCount();
 }
 const trNorm = t => t.toLocaleLowerCase('cs').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
 
 // přenese upravený přepis do titulků: nezměněná slova si drží čas, nová dostanou čas po slově, které nahradila
 function syncTranscript(){
-  clearTimeout(trTimer);
-  if(!trDirty) return; trDirty = false;
-  const toks = trTokens(trBox.value);
+  const toks = [];
+  for(const t of trTokens(trBox.value)){
+    if(!trNorm(t) && toks.length) toks[toks.length-1] += ' ' + t;   // smajlík nebo samotná interpunkce → k předchozímu slovu
+    else if(toks.length && !trNorm(toks[toks.length-1])) toks[toks.length-1] += ' ' + t;   // smajlík na začátku → k dalšímu slovu
+    else toks.push(t);
+  }
   const old = []; pages.forEach((pg, pi) => pg.forEach(w => old.push({ w, p: pi })));
   if(!old.length || !toks.length) return;
   const n = old.length, m = toks.length;
@@ -1413,6 +1420,22 @@ function syncTranscript(){
     else { s0 = pj >= 0 ? res[pj].end : (nj < m ? res[nj].start : 0); s1 = nj < m ? res[nj].start : s0; }
     if(oldSeg.length === cnt){
       for(let k = 0; k < cnt; k++){ const o = oldSeg[k]; res[j+k] = { ...o.w, text: toks[j+k], nl: false, p: o.p }; }
+    } else if(oldSeg.length){
+      // nová slova rozložíme po čase, kdy se v původním úseku opravdu mluvilo (pauzy zůstanou pauzami)
+      const segs = oldSeg.map(o => [o.w.start, Math.max(o.w.start + 0.02, o.w.end)]);
+      const S = segs.reduce((a, x) => a + x[1] - x[0], 0);
+      const toReal = u => { for(const [a, b] of segs){ if(u <= b - a) return a + u; u -= b - a; } return segs[segs.length-1][1]; };
+      const total = toks.slice(j, j2).reduce((x, t) => x + t.length + 1, 0);
+      let u = 0;
+      for(let k = 0; k < cnt; k++){
+        const du = S * (toks[j+k].length + 1) / total;
+        const st0 = toReal(u + 1e-6); let en = toReal(u + du);
+        en = Math.min(en, st0 + Math.max(0.6, toks[j+k].length * 0.12));   // žádné slovo nevisí na obrazovce věčnost
+        const o = oldSeg[Math.min(oldSeg.length - 1, Math.floor(k * oldSeg.length / cnt))];
+        const look = {}; if(o.w.color) look.color = o.w.color; if(o.w.big) look.big = o.w.big;
+        res[j+k] = { ...look, text: toks[j+k], nl: false, start: st0, end: Math.max(st0 + 0.05, en), p: o.p };
+        u += du;
+      }
     } else {
       const need = cnt * 0.12;
       if(s1 - s0 < need){                                   // není kam slova dát → půjčíme čas od sousedů
@@ -1433,23 +1456,28 @@ function syncTranscript(){
     j = j2;
   }
 
-  // zpět do titulků – stejné rozdělení jako dřív, jen nové/nahrazené slova padnou k sousedům
-  const out = [];
-  for(const w of res){
-    const { p, ...word } = w;
-    if(out.length && out[out.length-1].p === p) out[out.length-1].ws.push(word); else out.push({ p, ws: [word] });
+  // časy jen dopředu, žádné překryvy
+  const ws = res.map(({ p, ...w }) => w);
+  for(let k = 1; k < ws.length; k++){
+    if(ws[k].start < ws[k-1].start + 0.03){ ws[k].start = ws[k-1].start + 0.03; }
+    if(ws[k-1].end > ws[k].start) ws[k-1].end = ws[k].start;
+    if(ws[k].end < ws[k].start + 0.05) ws[k].end = ws[k].start + 0.05;
   }
-  let np = [];
-  for(const g of out){
-    if(g.ws.length > wpp + 1){ g.ws.forEach(w => w.nl = false); np.push(...autoPages(g.ws)); } else { g.ws[0].nl = false; np.push(g.ws); }
-  }
-  if(!trSnap){ snapshot(); trSnap = true; }
-  pages = np;
+  snapshot();
+  pages = autoPages(ws);   // titulky se rozdělí znovu podle nového textu
   trSyncing = true; changed(); trSyncing = false;
-  if(changedN) status(`Přepis přenesený do titulků (${changedN} ${changedN === 1 ? 'slovo' : 'slov'} změněno).`);
+  return changedN;
 }
-trBox.oninput = () => { trDirty = true; trCount(); clearTimeout(trTimer); trTimer = setTimeout(syncTranscript, 800); };
-trBox.onblur = () => { syncTranscript(); trSnap = false; refreshTranscript(); };
+function setTrDirty(v){ trDirty = v; $('trApplyRow').classList.toggle('on', v); }
+trBox.oninput = () => { setTrDirty(true); trCount(); };
+$('trApply').onclick = () => {
+  if(!trDirty) return;
+  let n = 0;
+  try{ n = syncTranscript(); }catch(err){ console.error(err); status('Změny se nepodařilo použít: ' + (err.message || err), 'err'); return; }
+  setTrDirty(false); refreshTranscript();
+  status(n ? `Titulky přepočítané (${n} ${n === 1 ? 'slovo změněno' : n < 5 ? 'slova změněna' : 'slov změněno'}). Vrátit jde přes ↶.` : 'Titulky přepočítané.');
+};
+$('trRevert').onclick = () => { setTrDirty(false); refreshTranscript(); status('Změny v přepisu zrušené.'); };
 /* ---- najít a nahradit ---- */
 const frToks = v => v.trim().split(/\s+/).filter(Boolean);
 function frFindAll(){
@@ -1469,6 +1497,7 @@ $('frFind').oninput = frUpdate;
 $('frFind').onkeydown = e => { if(e.key === 'Enter') $('frRepl').focus(); };
 $('frRepl').onkeydown = e => { if(e.key === 'Enter' && !$('frGo').disabled) $('frGo').click(); };
 $('frGo').onclick = () => {
+  if(trDirty) $('trApply').click();
   const findRaw = $('frFind').value.trim(), replRaw = $('frRepl').value.trim();
   const fl = frToks(findRaw).length, hits = frFindAll(); if(!hits.length) return;
   snapshot();
@@ -1500,7 +1529,7 @@ $('frGo').onclick = () => {
   }
   status(msg); frUpdate();
 };
-$('trUndo').onclick = () => { trBox.blur(); $('undoBtn').click(); };
+$('trUndo').onclick = () => { if(trDirty){ $('trRevert').click(); return; } $('undoBtn').click(); };
 $('trCopy').onclick = async () => {
   const txt = trBox.value; if(!txt.trim()) return;
   let ok = false;
@@ -1719,7 +1748,7 @@ window.addEventListener('pagehide', () => { if(saveTimer) saveNow(); });
 
 async function setVideo(f){
   if(wsel) closeWord(); if(sheet) closeSheet();
-  file = f; pages = []; clearHist(); layoutCache.clear(); renderPageList();
+  setTrDirty(false); file = f; pages = []; clearHist(); layoutCache.clear(); renderPageList();
   if(vid.src) URL.revokeObjectURL(vid.src);
   vid.src = URL.createObjectURL(f);
   await new Promise((res, rej) => { vid.onloadedmetadata = res; vid.onerror = () => rej(new Error('Tohle video prohlížeč neumí přehrát.')); }).catch(err => { status(err.message, 'err'); throw err; });
@@ -1729,7 +1758,7 @@ async function setVideo(f){
   await ensureFont();
 }
 function emptyApp(){
-  proj = null; file = null; pages = []; clearHist();
+  setTrDirty(false); proj = null; file = null; pages = []; clearHist();
   vid.pause(); if(vid.src){ URL.revokeObjectURL(vid.src); vid.removeAttribute('src'); vid.load(); }
   $('drop').style.display = ''; $('stage').style.display = 'none'; $('controls').style.display = 'none';
   $('retrBtn').disabled = true; $('fixBtn').disabled = true;
