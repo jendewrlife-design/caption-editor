@@ -145,9 +145,9 @@ body.tips button.q{background:var(--accent);color:#000}
 .tlw{position:absolute;top:13px;height:36px;border-radius:8px;background:#30303f;color:#fff;font:600 14px Inter,sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;padding:0 8px;cursor:pointer;box-sizing:border-box}
 .tlw.on{background:var(--accent);color:#000!important}
 #tlHead{position:absolute;left:50%;top:2px;bottom:2px;width:2px;margin-left:-1px;background:#fff;border-radius:1px;pointer-events:none;z-index:2}
-#wSheet,#tmSheet{display:none;position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--panel);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.5)}
-#wSheet.on,#tmSheet.on{display:block}
-@media (min-width:821px){#wSheet,#tmSheet{left:auto;width:400px}}
+#wSheet,#tmSheet,#rgSheet{display:none;position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--panel);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.5)}
+#wSheet.on,#tmSheet.on,#rgSheet.on{display:block}
+@media (min-width:821px){#wSheet,#tmSheet,#rgSheet{left:auto;width:400px}}
 .wHead{display:flex;align-items:center;gap:8px;margin-bottom:12px}
 .wHead b{flex:1;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
 #wPrev,#wNext{font-size:24px;line-height:1}
@@ -174,14 +174,24 @@ body.tips button.q{background:var(--accent);color:#000}
 .shRow{display:flex;align-items:center;gap:8px}
 .nb{flex:0 0 auto;max-width:22%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--panel2);border-radius:8px;padding:9px 8px;font-size:13px;color:var(--muted);min-width:0}
 .nb:empty{display:none}
-#tmBar{position:relative;flex:1;height:52px;background:#24242f;border-radius:10px;touch-action:none}
-#tmSel{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.22);border:2px solid #fff;border-radius:9px;cursor:grab}
-#tmSel .h{position:absolute;top:-2px;bottom:-2px;width:22px;background:#fff;cursor:ew-resize}
-#tmSel .h::after{content:'';position:absolute;left:9px;top:16px;bottom:16px;width:4px;border-left:1px solid #999;border-right:1px solid #999}
-#tmSel .h[data-h=l]{left:-11px;border-radius:9px 0 0 9px}
-#tmSel .h[data-h=r]{right:-11px;border-radius:0 9px 9px 0}
-#tmPh{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--accent);pointer-events:none}
+#tmBar,#rgBar{position:relative;flex:1;height:52px;background:#24242f;border-radius:10px;touch-action:none}
+#tmSel,#rgSel{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.22);border:2px solid #fff;border-radius:9px;cursor:grab}
+#tmSel .h,#rgSel .h{position:absolute;top:-2px;bottom:-2px;width:22px;background:#fff;cursor:ew-resize}
+#tmSel .h::after,#rgSel .h::after{content:'';position:absolute;left:9px;top:16px;bottom:16px;width:4px;border-left:1px solid #999;border-right:1px solid #999}
+#tmSel .h[data-h=l],#rgSel .h[data-h=l]{left:-11px;border-radius:9px 0 0 9px}
+#tmSel .h[data-h=r],#rgSel .h[data-h=r]{right:-11px;border-radius:0 9px 9px 0}
+#tmPh,#rgPh{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--accent);pointer-events:none}
 #tmName{text-align:center;margin:12px auto 6px;font-weight:700;background:var(--panel2);border-radius:8px;padding:6px 12px;width:fit-content;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rgNow{background:var(--panel2);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--text);margin-bottom:12px;max-height:66px;overflow:auto}
+#rgNow.empty{color:var(--muted);font-style:italic}
+#rgGroq{width:100%;padding:14px;font-size:15px}
+#rgGroq:disabled{opacity:.6}
+.rgOr{text-align:center;color:var(--muted);font-size:13px;margin:12px 0 8px}
+.rgOwn{display:flex;gap:8px}
+.rgOwn input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text);font:16px Inter,sans-serif}
+.rgOwn button{padding:10px 14px}
+.tlgap{position:absolute;top:13px;height:36px;border-radius:8px;border:1.5px dashed #6b6b80;color:#b8b8cc;display:flex;align-items:center;justify-content:center;font:700 18px Inter,sans-serif;box-sizing:border-box;cursor:pointer;background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(255,255,255,.06) 6px 12px)}
+.tlgap.sel{border-color:var(--accent);color:var(--accent)}
 .shRow2{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 #tmTime{color:var(--muted);font-variant-numeric:tabular-nums}
 .shBtns{display:flex;gap:10px}
@@ -372,8 +382,19 @@ body.tips button.q{background:var(--accent);color:#000}
     <button data-a="prev"><span>←</span>Do předch.</button>
     <button data-a="next"><span>→</span>Do dalšího</button>
     <button data-a="look"><span>🎨</span>Zvýraznit</button>
+    <button data-a="retr"><span>🎙</span>Přepsat úsek</button>
     <button data-a="del" class="danger"><span>🗑</span>Smazat</button>
   </div>
+</div>
+
+<div id="rgSheet">
+  <div class="shHead"><b>🎙 Opravit úsek</b><button class="icon" id="rgClose" title="Zavřít">✕</button></div>
+  <div class="shRow"><div id="rgBar"><div id="rgSel"><i class="h" data-h="l"></i><i class="h" data-h="r"></i></div><div id="rgPh"></div></div></div>
+  <div class="shRow2" style="margin-top:10px"><button class="icon" id="rgPlay">▶</button><span id="rgTime"></span></div>
+  <div id="rgNow"></div>
+  <button class="primary" id="rgGroq">🎙 Přepsat tenhle úsek znovu</button>
+  <div class="rgOr">nebo napiš sám, co tam říkáš</div>
+  <div class="rgOwn"><input type="text" id="rgText" placeholder="Text pro tenhle úsek" autocomplete="off" spellcheck="false"><button id="rgOwn">Vložit</button></div>
 </div>
 
 <div id="tmSheet">
@@ -448,6 +469,7 @@ let userPresets = store.get('presets', []);
 
 let file = null, pages = [], currentPage = -1, conversion = null, outFile = null;
 let idbP = null, proj = null, projErr = '', saveTimer = null;
+let rg = null, rgDrag = null;
 const hist = [];
 
 /* ================= stav ================= */
@@ -810,7 +832,8 @@ function previewStep(){
   }
   if(vid.duration){ if(!seekDrag) $('seek').value = Math.round(t / vid.duration * 1000); $('tm').textContent = fmt(t) + ' / ' + fmt(vid.duration); }
   tlTick(tlDrag && tlDrag.moved ? tlDrag.cur : t);
-  if(playRange && (t >= playRange.e || vid.paused)){ if(!vid.paused) vid.pause(); playRange = null; $('tmPlay').textContent = '▶'; }
+  if(playRange && (t >= playRange.e || vid.paused)){ if(!vid.paused) vid.pause(); playRange = null; $('tmPlay').textContent = '▶'; $('rgPlay').textContent = '▶'; }
+  if(rg) $('rgPh').style.left = (clamp01((t - rg.winS) / (rg.winE - rg.winS)) * 100) + '%';
   if(sheet) $('tmPh').style.left = (clamp01((t - sheet.winS) / (sheet.winE - sheet.winS)) * 100) + '%';
   watchdog(t);
 }
@@ -861,14 +884,17 @@ function renderTimeline(){
   tlTrack.textContent = ''; tlChips = []; tlActive = null;
   tlMeasure.font = '600 14px Inter, sans-serif';
   const keys = [[0, 0]]; let x = 0, tPrev = 0;
-  const gapPx = dt => dt <= 0.02 ? 4 : Math.min(70, 6 + dt * 45);
+  const GAP = 1.2, gapPx = dt => dt <= 0.02 ? 4 : dt >= GAP ? 64 : Math.min(60, 6 + dt * 45);
+  const addGap = (a, b, x0, w) => { const g = document.createElement('div'); g.className = 'tlgap' + (rg && Math.abs(rg.s - a) < 0.3 && Math.abs(rg.e - b) < 0.3 ? ' sel' : ''); g.textContent = '＋'; g.style.left = (x0 + 5) + 'px'; g.style.width = (w - 10) + 'px'; g.dataset.a = a; g.dataset.b = b; tlTrack.appendChild(g); };
   pages.forEach((pg, pi) => {
     if(!pg.length) return;
     const g = document.createElement('div'); g.className = 'tlp';
     let gx0 = null;
     pg.forEach((w, wi) => {
       const st0 = Math.max(tPrev, w.start);
-      x += gapPx(st0 - tPrev) + (wi === 0 && pi > 0 ? 6 : 0);
+      const gw = gapPx(st0 - tPrev);
+      if(st0 - tPrev >= GAP) addGap(tPrev, st0, x, gw);
+      x += gw + (wi === 0 && pi > 0 ? 6 : 0);
       keys.push([st0, x]);
       const label = shown(w.text) || w.text;
       const wd = Math.max(34, Math.ceil(tlMeasure.measureText(label).width) + 16);
@@ -884,6 +910,8 @@ function renderTimeline(){
     g.style.left = (gx0 - 4) + 'px'; g.style.width = (x - gx0 + 8) + 'px';
     tlTrack.insertBefore(g, tlTrack.firstChild);
   });
+  const dur = vid.duration || 0;
+  if(pages.length && dur - tPrev >= GAP) addGap(tPrev, dur, x, 64);   // jen tlačítko, čas za koncem běží normálně dál
   // časy musí jít jen dopředu
   for(let i = 1; i < keys.length; i++) if(keys[i][0] < keys[i-1][0]) keys[i][0] = keys[i-1][0];
   tlKeys = keys;
@@ -898,7 +926,7 @@ function tlTick(t){
 }
 let tlDrag = null;
 tlEl.addEventListener('pointerdown', e => {
-  const chip = e.target.closest('.tlw');
+  const chip = e.target.closest('.tlw, .tlgap');
   vid.pause(); seekPending = null;
   tlDrag = { x: e.clientX, x0: timeToX(vid.currentTime), cur: vid.currentTime, moved: false, chip };
   tlEl.setPointerCapture(e.pointerId);
@@ -912,7 +940,10 @@ tlEl.addEventListener('pointermove', e => {
 const tlEnd = () => {
   if(!tlDrag) return;
   const d = tlDrag; tlDrag = null;
-  if(!d.moved && d.chip && !sheet) openWord(+d.chip.dataset.p, +d.chip.dataset.w);
+  if(d.moved || !d.chip || sheet) return;
+  if(d.chip.classList.contains('tlgap')){ if(wsel) closeWord(); openRange(+d.chip.dataset.a, +d.chip.dataset.b, true); return; }
+  if(rg) closeRange();
+  openWord(+d.chip.dataset.p, +d.chip.dataset.w);
 };
 tlEl.addEventListener('pointerup', tlEnd); tlEl.addEventListener('pointercancel', () => tlDrag = null);
 
@@ -1038,6 +1069,7 @@ function wordAction(a){
   if(a === 'edit'){ wsel.mode = 'edit'; $('wInput').value = w.text; $('wInput').placeholder = ''; $('wSave').textContent = 'Uložit'; $('wEdit').classList.add('on'); $('wInput').focus(); $('wInput').select(); return; }
   if(a === 'add'){ wsel.mode = 'add'; $('wInput').value = ''; $('wInput').placeholder = 'Slovo za „' + w.text + '“'; $('wSave').textContent = 'Přidat'; $('wEdit').classList.add('on'); $('wInput').focus(); return; }
   if(a === 'time'){ closeWord(); openSheet(pi, wi); return; }
+  if(a === 'retr'){ closeWord(); openRange(w.start - 2, w.end + 2, false); return; }
   snapshot();
   if(a === 'del'){
     pg.splice(wi, 1); if(pg[0]) pg[0].nl = false;
@@ -1195,8 +1227,131 @@ $('tmOk').onclick = () => {
   if(changedAny) status('Časování uložené.');
 };
 
+/* ================= opravit úsek (přepsat znovu / napsat sám) ================= */
+function openRange(a, b, isGap){
+  vid.pause(); if(sheet) closeSheet();
+  const dur = vid.duration || b;
+  a = Math.max(0, a); b = Math.min(dur, b); if(b - a < 0.4) b = Math.min(dur, a + 0.4);
+  rg = { s: a, e: b, gap: isGap, busy: false };
+  rgWindow(); $('rgText').value = ''; $('rgGroq').disabled = false; $('rgGroq').textContent = '🎙 Přepsat tenhle úsek znovu';
+  $('rgSheet').classList.add('on'); rgDraw(); renderTimeline(); fitAboveSheet('rgSheet');
+  seekTo(a + 0.01);
+}
+function rgWindow(){ const dur = vid.duration || rg.e + 6, pad = Math.max(4, (rg.e - rg.s) * 0.5); rg.winS = Math.max(0, rg.s - pad); rg.winE = Math.min(dur, rg.e + pad); }
+const inRange = (w, a, b) => (w.start + w.end) / 2 >= a && (w.start + w.end) / 2 <= b;
+function rgDraw(){
+  const span = rg.winE - rg.winS;
+  $('rgSel').style.left = ((rg.s - rg.winS) / span * 100) + '%';
+  $('rgSel').style.width = ((rg.e - rg.s) / span * 100) + '%';
+  $('rgTime').textContent = fmt1(rg.s) + ' – ' + fmt1(rg.e) + ` (${(rg.e - rg.s).toFixed(1).replace('.', ',')} s)`;
+  const now = allWords().filter(w => inRange(w, rg.s, rg.e)).map(w => w.text).join(' ');
+  $('rgNow').textContent = now || 'Tady teď žádné titulky nejsou.'; $('rgNow').classList.toggle('empty', !now);
+}
+function closeRange(){ if(!rg) return; rg = null; playRange = null; vid.pause(); $('rgSheet').classList.remove('on'); renderTimeline(); applySplit(); fitStage(); }
+$('rgClose').onclick = closeRange;
+$('rgBar').addEventListener('pointerdown', e => {
+  if(!rg) return;
+  const h = e.target.closest('.h'), onSel = e.target.closest('#rgSel'); if(!h && !onSel) return;
+  rgDrag = { x: e.clientX, s0: rg.s, e0: rg.e, kind: h ? h.dataset.h : 'm', w: $('rgBar').clientWidth };
+  $('rgBar').setPointerCapture(e.pointerId); vid.pause(); playRange = null; e.preventDefault();
+});
+$('rgBar').addEventListener('pointermove', e => {
+  if(!rgDrag) return;
+  const dt = (e.clientX - rgDrag.x) / rgDrag.w * (rg.winE - rg.winS), lo = 0, hi = vid.duration || rg.winE;
+  let a = rgDrag.s0, b = rgDrag.e0;
+  if(rgDrag.kind === 'l') a = Math.max(lo, Math.min(b - 0.4, a + dt));
+  else if(rgDrag.kind === 'r') b = Math.min(hi, Math.max(a + 0.4, b + dt));
+  else { const d = Math.max(lo - a, Math.min(hi - b, dt)); a += d; b += d; }
+  rg.s = a; rg.e = b; rgDraw();
+  seekTo(rgDrag.kind === 'r' ? Math.max(a, b - 0.03) : a + 0.01);
+});
+const rgEnd = () => { if(!rgDrag) return; rgDrag = null; rgWindow(); rgDraw(); renderTimeline(); };   // po puštění se okno přizpůsobí, ať jde úsek dál natahovat
+$('rgBar').addEventListener('pointerup', rgEnd); $('rgBar').addEventListener('pointercancel', rgEnd);
+$('rgPlay').onclick = () => {
+  if(!rg) return;
+  if(playRange){ vid.pause(); return; }
+  playRange = { e: rg.e }; vid.currentTime = rg.s; vid.play(); $('rgPlay').textContent = '❚❚';
+};
+
+// nahradí slova v úseku a–b novými; okolní titulky zůstanou, dotčené se rozdělí znovu
+function replaceRange(a, b, nw){
+  snapshot();
+  let i0 = pages.findIndex(pg => pg[pg.length-1].end > a);
+  if(i0 < 0) i0 = pages.length;
+  let i1 = i0 - 1;
+  for(let i = i0; i < pages.length; i++){ if(pages[i][0].start < b) i1 = i; else break; }
+  const keep = [];
+  for(let i = i0; i <= i1; i++) for(const w of pages[i]) if(!inRange(w, a, b)) keep.push(w);
+  const ws = [...keep, ...nw].sort((x, y) => x.start - y.start);
+  for(let k = 1; k < ws.length; k++){
+    if(ws[k].start < ws[k-1].start + 0.03) ws[k].start = ws[k-1].start + 0.03;
+    if(ws[k-1].end > ws[k].start) ws[k-1].end = ws[k].start;
+    if(ws[k].end < ws[k].start + 0.05) ws[k].end = ws[k].start + 0.05;
+  }
+  ws.forEach(w => w.nl = false);
+  const np = ws.length ? autoPages(ws) : [];
+  pages.splice(i0, Math.max(0, i1 - i0 + 1), ...np);
+  pages = pages.filter(pg => pg.length);
+  if(trDirty) setTrDirty(false);
+  changed();
+}
+$('rgOwn').onclick = () => {
+  if(!rg) return;
+  const toks = $('rgText').value.trim().split(/\s+/).filter(Boolean); if(!toks.length){ $('rgText').focus(); return; }
+  const n = toks.length, a = rg.s, b = rg.e;
+  replaceRange(a, b, spreadWords(toks, a + 0.05, b - 0.05));
+  closeRange(); status(`Vloženo ${n} ${n === 1 ? 'slovo' : n < 5 ? 'slova' : 'slov'}. Časy jsou odhadnuté, případně je dolaď v Časování. Vrátit jde přes ↶.`);
+};
+$('rgText').onkeydown = e => { if(e.key === 'Enter') $('rgOwn').click(); };
+
+var wavCache = null;   // zvuk celého videa, ať se při opravě úseku nevytahuje znovu
+async function getWav(){
+  if(wavCache && wavCache.f === file) return wavCache.blob;
+  const blob = await extractWav(file); wavCache = { f: file, blob }; return blob;
+}
+async function sliceWav(blob, a, b){
+  const buf = await blob.arrayBuffer(), dv = new DataView(buf), u8 = new Uint8Array(buf);
+  const tag = o => String.fromCharCode(u8[o], u8[o+1], u8[o+2], u8[o+3]);
+  let o = 12, sr = 16000, ch = 1, bits = 16, dOff = -1, dLen = 0;
+  while(o + 8 <= buf.byteLength){
+    const id = tag(o), len = dv.getUint32(o + 4, true);
+    if(id === 'fmt '){ ch = dv.getUint16(o + 10, true); sr = dv.getUint32(o + 12, true); bits = dv.getUint16(o + 22, true); }
+    if(id === 'data'){ dOff = o + 8; dLen = Math.min(len, buf.byteLength - dOff); break; }
+    o += 8 + len + (len & 1);
+  }
+  if(dOff < 0) throw new Error('Zvuk se nepodařilo načíst.');
+  const bps = ch * bits / 8, i0 = Math.max(0, Math.floor(a * sr)) * bps, i1 = Math.min(dLen, Math.ceil(b * sr) * bps);
+  const body = u8.subarray(dOff + i0, dOff + Math.max(i0, i1));
+  const hd = new DataView(new ArrayBuffer(44)), ws = (q, t) => { for(let i = 0; i < 4; i++) hd.setUint8(q + i, t.charCodeAt(i)); };
+  ws(0,'RIFF'); hd.setUint32(4, 36 + body.length, true); ws(8,'WAVE'); ws(12,'fmt '); hd.setUint32(16,16,true); hd.setUint16(20,1,true);
+  hd.setUint16(22,ch,true); hd.setUint32(24,sr,true); hd.setUint32(28,sr*bps,true); hd.setUint16(32,bps,true); hd.setUint16(34,bits,true);
+  ws(36,'data'); hd.setUint32(40, body.length, true);
+  return new Blob([hd.buffer, body], { type: 'audio/wav' });
+}
+$('rgGroq').onclick = async () => {
+  if(!rg || rg.busy) return;
+  const key = store.get('key', '');
+  if(!key){ status('Vlož Groq API klíč v Nastavení.', 'err'); return; }
+  const R = rg, a = R.s, b = R.e, a0 = Math.max(0, a - 0.6), b0 = Math.min(vid.duration || b + 0.6, b + 0.6);
+  R.busy = true; $('rgGroq').disabled = true; $('rgGroq').textContent = 'Přepisuju úsek…';
+  try{
+    const part = await sliceWav(await getWav(), a0, b0);
+    const before = allWords().filter(w => w.end <= a + 0.05).slice(-25).map(w => w.text).join(' ');
+    const d = await groqRequest(part, (buildPrompt() + ' ' + before).slice(-700));
+    let ws = (d.words || []).map(w => ({ text: String(w.word || '').trim(), start: +w.start + a0, end: +w.end + a0 })).filter(w => w.text);
+    ws = attachPunctuation(ws, d.text).filter(w => inRange(w, a, b));
+    ws = applyFixes(ws).ws;
+    if(rg !== R) return;
+    if(!ws.length){ status('Groq v tomhle úseku ani teď nic neslyšel. Zkus úsek trochu rozšířit, nebo text napiš sám.', 'err'); return; }
+    replaceRange(a, b, ws.map(w => ({ text: w.text, start: w.start, end: w.end })));
+    closeRange();
+    status(`Úsek přepsaný: ${ws.length} ${ws.length === 1 ? 'slovo' : ws.length < 5 ? 'slova' : 'slov'}. Vrátit jde přes ↶.`);
+  }catch(err){ console.error(err); status(err.message || String(err), 'err'); }
+  finally{ R.busy = false; if(rg === R){ $('rgGroq').disabled = false; $('rgGroq').textContent = '🎙 Přepsat tenhle úsek znovu'; } }
+};
+
 requestAnimationFrame(previewLoop);
-window.addEventListener('resize', () => { applySplit(); fitStage(); if(sheet) fitAboveSheet(); });
+window.addEventListener('resize', () => { applySplit(); fitStage(); if(sheet) fitAboveSheet(); if(rg) fitAboveSheet('rgSheet'); });
 
 /* tažení hranice mezi videem a panelem (mobil) */
 const grip = $('grip'), mainEl = document.querySelector('main');
@@ -1401,6 +1556,13 @@ function refreshTranscript(){
 const trNorm = t => t.toLocaleLowerCase('cs').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
 
 // přenese upravený přepis do titulků: nezměněná slova si drží čas, nová dostanou čas po slově, které nahradila
+// slova rovnoměrně do úseku a–b (podle délky slov); žádné nevisí víc než ~1,3 s
+function spreadWords(texts, a, b){
+  const n = texts.length; if(!n) return [];
+  if(b - a < n * 0.1) b = a + n * 0.1;
+  const total = texts.reduce((x, t) => x + t.length + 1, 0); let acc = a;
+  return texts.map(t => { const d = (b - a) * (t.length + 1) / total, w = { text: t, start: acc, end: acc + Math.min(d, 1.3) }; acc += d; return w; });
+}
 function syncTranscript(){
   const toks = [];
   for(const t of trTokens(trBox.value)){
@@ -1460,7 +1622,7 @@ function syncTranscript(){
         en = Math.min(en, st0 + Math.max(0.6, toks[j+k].length * 0.12));   // žádné slovo nevisí na obrazovce věčnost
         const o = oldSeg[Math.min(oldSeg.length - 1, Math.floor(k * oldSeg.length / cnt))];
         const look = {}; if(o.w.color) look.color = o.w.color; if(o.w.big) look.big = o.w.big;
-        res[j+k] = { ...look, text: toks[j+k], nl: false, start: st0, end: Math.max(st0 + 0.05, en), p: o.p };
+        res[j+k] = { ...look, text: toks[j+k], nl: false, start: st0, end: Math.max(st0 + 0.05, en), p: o.p, _n: 1 };
         u += du;
       }
     } else {
@@ -1477,7 +1639,7 @@ function syncTranscript(){
       for(let k = 0; k < cnt; k++){
         const d = (s1 - s0) * (toks[j+k].length + 1) / total;
         const pp = oldSeg.length ? oldSeg[Math.min(oldSeg.length-1, Math.floor(k * oldSeg.length / cnt))].p : (pj >= 0 ? res[pj].p : (nj < m ? res[nj].p : 0));
-        res[j+k] = { text: toks[j+k], nl: false, start: acc, end: acc + d, p: pp }; acc += d;
+        res[j+k] = { text: toks[j+k], nl: false, start: acc, end: acc + d, p: pp, _n: 1 }; acc += d;
       }
     }
     j = j2;
@@ -1490,6 +1652,18 @@ function syncTranscript(){
     if(ws[k-1].end > ws[k].start) ws[k-1].end = ws[k].start;
     if(ws[k].end < ws[k].start + 0.05) ws[k].end = ws[k].start + 0.05;
   }
+  // nově dopsaná slova vedle prázdné mezery → rozložit do mezery (tam se nejspíš mluví, jen to Groq nezachytil)
+  for(let i = 0; i < ws.length; ){
+    if(!ws[i]._n){ i++; continue; }
+    let k = i; while(k + 1 < ws.length && ws[k+1]._n) k++;
+    const lo = i > 0 ? ws[i-1].end : 0, hi = k + 1 < ws.length ? ws[k+1].start : (vid.duration || ws[k].end);
+    if((hi - lo) - (ws[k].end - ws[i].start) > 1.0){
+      const sp = spreadWords(ws.slice(i, k + 1).map(w => w.text), lo + 0.05, hi - 0.05);
+      sp.forEach((x, q) => { ws[i+q].start = x.start; ws[i+q].end = x.end; });
+    }
+    i = k + 1;
+  }
+  ws.forEach(w => delete w._n);
   snapshot();
   pages = autoPages(ws);   // titulky se rozdělí znovu podle nového textu
   trSyncing = true; changed(); trSyncing = false;
@@ -1771,7 +1945,7 @@ document.addEventListener('visibilitychange', () => { if(document.visibilityStat
 window.addEventListener('pagehide', () => { if(saveTimer) saveNow(); });
 
 async function setVideo(f){
-  if(wsel) closeWord(); if(sheet) closeSheet();
+  if(wsel) closeWord(); if(sheet) closeSheet(); if(rg) closeRange();
   setTrDirty(false); file = f; pages = []; clearHist(); layoutCache.clear(); renderPageList();
   if(vid.src) URL.revokeObjectURL(vid.src);
   vid.src = URL.createObjectURL(f);
@@ -1884,7 +2058,7 @@ async function renderHome(){
   const total = list.reduce((a, m) => a + (m.size || 0), 0);
   $('projInfo').textContent = list.length ? `${list.length} ${list.length === 1 ? 'projekt' : list.length < 5 ? 'projekty' : 'projektů'} · zabírají ${mb(total)} · uložené jen v tomhle zařízení` : '';
 }
-function showHome(){ vid.pause(); if(wsel) closeWord(); if(sheet) closeSheet(); $('home').classList.add('on'); renderHome(); }
+function showHome(){ vid.pause(); if(wsel) closeWord(); if(sheet) closeSheet(); if(rg) closeRange(); $('home').classList.add('on'); renderHome(); }
 function closeHome(){ $('home').classList.remove('on'); }
 $('newBtn').onclick = () => { if(saveTimer) saveNow(); showHome(); };
 $('homeClose').onclick = () => { if(file) closeHome(); };
@@ -1943,31 +2117,35 @@ function buildPrompt(){
   return p.slice(0, 700);
 }
 
+async function groqRequest(wav, prompt){
+  const key = store.get('key', '');
+  const fd = new FormData();
+  fd.append('file', wav, 'audio.wav');
+  fd.append('model', 'whisper-large-v3');
+  fd.append('language', 'cs');
+  fd.append('response_format', 'verbose_json');
+  fd.append('timestamp_granularities[]', 'word');
+  fd.append('timestamp_granularities[]', 'segment');
+  fd.append('temperature', '0');
+  fd.append('prompt', prompt);
+  const r = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: 'Bearer ' + key }, body: fd });
+  if(!r.ok){
+    const t = await r.text();
+    if(r.status === 401) throw new Error('Groq klíč nefunguje. Zkontroluj ho v Nastavení.');
+    if(r.status === 429) throw new Error('Groq limit na chvíli vyčerpaný. Zkus to za pár minut.');
+    throw new Error('Groq chyba ' + r.status + ': ' + t.slice(0, 160));
+  }
+  return r.json();
+}
 async function transcribe(){
   const key = store.get('key', '');
   if(!key){ status('Vlož Groq API klíč v Nastavení a dej „Přepsat znovu“.', 'err'); document.querySelector('[data-tab=set]').click(); return; }
   try{
     status('Vytahuju zvuk…'); progress(0);
-    const wav = await extractWav(file);
+    const wav = await extractWav(file); wavCache = { f: file, blob: wav };
     if(wav.size > 25 * 1024 * 1024) throw new Error(`Zvuk má ${(wav.size/1048576).toFixed(0)} MB, Groq zdarma bere max 25 MB (cca 13 min). Zkrať video.`);
     status('Přepisuju češtinu…'); progress(0.6);
-    const fd = new FormData();
-    fd.append('file', wav, 'audio.wav');
-    fd.append('model', 'whisper-large-v3');
-    fd.append('language', 'cs');
-    fd.append('response_format', 'verbose_json');
-    fd.append('timestamp_granularities[]', 'word');
-    fd.append('timestamp_granularities[]', 'segment');
-    fd.append('temperature', '0');
-    fd.append('prompt', buildPrompt());
-    const r = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: 'Bearer ' + key }, body: fd });
-    if(!r.ok){
-      const t = await r.text();
-      if(r.status === 401) throw new Error('Groq klíč nefunguje. Zkontroluj ho v Nastavení.');
-      if(r.status === 429) throw new Error('Groq limit na chvíli vyčerpaný. Zkus to za pár minut.');
-      throw new Error('Groq chyba ' + r.status + ': ' + t.slice(0, 160));
-    }
-    const d = await r.json();
+    const d = await groqRequest(wav, buildPrompt());
     let ws = (d.words || []).map(w => ({ text: String(w.word || '').trim(), start: +w.start, end: +w.end })).filter(w => w.text);
     ws = attachPunctuation(ws, d.text);
     const fx = applyFixes(ws);
@@ -2067,7 +2245,7 @@ $('saveBtn').onclick = async () => {
 };
 
 // pro automatický test
-window.__tk = { openProject, showHome, saveNow, get proj(){ return proj; }, openWord, wordAction, saveWordEdit, openSheet, applyRange: (s,e)=>applyRange(s,e), get sheet(){ return sheet; }, syncTranscript, setWords, exportVideo, applyStyle, moveUp, moveDown, editPage, applyFixes,
+window.__tk = { openRange, replaceRange, sliceWav, get rg(){ return rg; }, openProject, showHome, saveNow, get proj(){ return proj; }, openWord, wordAction, saveWordEdit, openSheet, applyRange: (s,e)=>applyRange(s,e), get sheet(){ return sheet; }, syncTranscript, setWords, exportVideo, applyStyle, moveUp, moveDown, editPage, applyFixes,
   get pages(){ return pages; }, get outFile(){ return outFile; }, st, BUILTIN };
 </script>
 </body>
