@@ -75,11 +75,21 @@ input[type=color]{width:30px;height:30px;border:0;background:none;padding:0;curs
 .chip .x.sure{background:var(--danger);color:#fff}
 .chip.builtin{padding-right:0}
 .chip.builtin .n{padding-right:12px}
-#trSticky{position:sticky;top:-14px;z-index:3;background:var(--panel);margin:-14px -16px 10px;padding:10px 16px 8px}
-.trPlayRow{display:flex;align-items:center;gap:10px}
-.trPlayRow button{flex:none}
-#trPlay{min-width:118px;font-weight:700}
-#trPlayT{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;flex:1}
+#trSticky{position:sticky;top:-14px;z-index:3;background:var(--panel);margin:-14px -16px 0;padding:0 16px}
+#trSticky:has(.trApplyRow.on){padding:10px 16px 8px;margin-bottom:10px}
+#trWrap{position:relative;background:var(--bg);border-radius:12px}
+#trHi{position:absolute;inset:0;padding:12px;border:1px solid transparent;font:15px/1.6 Inter,sans-serif;white-space:pre-wrap;overflow-wrap:break-word;word-wrap:break-word;color:transparent;pointer-events:none;overflow:hidden}
+#trHi mark{background:rgba(255,212,0,.16);color:transparent;border-radius:4px}
+#trHi mark.w{background:rgba(255,212,0,.5)}
+#trFab{position:fixed;right:14px;bottom:24px;z-index:8;width:54px;height:54px;opacity:.94;border-radius:50%;padding:0;background:var(--accent);color:#111;font-size:22px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#trFab.on{display:flex}
+.tlw.sus{box-shadow:inset 0 -3px 0 #ff8a00;background:#3a2a14}
+.wBtns .okb{display:none;color:#7ddc8a}.wBtns .okb.on{display:flex}
+#susNext{color:#ffb35c}
+body.fs #stageWrap{position:fixed!important;left:0;right:0;top:0;bottom:calc(58px + env(safe-area-inset-bottom));height:auto!important;z-index:30;background:#000;padding:8px}
+body.fs #controls{position:fixed;left:0;right:0;bottom:0;z-index:31;background:#000;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+body.fs #fsBtn{background:var(--accent);color:#111}
+body.fs #trFab{display:none}
 .trApplyRow{display:none;box-shadow:0 6px 16px rgba(0,0,0,.6);align-items:center;gap:8px;background:#2b2610;border:1px solid var(--accent);border-radius:12px;padding:10px 12px;margin-top:8px}
 #slBox{display:none;flex-direction:column;gap:8px;background:var(--panel2);border-radius:12px;padding:12px;margin-bottom:10px}
 #slBox.on{display:flex}
@@ -100,7 +110,7 @@ input[type=color]{width:30px;height:30px;border:0;background:none;padding:0;curs
 #frBox.on{display:flex}
 #frBox input[type=text]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text);font:16px Inter,sans-serif}
 .frRow{display:flex;align-items:center;gap:8px}.frRow .hint{flex:1}
-#trText{width:100%;min-height:52vh;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);font:15px/1.6 Inter,sans-serif;resize:vertical}
+#trText{position:relative;display:block;width:100%;min-height:52vh;overflow:hidden;resize:none;background:transparent;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);font:15px/1.6 Inter,sans-serif}
 .trbar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
 #saveRow{display:none;gap:6px;margin-bottom:10px}
 #saveRow input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--text);font:14px Inter,sans-serif}
@@ -259,6 +269,7 @@ body.tips button.q{background:var(--accent);color:#000}
     <button class="icon" id="playBtn">▶</button>
     <span id="tm">0:00 / 0:00</span>
     <input type="range" id="seek" min="0" max="1000" value="0">
+    <button class="icon" id="fsBtn" title="Video na celou obrazovku">⛶</button>
     <button class="icon" id="zoneBtn" title="Ukázat, kam zasahují ikonky sociálních sítí">📱</button>
     <button class="icon" id="undoBtn" disabled title="Zpět">↶</button>
     <button class="icon" id="redoBtn" disabled title="Znovu">↷</button>
@@ -285,18 +296,22 @@ body.tips button.q{background:var(--accent);color:#000}
     <div class="pane on" id="tab-tr">
       <p class="hint tip" style="margin-bottom:10px">Celý přepis na jednom místě. Uprav text, jak potřebuješ, a pak klepni na „✓ Použít změny“. Titulky se přepočítají. Mezery, odstavce a smajlíky nevadí.</p>
       <div id="trSticky">
-        <div class="trPlayRow"><button class="mini primary" id="trPlay" title="Přehraje video od slova, kde máš v textu kurzor">▶ Přehrát odsud</button><span id="trPlayT"></span><button class="mini" id="trUndo" title="Vrátit poslední změnu">↶ Zpět</button></div>
         <div class="trApplyRow" id="trApplyRow"><span class="hint">Neuložené změny</span><button class="mini" id="trRevert">Zrušit změny</button><button class="mini primary" id="trApply">✓ Použít změny</button></div>
       </div>
       <div class="trbar">
-        <button class="mini" id="trCopy">Kopírovat celý přepis</button>
         <button class="mini" id="slOpen" title="Najde spisovné tvary a nabídne hovorové (té → tý)">🗣 Hovorově</button>
+        <button class="mini" id="psOpen" title="Najde překlepy a špatně slyšená slova (přes Groq)">✍ Pravopis</button>
         <button class="mini" id="frOpen" title="Najít a nahradit slovo v celém videu">🔍 Nahradit</button>
+        <button class="mini" id="susNext" title="Přeskočí na další místo, kde si přepis nebyl jistý" style="display:none"></button>
+      </div>
+      <div class="trbar">
+        <button class="mini" id="trCopy">Kopírovat přepis</button>
+        <button class="mini" id="trUndo" title="Vrátit poslední změnu">↶ Zpět</button>
         <span class="hint" id="trCount"></span>
       </div>
       <div id="slBox">
         <div class="slHead"><b id="slTitle">🗣 Hovorové tvary</b><button class="mini primary" id="slAll">✓ Vše</button><button class="mini" id="slClose">Zavřít</button></div>
-        <p class="hint" style="margin:0">Klepni na text = přehraje to místo. Náhradu můžeš přepsat. ✓ = opravit všude, ✕ = nechat.</p>
+        <p class="hint" style="margin:0" id="slHint">Klepni na text = přehraje to místo. Náhradu můžeš přepsat. ✓ = opravit všude, ✕ = nechat.</p>
         <label class="shTg"><input type="checkbox" id="slRemember" checked>Zapamatovat volby i pro další videa</label>
         <div id="slList"></div>
         <button class="mini" id="slReset" style="align-self:flex-start;display:none">Ukázat znovu i skryté návrhy</button>
@@ -307,7 +322,7 @@ body.tips button.q{background:var(--accent);color:#000}
         <label class="shTg"><input type="checkbox" id="frRemember">Opravovat to samo i v dalších videích</label>
         <div class="frRow"><span class="hint" id="frCount"></span><button class="mini" id="frClose">Zavřít</button><button class="mini primary" id="frGo" disabled>Nahradit vše</button></div>
       </div>
-      <textarea id="trText" spellcheck="false" placeholder="Po nahrání videa se tu objeví celý přepis."></textarea>
+      <div id="trWrap"><div id="trHi"></div><textarea id="trText" spellcheck="false" placeholder="Po nahrání videa se tu objeví celý přepis."></textarea></div>
     </div>
 
     <!-- STYL -->
@@ -346,6 +361,13 @@ body.tips button.q{background:var(--accent);color:#000}
         <div class="field boxonly"><label>Průhlednost boxu</label><div class="row"><input type="range" id="boxOpacity" min="10" max="100" step="5"><output id="boxOpacityO"></output></div></div>
         <div class="field boxonly"><label>Velikost boxu</label><div class="row"><input type="range" id="boxSize" min="40" max="220" step="5"><output id="boxSizeO"></output></div></div>
         <div class="field boxonly"><label>Text v boxu</label><div class="seg" id="activeSeg"><button data-v="auto">Auto</button><button data-v="same">Jako text</button><button data-v="#000000">Černý</button><button data-v="#FFFFFF">Bílý</button></div></div>
+      </div>
+
+      <div class="group">
+        <div class="gtitle">Důrazy</div>
+        <p class="hint" style="margin-bottom:10px">Najde slova, která říkáš důrazněji (hlasitěji), a zvýrazní je. Vrátit jde přes ↶.</p>
+        <div class="field"><div class="seg" id="empSeg"><button data-v="big" class="on">Zvětšit</button><button data-v="color">Zvětšit + barva</button></div></div>
+        <button class="primary" id="empGo" style="width:100%">✨ Najít důrazy</button>
       </div>
 
       <div class="group">
@@ -393,11 +415,14 @@ body.tips button.q{background:var(--accent);color:#000}
         <p class="hint tip">Limit Groq zdarma: zvuk do 25 MB, což je zhruba 13 minut řeči.</p>
       </div>
       <p class="hint tip">Styly, slovník i klíč se ukládají jen v tomhle zařízení. Na iPhonu a Macu je nastavíš zvlášť.</p>
+      <p class="hint" id="appVer" style="text-align:center;opacity:.45;margin-top:24px;font-size:11px"></p>
     </div>
 
     <div id="status"><span id="msg">Připraveno.</span><div id="bar"><i></i></div><button class="icon" id="cancelBtn" style="display:none">Zrušit</button></div>
   </aside>
 </main>
+
+<button id="trFab" title="Přehrát od místa, kde píšeš">▶</button>
 
 <div id="wSheet">
   <div class="wHead"><button class="icon" id="wPrev" title="Předchozí slovo">‹</button><b id="wName"></b><button class="icon" id="wNext" title="Další slovo">›</button><button class="icon" id="wClose" title="Zavřít">✕</button></div>
@@ -415,6 +440,7 @@ body.tips button.q{background:var(--accent);color:#000}
     <button data-a="next"><span>→</span>Do dalšího</button>
     <button data-a="look"><span>🎨</span>Zvýraznit</button>
     <button data-a="retr"><span>🎙</span>Přepsat úsek</button>
+    <button data-a="ok" class="okb"><span>✓</span>Je to dobře</button>
     <button data-a="del" class="danger"><span>🗑</span>Smazat</button>
   </div>
 </div>
@@ -512,18 +538,41 @@ const clamp01 = x => Math.max(0, Math.min(1, x));
 const allWords = () => pages.flat();
 
 /* ================= rozdělení na titulky ================= */
+// krátká slova, na kterých titulek nemá končit (patří k dalšímu slovu)
+const WEAK = new Set(['a','i','v','ve','na','že','se','si','s','z','ze','k','ke','do','o','u','pro','po','za','od','ode','aby','ale','když','než','nebo','což','ani','jak','přes','před','nad','pod','při','bez','mezi','to','ten','ta','tu','ty','tý','tak','jen','by','bych','by','jsem','jsi','je','sem','fakt','prostě','jako','který','která','které','co','kde']);
+const weak = w => WEAK.has(w.text.toLocaleLowerCase('cs').replace(/[^\p{L}\p{N}]/gu, '')) && !/[.!?…,;:]$/.test(w.text);
 function autoPages(ws){
   const out = []; let cur = [];
   const flush = () => { if(cur.length){ out.push(cur); cur = []; } };
   ws.forEach((w, i) => {
     w.nl = false;
     const prev = ws[i-1];
-    if(cur.length && prev && (w.start - prev.end > 0.6)) flush();
+    if(cur.length && prev && (w.start - prev.end > 0.5)) flush();   // pauza v řeči = nový titulek
     cur.push(w);
     const chars = cur.reduce((a, x) => a + x.text.length + 1, 0);
-    if(cur.length >= wpp || /[.!?…]$/.test(w.text) || (chars > 22 && wpp > 1)) flush();
+    const next = ws[i+1];
+    const endSent = /[.!?…]$/.test(w.text);
+    const full = cur.length >= wpp || (chars > 22 && wpp > 1);
+    if(endSent) flush();
+    else if(full){
+      // nekončit na „a / v / že…“ → to slovo přesuneme do dalšího titulku
+      if(cur.length > 1 && weak(w) && next && next.start - w.end < 0.5){ cur.pop(); flush(); cur.push(w); }
+      else flush();
+    }
+    else if(/[,;:]$/.test(w.text) && cur.length >= Math.max(2, wpp - 1) && next && next.start - w.end > 0.15) flush();   // čárka + krátká pauza = hezké místo na předěl
   });
   flush();
+  if(wpp > 1){
+    // osamocené slovo přilepíme k sousedovi, když se tam vejde
+    const fits = (a, b) => a.length + b.length <= wpp + 1 && (a.concat(b)).reduce((x, y) => x + y.text.length + 1, 0) <= 26;
+    for(let i = 0; i < out.length; i++){
+      if(out[i].length !== 1 || out.length < 2) continue;
+      const w = out[i][0], p = out[i-1], n = out[i+1];
+      const gp = p ? w.start - p[p.length-1].end : 9, gn = n ? n[0].start - w.end : 9;
+      if(p && gp < 0.35 && !/[.!?…]$/.test(p[p.length-1].text) && fits(p, out[i]) && (gp <= gn || !n || !fits(out[i], n))){ p.push(w); out.splice(i, 1); i--; }
+      else if(n && gn < 0.35 && !/[.!?…]$/.test(w.text) && fits(out[i], n)){ n.unshift(w); out.splice(i, 1); i--; }
+    }
+  }
   return out;
 }
 const pageStart = p => p[0].start;
@@ -870,7 +919,8 @@ function previewStep(){
     if(el){ el.classList.add('on'); if(!vid.paused) el.scrollIntoView({ block:'nearest' }); }
   }
   if(vid.duration){ if(!seekDrag) $('seek').value = Math.round(t / vid.duration * 1000); $('tm').textContent = fmt(t) + ' / ' + fmt(vid.duration); }
-  tlTick(tlDrag && tlDrag.moved ? tlDrag.cur : t);
+  tlTick(tlNow(t));
+  trHighlight(t);
   if(playRange && (t >= playRange.e || vid.paused)){ if(!vid.paused) vid.pause(); playRange = null; $('tmPlay').textContent = '▶'; $('rgPlay').textContent = '▶'; }
   if(rg) $('rgPh').style.left = (clamp01((t - rg.winS) / (rg.winE - rg.winS)) * 100) + '%';
   if(sheet) $('tmPh').style.left = (clamp01((t - sheet.winS) / (sheet.winE - sheet.winS)) * 100) + '%';
@@ -942,6 +992,7 @@ function renderTimeline(){
       c.textContent = label; c.dataset.p = pi; c.dataset.w = wi;
       if(wsel && wsel.w === w) c.classList.add('sel');
       if(w.color) c.style.color = w.color; if(w.big > 1) c.classList.add('big');
+      if(isSus(w)) c.classList.add('sus');
       tlTrack.appendChild(c); tlChips.push({ c, w });
       if(gx0 === null) gx0 = x;
       x += wd; tPrev = Math.max(st0, w.end); keys.push([tPrev, x]);
@@ -954,6 +1005,7 @@ function renderTimeline(){
   // časy musí jít jen dopředu
   for(let i = 1; i < keys.length; i++) if(keys[i][0] < keys[i-1][0]) keys[i][0] = keys[i-1][0];
   tlKeys = keys;
+  susUpdate();
 }
 function tlTick(t){
   if(tlEl.style.display === 'none') return;
@@ -1014,7 +1066,7 @@ const tlEnd = e => {
   if(rg) closeRange();
   openWord(+d.chip.dataset.p, +d.chip.dataset.w);
 };
-tlEl.addEventListener('pointerup', tlEnd); tlEl.addEventListener('pointercancel', () => tlDrag = null);
+tlEl.addEventListener('pointerup', tlEnd); tlEl.addEventListener('pointercancel', () => { if(tlDrag && tlDrag.moved) seekTo(tlDrag.cur); tlDrag = null; });
 
 /* ================= okno Časování ================= */
 let sheet = null;
@@ -1039,7 +1091,7 @@ function setupSheet(){
     prevW = pp ? pp[pp.length-1] : null; nextW = np ? np[0] : null;
     name = pageText(pg).replace(/\/ /g, ''); prevName = pp ? pageText(pp).replace(/\/ /g, '') : ''; nextName = np ? pageText(np).replace(/\/ /g, '') : '';
   }
-  const s = words[0].start, e = words[words.length-1].end, dur = vid.duration || e + 2;
+  const s = words[0].start, e = words[words.length-1].end, dur = Math.max(vid.duration || e + 2, e);   // poslední slovo může končit kousek za koncem videa
   S.words = words; S.prevW = prevW; S.nextW = nextW;
   S.orig = words.map(w => [w.start, w.end]); S.os = s; S.oe = e;
   const lastK = flat.indexOf(words[words.length-1]);
@@ -1050,6 +1102,7 @@ function setupSheet(){
   S.minD = S.mode === 'word' ? 0.05 : 0.2;
   S.winS = prevW ? prevW.start : Math.max(0, s - 1.5);
   S.winE = nextW ? nextW.end : Math.min(dur, e + 1.5);
+  S.winE = Math.max(S.winE, e + Math.max(0.25, (e - S.winS) * 0.12));   // konec slova i s táhlem musí být vždycky vidět
   if(S.winE - S.winS < 0.5) S.winE = S.winS + 0.5;
   S.s = s; S.e = e;
   $('tmPrev').textContent = prevName; $('tmNext').textContent = nextName; $('tmName').textContent = name;
@@ -1099,7 +1152,7 @@ $('tmAfter').onchange = () => { if(!sheet) return; sheet.hi = $('tmAfter').check
 $('tmPlay').onclick = () => {
   if(!sheet) return;
   if(playRange){ vid.pause(); return; }
-  playRange = { e: sheet.e }; vid.currentTime = sheet.s; vid.play(); $('tmPlay').textContent = '❚❚';
+  playRange = { e: sheet.e }; playFrom(sheet.s); $('tmPlay').textContent = '❚❚';
 };
 /* ================= menu slova ================= */
 let wsel = null;
@@ -1117,6 +1170,7 @@ function openWord(pi, wi, keepLook){
   b('split').disabled = wi === 0;
   b('prev').disabled = pi === 0;
   b('next').disabled = pi === pages.length - 1 && wi === 0;
+  document.querySelector('.wBtns [data-a=ok]').classList.toggle('on', isSus(w));
   $('wSheet').classList.add('on');
   renderTimeline(); fitAboveSheet('wSheet');
   if(vid.currentTime < w.start || vid.currentTime >= w.end) seekTo(w.start + 0.01);
@@ -1156,6 +1210,7 @@ $('wPrev').onclick = () => stepWord(-1); $('wNext').onclick = () => stepWord(1);
 function wordAction(a){
   if(!wsel) return;
   const { pi, wi, w } = wsel, pg = pages[pi];
+  if(a === 'ok'){ const id = w.sus; snapshot(); for(const x of allWords()) if(x.sus === id) delete x.sus; changed(); const n = $('susNext').style.display === 'none' ? '' : ' ' + $('susNext').textContent; closeWord(); status('Označeno jako v pořádku.' + n); return; }
   if(a === 'look'){ wsel.look = !wsel.look; $('wEdit').classList.remove('on'); $('wLook').classList.toggle('on', wsel.look); document.querySelector('.wBtns [data-a=look]').classList.toggle('on', wsel.look); if(wsel.look) renderLook(); fitAboveSheet('wSheet'); return; }
   if(a === 'edit' || a === 'add'){ wsel.look = false; $('wLook').classList.remove('on'); document.querySelector('.wBtns [data-a=look]').classList.remove('on'); }
   if(a === 'edit'){ wsel.mode = 'edit'; $('wInput').value = w.text; $('wInput').placeholder = ''; $('wSave').textContent = 'Uložit'; $('wEdit').classList.add('on'); $('wInput').focus(); $('wInput').select(); return; }
@@ -1362,7 +1417,7 @@ $('rgBar').addEventListener('pointerup', rgEnd); $('rgBar').addEventListener('po
 $('rgPlay').onclick = () => {
   if(!rg) return;
   if(playRange){ vid.pause(); return; }
-  playRange = { e: rg.e }; vid.currentTime = rg.s; vid.play(); $('rgPlay').textContent = '❚❚';
+  playRange = { e: rg.e }; playFrom(rg.s); $('rgPlay').textContent = '❚❚';
 };
 
 // nahradí slova v úseku a–b novými; okolní titulky zůstanou, dotčené se rozdělí znovu
@@ -1469,21 +1524,41 @@ grip.addEventListener('dblclick', () => { stageH = 0; store.set('split', 0); app
 applySplit();
 
 // iPhone občas po hodně přeskocích ztratí zvuk – mini přeskok na stejné místo před spuštěním ho vrátí
-function playNow(){ try{ const t = vid.currentTime; if(!vid.ended) vid.currentTime = t; }catch{} const p = vid.play(); if(p && p.catch) p.catch(() => {}); }
+// Zvuk na iPhonu: 1) přepneme zvuk aplikace na „přehrávání“ (hraje i s tichým režimem a nepřebije ho přepis zvuku),
+// 2) před spuštěním opravdový mini přeskok o kousek zpět → přehrávač znovu napojí zvukovou stopu.
+function wakeAudio(){
+  try{ if(navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; }catch{}
+  if(vid.muted) vid.muted = false;
+  if(vid.volume < 1) vid.volume = 1;
+}
+function playFrom(t){
+  stopMomentum(); wakeAudio(); seekPending = null;
+  try{ if(vid.duration){ t = Math.max(0, Math.min(vid.duration - 0.05, t)); seekAt = performance.now(); vid.currentTime = t; } }catch{}
+  const p = vid.play(); if(p && p.catch) p.catch(() => {});
+}
+function playNow(){
+  const t = vid.ended ? 0 : vid.currentTime;
+  playFrom(Math.max(0, t - 0.04));
+}
+wakeAudio();
+document.addEventListener('visibilitychange', () => { if(!document.hidden) wakeAudio(); });
 $('playBtn').onclick = () => vid.paused ? playNow() : vid.pause();
 vid.onplay = () => $('playBtn').textContent = '❚❚';
 vid.onpause = () => $('playBtn').textContent = '▶';
 $('stage').addEventListener('click', e => { if(e.target === vid) vid.paused ? playNow() : vid.pause(); });
 let seekPending = null, seekDrag = false;
 let seekAt = 0;
-function seekTo(t){
+// fast = při tažení prstem: přeskočí na nejbližší klíčový snímek (rychlejší, iPhone se tolik nezadýchá); po puštění se dorovná přesně
+let seekFast = false;
+function doSeek(t, fast){ seekAt = performance.now(); if(fast && typeof vid.fastSeek === 'function'){ try{ vid.fastSeek(t); return; }catch{} } vid.currentTime = t; }
+function seekTo(t, fast){
   t = Math.max(0, Math.min(vid.duration || 0, t));
   if(!isFinite(t)) return;
-  if(vid.seeking && performance.now() - seekAt < 800) seekPending = t;   // přeskok, co trvá déle, nečekáme
-  else { seekPending = null; seekAt = performance.now(); vid.currentTime = t; }   // další přeskok až po dokončení předchozího (jinak se na pomalých videích přepisují)
+  if(vid.seeking && performance.now() - seekAt < 800){ seekPending = t; seekFast = !!fast; }   // přeskok, co trvá déle, nečekáme
+  else { seekPending = null; doSeek(t, fast); }   // další přeskok až po dokončení předchozího (jinak se na pomalých videích přepisují)
 }
-vid.addEventListener('seeked', () => { if(seekPending != null){ const t = seekPending; seekPending = null; seekAt = performance.now(); vid.currentTime = t; } });
-$('seek').addEventListener('pointerdown', () => { seekDrag = true; vid.pause(); });
+vid.addEventListener('seeked', () => { if(seekPending != null){ const t = seekPending; seekPending = null; doSeek(t, seekFast); } });
+$('seek').addEventListener('pointerdown', () => { stopMomentum(); seekDrag = true; vid.pause(); });
 for(const ev of ['pointerup', 'pointercancel', 'change']) $('seek').addEventListener(ev, () => { seekDrag = false; });
 $('seek').oninput = e => { if(vid.duration) seekTo(e.target.value / 1000 * vid.duration); };
 
@@ -1513,13 +1588,36 @@ function restoreState(json){
   restoring = false;
   committed = curState(); updUR();
 }
+// krátká bublina uprostřed videa (Zpět / Vpřed …)
+function toast(main, sub){
+  const t = $('toast'); t.textContent = main;
+  if(sub){ const sm = document.createElement('small'); sm.textContent = sub; t.appendChild(sm); }
+  status(main + (sub ? ' – ' + sub : ''));
+  t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 1100);
+}
+// co se změnilo mezi dvěma stavy (pro bublinu)
+function diffInfo(a, b){
+  try{
+    const A = JSON.parse(a), B = JSON.parse(b);
+    if(JSON.stringify(A.s) !== JSON.stringify(B.s) && JSON.stringify(A.p) === JSON.stringify(B.p)) return 'styl titulků';
+    const wa = A.p.flat(), wb = B.p.flat();
+    if(wa.length !== wb.length){ const d = Math.abs(wa.length - wb.length); return d + (d === 1 ? ' slovo' : d < 5 ? ' slova' : ' slov'); }
+    let n = 0, tm = 0;
+    for(let i = 0; i < wa.length; i++){ if(wa[i].text !== wb[i].text) n++; else if(wa[i].start !== wb[i].start || wa[i].end !== wb[i].end) tm++; }
+    if(n) return n === 1 ? 'slovo „' + (wb.find((w, i) => w.text !== wa[i].text) || {}).text + '“' : n + (n < 5 ? ' slova' : ' slov');
+    if(tm) return 'časování';
+    return 'úprava titulků';
+  }catch{ return ''; }
+}
 $('undoBtn').onclick = () => {
-  commit(); if(!hist.length) return;
-  closeWord(); fut.push(committed); restoreState(hist.pop());
+  commit(); if(!hist.length){ toast('Není co vracet'); return; }
+  closeWord(); const before = committed, prev = hist.pop(); fut.push(committed); restoreState(prev);
+  toast('↶ Zpět', diffInfo(before, prev) + (hist.length ? '' : ' · víc kroků zpět není'));
 };
 $('redoBtn').onclick = () => {
-  commit(); if(!fut.length) return;
-  closeWord(); hist.push(committed); restoreState(fut.pop());
+  commit(); if(!fut.length){ toast('Není co vrátit vpřed'); return; }
+  closeWord(); const before = committed, next = fut.pop(); hist.push(committed); restoreState(next);
+  toast('↷ Vpřed', diffInfo(before, next));
 };
 function changed(){
   pages = pages.filter(p => p.length);
@@ -1631,21 +1729,25 @@ function editPage(i, value){
 /* ================= celý přepis ================= */
 const trBox = $('trText');
 let trSyncing = false, trDirty = false;
-function transcriptText(){
-  const ws = allWords(), paras = []; let cur = [];
+let trMap = null, trHiKey = '';
+const escH = t => t.replace(/[&<>]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' })[c]);
+// text přepisu + kde v něm které slovo leží (pro zvýraznění)
+function transcriptMap(){
+  const ws = allWords(), r = []; let text = '', inPara = 0;
   ws.forEach((w, i) => {
     const prev = ws[i-1];
-    if(cur.length && prev && (w.start - prev.end > 1.2 || (/[.!?…]$/.test(prev.text) && cur.length >= 30))){ paras.push(cur.join(' ')); cur = []; }
-    cur.push(w.text);
+    if(inPara && prev && (w.start - prev.end > 1.2 || (/[.!?…]$/.test(prev.text) && inPara >= 30))){ text += '\n\n'; inPara = 0; }
+    else if(inPara) text += ' ';
+    r.push([text.length, text.length + w.text.length]); text += w.text; inPara++;
   });
-  if(cur.length) paras.push(cur.join(' '));
-  return paras.join('\n\n');
+  return { text, r };
 }
+function transcriptText(){ return transcriptMap().text; }
 const trTokens = v => v.split(/\s+/).filter(t => t && t !== '/');
 function trCount(){ const n = trTokens(trBox.value).length; $('trCount').textContent = n ? n + ' slov' : ''; }
 function refreshTranscript(){
   if(trSyncing || trDirty) return;
-  trBox.value = transcriptText(); trCount();
+  trMap = transcriptMap(); trBox.value = trMap.text; trCount(); trHiKey = ''; trGrow();
 }
 const trNorm = t => t.toLocaleLowerCase('cs').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
 
@@ -1764,7 +1866,7 @@ function syncTranscript(){
   return changedN;
 }
 function setTrDirty(v){ trDirty = v; $('trApplyRow').classList.toggle('on', v); }
-trBox.oninput = () => { setTrDirty(true); trCount(); };
+trBox.oninput = () => { setTrDirty(true); trCount(); trGrow(); trHighlight(vid.currentTime); };
 $('trApply').onclick = () => {
   if(!trDirty) return;
   let n = 0;
@@ -1786,7 +1888,7 @@ function frUpdate(){
   $('frCount').textContent = has ? (n ? `Nalezeno ${n}×` : 'Nenalezeno') : '';
   $('frGo').disabled = !n;
 }
-$('frOpen').onclick = () => { const on = !$('frBox').classList.contains('on'); $('frBox').classList.toggle('on', on); if(on){ $('frFind').focus(); frUpdate(); } };
+$('frOpen').onclick = () => { const on = !$('frBox').classList.contains('on'); $('frBox').classList.toggle('on', on); if(on){ $('slBox').classList.remove('on'); $('frFind').focus(); frUpdate(); } };
 $('frClose').onclick = () => $('frBox').classList.remove('on');
 $('frFind').oninput = frUpdate;
 $('frFind').onkeydown = e => { if(e.key === 'Enter') $('frRepl').focus(); };
@@ -1833,6 +1935,268 @@ $('trCopy').onclick = async () => {
   const b = $('trCopy'), old = b.textContent; b.textContent = ok ? 'Zkopírováno ✓' : 'Nepovedlo se – označ a zkopíruj ručně';
   setTimeout(() => b.textContent = old, 1800);
 };
+
+/* ---- přehrát odsud (z místa kurzoru v přepisu) ---- */
+// tokeny stejně jako při „Použít změny“: smajlíky a samotná interpunkce patří k sousednímu slovu
+function trMergeToks(str){
+  const toks = [];
+  for(const t of trTokens(str)){
+    if(!trNorm(t) && toks.length) toks[toks.length-1] += ' ' + t;
+    else if(toks.length && !trNorm(toks[toks.length-1])) toks[toks.length-1] += ' ' + t;
+    else toks.push(t);
+  }
+  return toks;
+}
+let trCaret = null;
+const trRemember = () => { trCaret = trBox.selectionStart; };
+for(const ev of ['click', 'keyup', 'select', 'input', 'focus']) trBox.addEventListener(ev, trRemember);
+function wordAtCaret(){
+  const ws = allWords(); if(!ws.length || trCaret == null) return null;
+  const v = trBox.value, pos = Math.min(trCaret, v.length);
+  let end = pos; while(end < v.length && !/\s/.test(v[end])) end++;   // dočíst slovo, ve kterém kurzor stojí
+  const k = trMergeToks(v.slice(0, end)).length - 1;
+  if(k < 0) return ws[0];
+  let i = k;
+  if(trDirty){ const tot = trMergeToks(v).length; if(tot) i = Math.round(k * (ws.length - 1) / Math.max(1, tot - 1)); }   // neuložený text = odhad
+  return ws[Math.max(0, Math.min(ws.length - 1, i))];
+}
+// plovoucí ▶ vpravo dole (na pravý palec); s otevřenou klávesnicí sedí těsně nad ní
+const fab = $('trFab');
+fab.addEventListener('pointerdown', e => e.preventDefault());   // ať se nezavře klávesnice
+fab.addEventListener('mousedown', e => e.preventDefault());
+fab.onclick = () => {
+  if(!file) return;
+  if(!vid.paused){ vid.pause(); return; }
+  const w = trCaret != null ? wordAtCaret() : null;
+  playFrom(w ? Math.max(0, w.start - 0.8) : vid.currentTime);
+};
+function fabPlace(){
+  const show = !!file && $('tab-tr').classList.contains('on') && !wsel && !sheet && !rg && !document.body.classList.contains('fs') && !$('home').classList.contains('on');
+  fab.classList.toggle('on', show);
+  if(!show) return;
+  const vv = window.visualViewport;
+  const kb = vv ? Math.max(0, window.innerHeight - (vv.offsetTop + vv.height)) : 0;
+  fab.style.bottom = (kb > 60 ? kb + 12 : 24 + (document.getElementById('status').offsetHeight || 0)) + 'px';
+  fab.textContent = vid.paused ? '▶' : '❚❚';
+}
+if(window.visualViewport){ window.visualViewport.addEventListener('resize', fabPlace); window.visualViewport.addEventListener('scroll', fabPlace); }
+window.addEventListener('resize', fabPlace);
+vid.addEventListener('play', fabPlace); vid.addEventListener('pause', fabPlace);
+setInterval(fabPlace, 500);
+
+// přepis roste s textem (žádné vnitřní posouvání) → zvýraznění pod textem sedí přesně
+function trGrow(){ trBox.style.height = 'auto'; trBox.style.height = Math.max(trBox.scrollHeight, window.innerHeight * 0.52) + 'px'; }
+// zvýraznění: světle = titulek, který je na videu, silně = právě vyslovené slovo
+function trHighlight(t){
+  const hi = $('trHi');
+  if(!trMap || trDirty || !$('tab-tr').classList.contains('on')){ if(trHiKey){ hi.textContent = ''; trHiKey = ''; } return; }
+  const ws = allWords(), v = trBox.value;
+  if(trMap.text !== v){ if(trHiKey){ hi.textContent = ''; trHiKey = ''; } return; }
+  const pi = pageAt(t); let wi = -1;
+  for(let i = 0; i < ws.length; i++) if(t >= ws[i].start && t < ws[i].end){ wi = i; break; }
+  const key = pi + ':' + wi + ':' + v.length;
+  if(key === trHiKey) return; trHiKey = key;
+  if(pi < 0){ hi.textContent = ''; return; }
+  const pg = pages[pi], f = ws.indexOf(pg[0]), l = ws.indexOf(pg[pg.length-1]);
+  if(f < 0 || l < 0 || !trMap.r[f] || !trMap.r[l]){ hi.textContent = ''; return; }
+  const a = trMap.r[f][0], b = trMap.r[l][1];
+  let mid = escH(v.slice(a, b));
+  if(wi >= f && wi <= l && trMap.r[wi]){ const [wa, wb] = trMap.r[wi]; mid = escH(v.slice(a, wa)) + '<mark class="w">' + escH(v.slice(wa, wb)) + '</mark>' + escH(v.slice(wb, b)); }
+  hi.innerHTML = escH(v.slice(0, a)) + '<mark>' + mid + '</mark>' + escH(v.slice(b)) + '\n';
+  // při přehrávání posune text, ať je zvýraznění vidět (jen když zrovna nepíšeš)
+  if(!vid.paused && document.activeElement !== trBox){
+    const m = hi.querySelector('mark'), pane = $('tab-tr');
+    if(m){ const pr = pane.getBoundingClientRect(), mr = m.getBoundingClientRect();
+      if(mr.top < pr.top + 60 || mr.bottom > pr.bottom - 80) pane.scrollTop += mr.top - pr.top - pr.height * 0.35; }
+  }
+}
+
+/* ---- hovorově: spisovné tvary → hovorové (té → tý) ---- */
+const SL_WORDS = {
+  'té':'tý','této':'tý','také':'taky','dobré':'dobrý','tento':'tenhle','tato':'tahle','toto':'tohle','tyto':'tyhle','tito':'tihle','těchto':'těchhle',
+  'tomto':'tomhle','tímto':'tímhle','touto':'touhle','těmto':'těmhle','tohoto':'tohohle','tomuto':'tomuhle','těmito':'těmahle',
+  'mohu':'můžu','nemohu':'nemůžu','abychom':'abysme','bychom':'bysme','zda':'jestli',
+  'být':'bejt','nebýt':'nebejt','bývá':'bejvá','býval':'bejval','bývalo':'bejvalo','týden':'tejden','týdne':'tejdne','týdnu':'tejdnu',
+  'sýr':'sejr','mýt':'mejt','brýle':'brejle','polévka':'polívka','polévku':'polívku','mléko':'mlíko','mléka':'mlíka','létat':'lítat','létá':'lítá',
+  'mé':'mý','tvé':'tvý','své':'svý','mého':'mýho','tvého':'tvýho','svého':'svýho','mému':'mýmu','tvému':'tvýmu','svému':'svýmu',
+  'mém':'mým','tvém':'tvým','svém':'svým','těmi':'těma','nimi':'nima','námi':'náma','vámi':'váma','lidmi':'lidma','dětmi':'dětma',
+  'mými':'mýma','tvými':'tvýma','svými':'svýma','jimi':'jima'
+};
+const SL_SKIP = new Set(['problém','systém','extrém','krém','emblém','harém','golém','poém','ekosystém','café','kafé','kupé','resumé','rené','klišé','filé','rosé','pyré','dražé','renomé','abbé','allé','glacé','dé','fé','ré','ještě']);
+const SL_RULES = [
+  [/^(.{2,})ého$/, '$1ýho'], [/^(.{2,})ému$/, '$1ýmu'], [/^(.{3,})(ými)$/, '$1ýma'], [/^(.{3,})(ími)$/, '$1íma'],
+  [/^(.{3,})ami$/, '$1ama'], [/^(.{2,}[bcčdďfghjklmnňprřsštťvzž])ém$/, '$1ým'], [/^(.{1,})é$/, '$1ý'],
+  [/^(.{1,})ají$/, '$1aj'], [/^(.{2,})ějí$/, '$1ěj']
+];
+function slSuggest(core){
+  const lc = core.toLocaleLowerCase('cs');
+  if(SL_SKIP.has(lc) || lc.length < 2) return null;
+  let to = SL_WORDS[lc];
+  if(!to) for(const [re, rep] of SL_RULES){ if(re.test(lc)){ to = lc.replace(re, rep); break; } }
+  if(!to || to === lc) return null;
+  return to;
+}
+// panel návrhů: stejný pro „Hovorově“ (sl) i „Pravopis“ (ps)
+let sgMode = 'sl', slItems = [], slHidden = new Set(), psRaw = [];
+const ignKey = () => sgMode === 'sl' ? 'slIgnore' : 'psIgnore';
+const slIgnore = () => new Set(store.get(ignKey(), []));
+function slScan(){
+  const ws = allWords(), ign = slIgnore(), map = new Map();
+  ws.forEach((w, i) => {
+    const m = w.text.match(/^([^\p{L}\p{N}]*)([\p{L}\p{N}]+)([^\p{L}\p{N}]*)$/u); if(!m) return;
+    const to = slSuggest(m[2]); if(!to) return;
+    const key = m[2].toLocaleLowerCase('cs') + '→' + to;
+    if(ign.has(key) || slHidden.has(key)) return;
+    if(!map.has(key)) map.set(key, { key, from: m[2].toLocaleLowerCase('cs'), to, idx: [], n: 1 });
+    map.get(key).idx.push(i);
+  });
+  slItems = [...map.values()].sort((a, b) => a.idx[0] - b.idx[0]);
+}
+// najde návrhy z Groqu v titulcích (i víc slov za sebou)
+function psScan(){
+  const ws = allWords(), ign = slIgnore(), N = ws.map(w => norm(w.text)), out = [];
+  for(const o of psRaw){
+    const f = String(o.from || '').trim().split(/\s+/).map(norm).filter(Boolean), to = String(o.to || '').trim();
+    if(!f.length || !to || norm(to) === f.join('')) continue;
+    const key = f.join(' ') + '→' + to.toLocaleLowerCase('cs');
+    if(ign.has(key) || slHidden.has(key) || out.some(x => x.key === key)) continue;
+    const idx = [];
+    for(let i = 0; i + f.length <= ws.length; i++) if(f.every((x, k) => N[i+k] === x)){ idx.push(i); i += f.length - 1; }
+    if(idx.length) out.push({ key, from: String(o.from).trim(), to, idx, n: f.length, why: o.why || '' });
+  }
+  slItems = out.sort((a, b) => a.idx[0] - b.idx[0]);
+}
+const sgScan = () => sgMode === 'sl' ? slScan() : psScan();
+function slRender(msgEmpty){
+  const list = $('slList'), ws = allWords(); list.textContent = '';
+  const base = sgMode === 'sl' ? '🗣 Hovorové tvary' : '✍ Pravopis';
+  $('slTitle').textContent = slItems.length ? `${base} (${slItems.length})` : base;
+  $('slAll').style.display = slItems.length > 1 ? '' : 'none';
+  $('slReset').style.display = (store.get(ignKey(), []).length || slHidden.size) ? '' : 'none';
+  if(!slItems.length){
+    const p = document.createElement('p'); p.className = 'hint'; p.style.margin = '4px 0';
+    p.textContent = msgEmpty || (sgMode === 'sl' ? 'Nic spisovného jsem nenašel. 👍' : 'Žádné chyby jsem nenašel. 👍'); list.appendChild(p); return;
+  }
+  for(const it of slItems){
+    const row = document.createElement('div'); row.className = 'slRow';
+    const i = it.idx[0], ctx = document.createElement('div'); ctx.className = 'slCtx';
+    const before = ws.slice(Math.max(0, i - 2), i).map(w => w.text).join(' '), after = ws.slice(i + it.n, i + it.n + 2).map(w => w.text).join(' ');
+    ctx.append((i > 2 ? '… ' : '') + before + ' ');
+    const b = document.createElement('b'); b.textContent = ws.slice(i, i + it.n).map(w => w.text).join(' '); ctx.append(b, ' ' + after + ' …');
+    if(it.idx.length > 1){ const n = document.createElement('span'); n.className = 'slN'; n.textContent = ' ' + it.idx.length + '×'; ctx.appendChild(n); }
+    if(it.why){ const y = document.createElement('div'); y.style.cssText = 'font-size:12px;margin-top:3px;opacity:.8'; y.textContent = it.why; ctx.appendChild(y); }
+    ctx.title = 'Přehrát to místo';
+    ctx.onclick = () => { const w = allWords()[it.idx[0]]; if(w) playFrom(Math.max(0, w.start - 0.7)); };
+    const inp = document.createElement('input'); inp.type = 'text'; inp.value = it.to; inp.autocapitalize = 'off'; inp.spellcheck = false; inp.setAttribute('autocomplete', 'off');
+    const ok = document.createElement('button'); ok.className = 'mini primary'; ok.textContent = '✓';
+    const no = document.createElement('button'); no.className = 'mini'; no.textContent = '✕';
+    ok.onclick = () => { slApply([{ ...it, to: inp.value.trim() || it.to }]); };
+    no.onclick = () => {
+      if($('slRemember').checked){ const a = store.get(ignKey(), []); if(!a.includes(it.key)) a.push(it.key); store.set(ignKey(), a); }
+      else slHidden.add(it.key);
+      sgScan(); slRender();
+    };
+    inp.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); ok.click(); } };
+    row.append(ctx, inp, ok, no); list.appendChild(row);
+  }
+}
+function slApply(items){
+  if(trDirty) $('trApply').click();
+  const ws = allWords(), starts = new Map();
+  for(const it of items) for(const i of it.idx) starts.set(ws[i], it);
+  if(!starts.size) return;
+  snapshot(); let n = 0;
+  for(const pg of pages) for(let k = pg.length - 1; k >= 0; k--){
+    const it = starts.get(pg[k]); if(!it) continue;
+    const old = pg.slice(k, k + it.n); if(old.length < it.n) continue;   // přes hranici titulku – přeskočit
+    const first = old[0], last = old[old.length-1];
+    const lead = (first.text.match(/^[^\p{L}\p{N}]+/u) || [''])[0], trail = (last.text.match(/[^\p{L}\p{N}]+$/u) || [''])[0];
+    const r = it.to.split(/\s+/).filter(Boolean); if(!r.length) continue;
+    if(/^\p{Lu}/u.test(first.text.replace(/^[^\p{L}]+/u, '')) && /^\p{Ll}/u.test(r[0])) r[0] = r[0][0].toLocaleUpperCase('cs') + r[0].slice(1);
+    r[0] = lead + r[0]; r[r.length-1] += trail;
+    let nw;
+    if(r.length === old.length) nw = old.map((w, j) => { const o = { ...w, text: r[j] }; delete o.sus; return o; });
+    else {
+      const s0 = first.start, s1 = last.end, total = r.reduce((x, t) => x + t.length + 1, 0); let acc = s0;
+      const look = {}; if(first.color) look.color = first.color; if(first.big) look.big = first.big;
+      nw = r.map((t, j) => { const d = (s1 - s0) * (t.length + 1) / total; const o = { ...look, text: t, nl: j === 0 ? first.nl : false, start: acc, end: acc + d }; acc += d; return o; });
+    }
+    pg.splice(k, it.n, ...nw); n++;
+  }
+  changed();
+  let msg = `Opraveno ${n}×.`;
+  if($('slRemember').checked){
+    const fx = store.get('fixes', '') || '', lines = fx.split('\n').map(l => l.trim().toLowerCase());
+    const add = items.filter(it => it.to && !lines.includes(`${it.from.toLocaleLowerCase('cs')} = ${it.to}`.toLowerCase())).map(it => `${it.from.toLocaleLowerCase('cs')} = ${it.to}`);
+    if(add.length){ const v = (fx.trim() ? fx.replace(/\s*$/, '') + '\n' : '') + add.join('\n'); store.set('fixes', v); $('fixes').value = v; msg += ' Příště se to opraví samo.'; }
+  }
+  status(msg);
+  sgScan(); slRender();
+}
+function sgOpen(mode){
+  const box = $('slBox'), same = box.classList.contains('on') && sgMode === mode;
+  if(same){ box.classList.remove('on'); return false; }
+  if(trDirty) $('trApply').click();
+  sgMode = mode; slHidden = new Set(); box.classList.add('on'); $('frBox').classList.remove('on');
+  $('slHint').textContent = mode === 'sl'
+    ? 'Klepni na text = přehraje to místo. Náhradu můžeš přepsat. ✓ = opravit všude, ✕ = nechat.'
+    : 'Překlepy a špatně slyšená slova. Navrhuje umělá inteligence, tak to vždycky zkontroluj. Klepni na text = přehraje to místo.';
+  return true;
+}
+$('slOpen').onclick = () => { if(!sgOpen('sl')) return; slScan(); slRender(); };
+$('psOpen').onclick = async () => {
+  if(!sgOpen('ps')) return;
+  if(!allWords().length){ slItems = []; slRender('Nejdřív nahraj video.'); return; }
+  if(!store.get('key', '')){ slItems = []; slRender('Chybí Groq klíč (Nastavení).'); return; }
+  slItems = []; slRender('Kontroluju text… (pár vteřin)');
+  $('psOpen').disabled = true;
+  try{ psRaw = await groqSpell(transcriptText()); psScan(); slRender(); }
+  catch(err){ console.error(err); slItems = []; slRender('Kontrola se nepovedla: ' + (err.message || err)); }
+  finally{ $('psOpen').disabled = false; }
+};
+$('slClose').onclick = () => $('slBox').classList.remove('on');
+$('slAll').onclick = () => {
+  const rows = [...$('slList').querySelectorAll('.slRow')];
+  slApply(slItems.map((it, k) => ({ ...it, to: (rows[k] && rows[k].querySelector('input').value.trim()) || it.to })));
+};
+$('slReset').onclick = () => { store.set(ignKey(), []); slHidden = new Set(); sgScan(); slRender(); status('Skryté návrhy jsou zase vidět.'); };
+
+// Pravopis: text pošleme jazykovému modelu na Groqu (stejný klíč jako přepis)
+const CHAT_MODELS = ['openai/gpt-oss-120b', 'llama-3.3-70b-versatile', 'moonshotai/kimi-k2-instruct'];
+async function groqChat(messages){
+  const key = store.get('key', ''); let lastErr = null;
+  for(const model of CHAT_MODELS){
+    const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model, messages, temperature: 0.1, response_format: { type: 'json_object' } })
+    });
+    if(r.ok){ const d = await r.json(); return (d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || '{}'; }
+    const t = await r.text();
+    if(r.status === 401) throw new Error('Groq klíč nefunguje.');
+    if(r.status === 429) throw new Error('Groq limit na chvíli vyčerpaný, zkus to za pár minut.');
+    lastErr = new Error('Groq ' + r.status + ': ' + t.slice(0, 120));
+    if(!(r.status === 404 || r.status === 400)) break;   // jiný model zkusíme jen když tenhle neexistuje
+  }
+  throw lastErr || new Error('Groq neodpověděl.');
+}
+async function groqSpell(text){
+  const vocab = (store.get('vocab', '') || '').split(/[,\n;]+/).map(s => s.trim()).filter(Boolean);
+  const sys = 'Jsi korektor českých titulků k videím. Text vznikl automatickým přepisem řeči, takže obsahuje překlepy a špatně slyšená slova. ' +
+    'Najdi JEN slova, která jsou napsaná chybně (překlep, chybějící nebo špatná diakritika, i/y) nebo nedávají ve větě smysl, protože byla špatně slyšena. Navrhni správné slovo podle smyslu věty. ' +
+    'Hovorové tvary (tý, dobrej, bejt, maj, takovej, dobrýho) jsou SCHVÁLNĚ, NEOPRAVUJ je. Neřeš interpunkci, velká písmena ani styl. ' +
+    (vocab.length ? 'Tato jména a slova jsou správně: ' + vocab.join(', ') + '. ' : '') +
+    'Odpověz pouze JSON ve tvaru {"opravy":[{"chybne":"slovo přesně jak je v textu","spravne":"oprava","proc":"max 6 slov česky"}]}. Když nic nenajdeš, vrať {"opravy":[]}.';
+  const parts = []; let cur = '';
+  for(const para of text.split('\n\n')){ if(cur && (cur + para).length > 4500){ parts.push(cur); cur = ''; } cur += (cur ? '\n\n' : '') + para; }
+  if(cur) parts.push(cur);
+  const all = [];
+  for(const part of parts){
+    const raw = await groqChat([{ role: 'system', content: sys }, { role: 'user', content: part }]);
+    let o = {}; try{ o = JSON.parse(raw); }catch{ const m = raw.match(/\{[\s\S]*\}/); if(m) try{ o = JSON.parse(m[0]); }catch{} }
+    for(const x of (o.opravy || o.corrections || [])) all.push({ from: x.chybne || x.wrong, to: x.spravne || x.right, why: x.proc || x.why || '' });
+  }
+  return all;
+}
 
 $('wpp').value = wpp; $('wppO').textContent = wpp;
 $('wpp').oninput = e => {
@@ -1889,7 +2253,7 @@ $('pageAnim').onchange = e => { st.pageAnim = e.target.value; saveStyle(); repla
 $('wordAnim').onchange = e => { st.wordAnim = e.target.value; saveStyle(); replayPage(); };
 function replayPage(){ // ukáže animaci na aktuálním titulku
   const i = pageAt(vid.currentTime);
-  if(i >= 0 && vid.paused){ vid.currentTime = pageStart(pages[i]) + 0.001; vid.play(); }
+  if(i >= 0 && vid.paused) playFrom(pageStart(pages[i]) + 0.001);
 }
 
 /* ---- uložené styly ---- */
@@ -1939,6 +2303,7 @@ document.querySelectorAll('button.q').forEach(b => b.onclick = e => { e.stopProp
 document.querySelectorAll('.tabs button[data-tab]').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tabs button[data-tab]').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'tab-' + b.dataset.tab));
+  fabPlace(); trHiKey = ''; if(b.dataset.tab === 'tr') requestAnimationFrame(trGrow);
 });
 
 /* ================= nastavení ================= */
@@ -2206,9 +2571,33 @@ function attachPunctuation(ws, fullText){
   });
 }
 
+// místa, kde si přepis nebyl jistý (Groq u každého úseku řeči hlásí, jak moc si věří)
+function markSuspicious(ws, segs){
+  const bad = (segs || []).filter(s => (s.avg_logprob != null && s.avg_logprob < -0.6) || (s.compression_ratio != null && s.compression_ratio > 2.4) || (s.no_speech_prob != null && s.no_speech_prob > 0.6 && s.avg_logprob < -0.4));
+  if(!bad.length) return;
+  const id0 = Date.now() % 100000;
+  for(const w of ws){ const mid = (w.start + w.end) / 2, k = bad.findIndex(s => mid >= s.start - 0.05 && mid <= s.end + 0.05); if(k >= 0) w.sus = id0 + k; }
+}
+const isSus = w => w.sus && !w.mp;
+function susUpdate(){
+  const ids = new Set(); for(const w of allWords()) if(isSus(w)) ids.add(w.sus);
+  const b = $('susNext'); b.style.display = ids.size ? '' : 'none'; b.textContent = `⚠ Ke kontrole: ${ids.size}`;
+}
+$('susNext').onclick = () => {
+  const ws = allWords(), t = vid.currentTime, cur = wsel ? wsel.w.sus : null;
+  let k = ws.findIndex(w => isSus(w) && w.start > t + 0.05 && w.sus !== cur);
+  if(k < 0) k = ws.findIndex(isSus);
+  if(k < 0) return;
+  const w = ws[k];
+  for(let pi = 0; pi < pages.length; pi++){ const wi = pages[pi].indexOf(w); if(wi >= 0){ openWord(pi, wi); playFrom(Math.max(0, w.start - 0.3)); return; } }
+};
+
 function buildPrompt(){
   const vocab = (store.get('vocab', '') || '').split(/[,\n;]+/).map(s => s.trim()).filter(Boolean);
-  let p = 'Ahoj, tady Jenda Kazda. Dneska vám ukážu, jak na to.';
+  // ukázka hovorového stylu: přepis pak víc píše, jak se opravdu mluví (tý, dobrej, bejt…)
+  let p = 'Ahoj, tady Jenda Kazda. Hele, dneska vám ukážu, jak na to. Je to fakt dobrý, takovej ten pocit, víš co, tý kombinézy maj prostě něco do sebe.';
+  const mine = (store.get('fixes', '') || '').split('\n').map(l => (l.split(/\s*(?:=|→|->)\s*/)[1] || '').trim()).filter(x => x && x.length < 20).slice(-15);
+  if(mine.length) p += ' ' + mine.join(', ') + '.';
   if(vocab.length) p += ' Používám ' + vocab.join(', ') + '.';
   return p.slice(0, 700);
 }
@@ -2244,6 +2633,7 @@ async function transcribe(){
     const d = await groqRequest(wav, buildPrompt());
     let ws = (d.words || []).map(w => ({ text: String(w.word || '').trim(), start: +w.start, end: +w.end })).filter(w => w.text);
     ws = attachPunctuation(ws, d.text);
+    markSuspicious(ws, d.segments);
     const fx = applyFixes(ws);
     setWords(fx.ws);
     status(fx.ws.length ? `Hotovo: ${fx.ws.length} slov${fx.n ? `, ${fx.n} automatických oprav` : ''}. Oprav text, nastav styl a exportuj.` : 'V tom videu jsem nenašel řeč.');
@@ -2259,6 +2649,73 @@ function setWords(ws){
   changed();
 }
 $('retrBtn').onclick = () => file && transcribe();
+
+/* ================= celá obrazovka ================= */
+function setFs(on){
+  document.body.classList.toggle('fs', on);
+  $('fsBtn').textContent = on ? '✕' : '⛶';
+  if(on){ if(wsel) closeWord(); if(sheet) closeSheet(); if(rg) closeRange(); }
+  requestAnimationFrame(() => { fitStage(); fabPlace(); });
+}
+$('fsBtn').onclick = () => setFs(!document.body.classList.contains('fs'));
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && document.body.classList.contains('fs')) setFs(false); });
+
+/* ================= automatické důrazy ================= */
+let empMode = 'big';
+document.querySelectorAll('#empSeg button').forEach(b => b.onclick = () => { empMode = b.dataset.v; document.querySelectorAll('#empSeg button').forEach(x => x.classList.toggle('on', x === b)); });
+async function wavSamples(blob){
+  const buf = await blob.arrayBuffer(), dv = new DataView(buf), u8 = new Uint8Array(buf);
+  const tag = o => String.fromCharCode(u8[o], u8[o+1], u8[o+2], u8[o+3]);
+  let o = 12, sr = 16000, ch = 1, dOff = -1, dLen = 0;
+  while(o + 8 <= buf.byteLength){
+    const id = tag(o), len = dv.getUint32(o + 4, true);
+    if(id === 'fmt '){ ch = dv.getUint16(o + 10, true); sr = dv.getUint32(o + 12, true); }
+    if(id === 'data'){ dOff = o + 8; dLen = Math.min(len, buf.byteLength - dOff); break; }
+    o += 8 + len + (len & 1);
+  }
+  if(dOff < 0) throw new Error('Zvuk se nepodařilo načíst.');
+  const n = Math.floor(dLen / 2 / ch), out = new Float32Array(n);
+  for(let i = 0; i < n; i++) out[i] = dv.getInt16(dOff + i * 2 * ch, true) / 32768;
+  return { sr, x: out };
+}
+// hlasitost slova = průměr hlasitějších kousků (20 ms) v jeho čase, v decibelech
+function wordLoud(S, w){
+  const fr = Math.round(S.sr * 0.02), a = Math.floor(w.start * S.sr), b = Math.min(S.x.length, Math.ceil(w.end * S.sr));
+  const vals = [];
+  for(let i = a; i + fr <= b; i += fr){ let e = 0; for(let k = i; k < i + fr; k++) e += S.x[k] * S.x[k]; vals.push(e / fr); }
+  if(!vals.length) return -99;
+  vals.sort((p, q) => q - p);
+  const top = vals.slice(0, Math.max(1, Math.ceil(vals.length / 2)));
+  return 10 * Math.log10(top.reduce((p, q) => p + q, 0) / top.length + 1e-9);
+}
+$('empGo').onclick = async () => {
+  if(!file || !pages.length) return;
+  const btn = $('empGo'); btn.disabled = true; const old = btn.textContent; btn.textContent = 'Poslouchám…';
+  try{
+    status('Hledám důrazy v řeči…');
+    const S = await wavSamples(await getWav());
+    const ws = allWords(), L = ws.map(w => wordLoud(S, w));
+    const med = a => { const b = a.filter(x => x > -90).sort((p, q) => p - q); return b.length ? b[b.length >> 1] : -99; };
+    const score = ws.map((w, i) => {
+      const core = w.text.replace(/[^\p{L}\p{N}]/gu, '');
+      if(core.length < 3 || weak(w) || L[i] < -90) return -99;
+      return L[i] - med(L.slice(Math.max(0, i - 8), i + 9));
+    });
+    snapshot(); let n = 0;
+    for(const pg of pages){
+      let best = -1, bs = 3.5;   // aspoň o 3,5 dB hlasitější než okolí; v jednom titulku max jedno slovo
+      pg.forEach(w => { const sc = score[ws.indexOf(w)]; if(sc > bs){ bs = sc; best = w; } });
+      if(best !== -1 && !(best.big > 1)){ best.big = 1.3; if(empMode === 'color') best.color = st.hl || '#FFD400'; n++; }
+    }
+    changed();
+    status(n ? `Zvýrazněno ${n} ${n === 1 ? 'slovo' : n < 5 ? 'slova' : 'slov'}. Nesedí? Vrať to přes ↶, nebo uprav jednotlivá slova.` : 'Výrazné důrazy jsem v řeči nenašel.');
+    toast(n ? '✨ Důrazy: ' + n : 'Žádné důrazy');
+  }catch(err){ console.error(err); status('Důrazy se nepovedly: ' + (err.message || err), 'err'); }
+  finally{ btn.disabled = false; btn.textContent = old; }
+};
+
+const APP_VER = 19;
+$('appVer').textContent = 'Verze v' + APP_VER;
 
 /* ================= export MP4 se zvukem ================= */
 $('exportBtn').onclick = exportVideo;
