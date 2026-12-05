@@ -75,7 +75,25 @@ input[type=color]{width:30px;height:30px;border:0;background:none;padding:0;curs
 .chip .x.sure{background:var(--danger);color:#fff}
 .chip.builtin{padding-right:0}
 .chip.builtin .n{padding-right:12px}
-.trApplyRow{display:none;position:sticky;top:0;z-index:3;box-shadow:0 6px 16px rgba(0,0,0,.6);align-items:center;gap:8px;background:#2b2610;border:1px solid var(--accent);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+#trSticky{position:sticky;top:-14px;z-index:3;background:var(--panel);margin:-14px -16px 10px;padding:10px 16px 8px}
+.trPlayRow{display:flex;align-items:center;gap:10px}
+.trPlayRow button{flex:none}
+#trPlay{min-width:118px;font-weight:700}
+#trPlayT{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;flex:1}
+.trApplyRow{display:none;box-shadow:0 6px 16px rgba(0,0,0,.6);align-items:center;gap:8px;background:#2b2610;border:1px solid var(--accent);border-radius:12px;padding:10px 12px;margin-top:8px}
+#slBox{display:none;flex-direction:column;gap:8px;background:var(--panel2);border-radius:12px;padding:12px;margin-bottom:10px}
+#slBox.on{display:flex}
+.slHead{display:flex;align-items:center;gap:8px}.slHead b{flex:1}
+.slRow{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px}
+.slRow .slCtx{flex:1;min-width:0;font-size:13px;color:var(--muted);line-height:1.35;cursor:pointer}
+.slRow .slCtx b{color:var(--text);background:rgba(255,212,0,.18);border-radius:4px;padding:0 3px}
+.slRow .slCtx .slN{color:var(--accent);font-weight:700}
+.slRow input{width:88px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 8px;color:var(--text);font:16px Inter,sans-serif}
+.slRow button{flex:none;padding:7px 10px}
+.slRow.done{opacity:.45}
+#toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);z-index:5;background:rgba(10,10,12,.86);color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:12px 18px;font:700 16px Inter,sans-serif;text-align:center;pointer-events:none;opacity:0;transition:opacity .15s,transform .15s;white-space:nowrap}
+#toast small{display:block;font-weight:500;font-size:12px;color:#bbb;margin-top:3px}
+#toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .trApplyRow{background:#2b2610}
 .trApplyRow.on{display:flex}.trApplyRow .hint{flex:1;color:var(--text)}
 #frBox{display:none;flex-direction:column;gap:8px;background:var(--panel2);border-radius:12px;padding:12px;margin-bottom:10px}
@@ -233,6 +251,7 @@ body.tips button.q{background:var(--accent);color:#000}
     <div id="stage">
       <video id="vid" playsinline preload="auto"></video>
       <canvas id="ov"></canvas>
+      <div id="toast"></div>
     </div>
   </div>
   <div id="grip" title="Tažením nahoru a dolů změníš velikost videa a panelu"><i></i></div>
@@ -265,13 +284,23 @@ body.tips button.q{background:var(--accent);color:#000}
     <!-- PŘEPIS -->
     <div class="pane on" id="tab-tr">
       <p class="hint tip" style="margin-bottom:10px">Celý přepis na jednom místě. Uprav text, jak potřebuješ, a pak klepni na „✓ Použít změny“. Titulky se přepočítají. Mezery, odstavce a smajlíky nevadí.</p>
+      <div id="trSticky">
+        <div class="trPlayRow"><button class="mini primary" id="trPlay" title="Přehraje video od slova, kde máš v textu kurzor">▶ Přehrát odsud</button><span id="trPlayT"></span><button class="mini" id="trUndo" title="Vrátit poslední změnu">↶ Zpět</button></div>
+        <div class="trApplyRow" id="trApplyRow"><span class="hint">Neuložené změny</span><button class="mini" id="trRevert">Zrušit změny</button><button class="mini primary" id="trApply">✓ Použít změny</button></div>
+      </div>
       <div class="trbar">
-        <button class="mini primary" id="trCopy">Kopírovat celý přepis</button>
-        <button class="mini" id="trUndo" title="Vrátit poslední změnu">↶ Zpět</button>
+        <button class="mini" id="trCopy">Kopírovat celý přepis</button>
+        <button class="mini" id="slOpen" title="Najde spisovné tvary a nabídne hovorové (té → tý)">🗣 Hovorově</button>
         <button class="mini" id="frOpen" title="Najít a nahradit slovo v celém videu">🔍 Nahradit</button>
         <span class="hint" id="trCount"></span>
       </div>
-      <div class="trApplyRow" id="trApplyRow"><span class="hint">Neuložené změny</span><button class="mini" id="trRevert">Zrušit změny</button><button class="mini primary" id="trApply">✓ Použít změny</button></div>
+      <div id="slBox">
+        <div class="slHead"><b id="slTitle">🗣 Hovorové tvary</b><button class="mini primary" id="slAll">✓ Vše</button><button class="mini" id="slClose">Zavřít</button></div>
+        <p class="hint" style="margin:0">Klepni na text = přehraje to místo. Náhradu můžeš přepsat. ✓ = opravit všude, ✕ = nechat.</p>
+        <label class="shTg"><input type="checkbox" id="slRemember" checked>Zapamatovat volby i pro další videa</label>
+        <div id="slList"></div>
+        <button class="mini" id="slReset" style="align-self:flex-start;display:none">Ukázat znovu i skryté návrhy</button>
+      </div>
       <div id="frBox">
         <input type="text" id="frFind" placeholder="Najít, např. Balhouzu" autocomplete="off" autocapitalize="off" spellcheck="false">
         <input type="text" id="frRepl" placeholder="Nahradit za, např. Bauhausu" autocomplete="off" autocapitalize="off" spellcheck="false">
@@ -934,23 +963,53 @@ function tlTick(t){
   for(const x of tlChips) if(t >= x.w.start && t < x.w.end){ a = x; break; }
   if(a !== tlActive){ if(tlActive) tlActive.c.classList.remove('on'); if(a) a.c.classList.add('on'); tlActive = a; }
 }
-let tlDrag = null;
+let tlDrag = null, tlMom = null;
+// čas, který má časová osa právě ukazovat (při tažení / dojíždění prstu jiný než video)
+const tlNow = t => tlDrag && tlDrag.moved ? tlDrag.cur : tlMom ? tlMom.cur : t;
+function stopMomentum(){ if(!tlMom) return; const m = tlMom; tlMom = null; cancelAnimationFrame(m.raf); seekTo(m.cur); }
+function momentumStep(now){
+  const m = tlMom; if(!m) return;
+  const dt = Math.min(50, now - m.last); m.last = now;
+  m.x -= m.v * dt;                                   // rychlost v px/ms, postupně slábne
+  m.v *= Math.pow(0.94, dt / 16);
+  const dur = vid.duration || 0;
+  m.cur = Math.max(0, Math.min(dur, xToTime(m.x)));
+  if(Math.abs(m.v) < 0.03 || m.cur <= 0 || m.cur >= dur){ stopMomentum(); return; }
+  seekTo(m.cur, true);
+  m.raf = requestAnimationFrame(momentumStep);
+}
 tlEl.addEventListener('pointerdown', e => {
   const chip = e.target.closest('.tlw, .tlgap');
+  const wasGliding = !!tlMom;
+  stopMomentum();
   vid.pause(); seekPending = null;
-  tlDrag = { x: e.clientX, x0: timeToX(vid.currentTime), cur: vid.currentTime, moved: false, chip };
+  tlDrag = { x: e.clientX, x0: timeToX(vid.currentTime), cur: vid.currentTime, moved: false, chip: wasGliding ? null : chip, pts: [[performance.now(), e.clientX]] };
   tlEl.setPointerCapture(e.pointerId);
 });
 tlEl.addEventListener('pointermove', e => {
   if(!tlDrag) return;
   const dx = e.clientX - tlDrag.x;
   if(!tlDrag.moved && Math.abs(dx) > 6) tlDrag.moved = true;
-  if(tlDrag.moved){ tlDrag.cur = Math.max(0, Math.min(vid.duration || 0, xToTime(tlDrag.x0 - dx))); seekTo(tlDrag.cur); }
+  const now = performance.now(); tlDrag.pts.push([now, e.clientX]);
+  while(tlDrag.pts.length > 2 && now - tlDrag.pts[0][0] > 120) tlDrag.pts.shift();
+  if(tlDrag.moved){ tlDrag.cur = Math.max(0, Math.min(vid.duration || 0, xToTime(tlDrag.x0 - dx))); seekTo(tlDrag.cur, true); }
 });
-const tlEnd = () => {
+const tlEnd = e => {
   if(!tlDrag) return;
   const d = tlDrag; tlDrag = null;
-  if(d.moved || !d.chip || sheet) return;
+  if(d.moved){
+    // švih prstem → osa ještě chvíli dojíždí podle rychlosti
+    const now = performance.now(), pts = d.pts, last = pts[pts.length - 1];
+    if(e && e.clientX != null && e.clientX !== last[1]) pts.push([now, e.clientX]);
+    const p1 = pts[pts.length - 1], p0 = pts[0], dt = p1[0] - p0[0];
+    const v = dt > 8 && now - p1[0] < 60 ? (p1[1] - p0[1]) / dt : 0;
+    if(Math.abs(v) > 0.25){
+      tlMom = { v: Math.max(-6, Math.min(6, v)), x: timeToX(d.cur), cur: d.cur, last: now, raf: 0 };
+      tlMom.raf = requestAnimationFrame(momentumStep);
+    } else seekTo(d.cur);
+    return;
+  }
+  if(!d.chip || sheet) return;
   if(d.chip.classList.contains('tlgap')){ if(wsel) closeWord(); openRange(+d.chip.dataset.a, +d.chip.dataset.b, true); return; }
   if(rg) closeRange();
   openWord(+d.chip.dataset.p, +d.chip.dataset.w);
@@ -1045,7 +1104,7 @@ $('tmPlay').onclick = () => {
 /* ================= menu slova ================= */
 let wsel = null;
 function openWord(pi, wi, keepLook){
-  vid.pause();
+  vid.pause(); stopMomentum(); fixScroll();
   const w = pages[pi] && pages[pi][wi]; if(!w) return;
   wsel = { pi, wi, w, mode: 'edit', look: !!keepLook };
   $('wName').textContent = w.text;
@@ -1062,8 +1121,31 @@ function openWord(pi, wi, keepLook){
   renderTimeline(); fitAboveSheet('wSheet');
   if(vid.currentTime < w.start || vid.currentTime >= w.end) seekTo(w.start + 0.01);
 }
-function closeWord(){ if(!wsel) return; wsel = null; $('wSheet').classList.remove('on'); renderTimeline(); if(!sheet){ applySplit(); fitStage(); } }
-$('wClose').onclick = closeWord;
+function closeWord(){
+  const wasOpen = !!wsel || $('wSheet').classList.contains('on');
+  wsel = null; $('wSheet').classList.remove('on'); $('wEdit').classList.remove('on');
+  if(document.activeElement === $('wInput')) $('wInput').blur();
+  if(!wasOpen) return;
+  try{ renderTimeline(); }catch(err){ console.error(err); }
+  if(!sheet){ applySplit(); fitStage(); }
+  fixScroll();
+}
+// ✕ reaguje už na dotek (na iPhonu se samotné „click“ občas ztratí)
+{ let down = false;
+  $('wClose').addEventListener('pointerdown', () => { down = true; });
+  $('wClose').addEventListener('pointerup', e => { if(down){ down = false; e.preventDefault(); closeWord(); } });
+  $('wClose').onclick = closeWord; }
+// iPhone po zavření klávesnice nechá stránku odjetou dolů → tlačítka v oknech pak nejdou trefit. Vrátíme ji zpátky.
+function fixScroll(){
+  const a = document.activeElement;
+  if(a && (a.tagName === 'INPUT' && /^(text|password|search)$/.test(a.type) || a.tagName === 'TEXTAREA')) return;
+  if(window.scrollY || window.scrollX || document.documentElement.scrollTop || document.body.scrollTop){
+    window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0;
+  }
+}
+document.addEventListener('focusout', () => setTimeout(fixScroll, 80));
+if(window.visualViewport) window.visualViewport.addEventListener('resize', () => setTimeout(fixScroll, 120));
+window.addEventListener('scroll', () => { clearTimeout(fixScroll.t); fixScroll.t = setTimeout(fixScroll, 250); });
 function stepWord(d){
   if(!wsel) return;
   const flat = allWords(), k = flat.indexOf(wsel.w) + d; if(k < 0 || k >= flat.length) return;
