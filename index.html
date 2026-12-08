@@ -78,9 +78,6 @@ input[type=color]{width:30px;height:30px;border:0;background:none;padding:0;curs
 #trSticky{position:sticky;top:-14px;z-index:3;background:var(--panel);margin:-14px -16px 0;padding:0 16px}
 #trSticky:has(.trApplyRow.on){padding:10px 16px 8px;margin-bottom:10px}
 #trWrap{position:relative;background:var(--bg);border-radius:12px}
-#trHi{position:absolute;inset:0;padding:12px;border:1px solid transparent;font:15px/1.6 Inter,sans-serif;white-space:pre-wrap;overflow-wrap:break-word;word-wrap:break-word;color:transparent;pointer-events:none;overflow:hidden}
-#trHi mark{background:rgba(255,212,0,.16);color:transparent;border-radius:4px}
-#trHi mark.w{background:rgba(255,212,0,.5)}
 #trFab{position:fixed;right:14px;bottom:24px;z-index:8;width:54px;height:54px;opacity:.94;border-radius:50%;padding:0;background:var(--accent);color:#111;font-size:22px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #trFab.on{display:flex}
 .tlw.sus{box-shadow:inset 0 -3px 0 #ff8a00;background:#3a2a14}
@@ -94,16 +91,9 @@ body.fs #trFab{display:none}
 #mkBar.on{display:flex}
 .mkRow{display:flex;align-items:center;gap:8px;background:var(--panel2);border-radius:10px;padding:7px 10px;font-size:13px}
 .mkRow span{flex:1;min-width:0}
-.mkRow i{display:inline-block;width:18px;height:0;border-bottom:3px solid;vertical-align:middle;margin-right:6px;border-radius:2px}
+.mkRow i{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle;margin-right:7px}
 .mkRow button{flex:none;padding:6px 10px}
-#trHi span{color:transparent;border-radius:4px;text-underline-offset:4px;text-decoration-thickness:2.5px;text-decoration-skip-ink:none}
-#trHi .pg{background:rgba(255,212,0,.16)}
-#trHi .w{background:rgba(255,212,0,.5)}
-#trHi .m-fx{text-decoration-line:underline;text-decoration-color:#43d16b}
-#trHi .m-ps{text-decoration-line:underline;text-decoration-style:wavy;text-decoration-color:#ff7a1a}
-#trHi .m-sl{text-decoration-line:underline;text-decoration-color:#4da3ff}
-#trHi .m-sus{text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:#ffb35c}
-#mkPop{display:none;position:absolute;z-index:4;width:max-content;max-width:min(320px,92%);background:#1d1e24;border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.6);font-size:14px}
+#mkPop{display:none;position:fixed;z-index:40;width:max-content;max-width:min(340px,94vw);background:#1d1e24;border:1px solid var(--line);border-radius:12px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.6);font-size:14px}
 #mkPop.on{display:block}
 #mkPop .t{margin-bottom:8px;line-height:1.4}
 #mkPop .t small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
@@ -120,8 +110,29 @@ body.fs #trFab{display:none}
 #frBox.on{display:flex}
 #frBox input[type=text]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--text);font:16px Inter,sans-serif}
 .frRow{display:flex;align-items:center;gap:8px}.frRow .hint{flex:1}
-#trText{position:relative;display:block;width:100%;min-height:52vh;overflow:hidden;resize:none;background:transparent;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);font:15px/1.6 Inter,sans-serif}
+#trText{position:relative;display:block;width:100%;min-height:52vh;overflow:hidden;resize:none;background:var(--bg);border:1px solid var(--accent);border-radius:12px;padding:12px;color:var(--text);font:16px/1.6 Inter,sans-serif;margin:0}
+#trRead{min-height:52vh;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font:16px/1.6 Inter,sans-serif;white-space:pre-wrap;overflow-wrap:break-word;word-wrap:break-word;cursor:text;-webkit-user-select:none;user-select:none}
+#trWrap.edit #trRead,#trWrap:not(.edit) #trText{display:none}
+.trv span{border-radius:4px;-webkit-tap-highlight-color:transparent}
+.trv .hp{background:rgba(255,212,0,.17)}
+.trv .hw{background:rgba(255,212,0,.5);color:#fff}
+.m-fx{color:#5fe08a}
+.m-ps,.m-sus{color:#ff8a2a;font-weight:700}
+.m-sl{color:#6db5ff;font-weight:700}
+.trv [data-m]{cursor:pointer}
+#trSeg{margin-bottom:10px}
+#capList{display:flex;flex-direction:column;gap:6px}
+#capList .hint{padding:8px 2px}
+.cl{display:flex;gap:8px;align-items:center;background:var(--panel2);border:1px solid transparent;border-radius:12px;padding:8px 6px 8px 12px}
+.cl.on{background:#2b2610;border-color:var(--accent)}
+.clB{flex:1;min-width:0}
+.clT{font-size:11px;color:var(--muted);margin-bottom:2px}
+.clX{font:600 16px/1.45 Inter,sans-serif;overflow-wrap:break-word;cursor:text;-webkit-user-select:none;user-select:none}
+.cl textarea{display:block;width:100%;background:var(--bg);border:1px solid var(--accent);border-radius:8px;color:var(--text);font:600 16px/1.45 Inter,sans-serif;padding:6px 8px;resize:none;overflow:hidden;margin:0}
+.clPlay{flex:none;width:42px;height:42px;border-radius:50%;padding:0;font-size:15px;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.cl.on .clPlay{background:var(--accent);color:#111}
 .trbar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+#trTools{flex-wrap:nowrap;overflow-x:auto;contain:inline-size;min-width:0;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:0 16px}#trTools::-webkit-scrollbar{display:none}#trTools{gap:6px}#trTools>*{flex:none}#trTools .mini{padding-left:8px;padding-right:8px}
 #saveRow{display:none;gap:6px;margin-bottom:10px}
 #saveRow input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--text);font:14px Inter,sans-serif}
 #pages{display:flex;flex-direction:column;gap:6px}
@@ -304,19 +315,18 @@ body.tips button.q{background:var(--accent);color:#000}
 
     <!-- PŘEPIS -->
     <div class="pane on" id="tab-tr">
-      <p class="hint tip" style="margin-bottom:10px">Celý přepis na jednom místě. Uprav text, jak potřebuješ, a pak klepni na „✓ Použít změny“. Titulky se přepočítají. Mezery, odstavce a smajlíky nevadí.</p>
+      <p class="hint tip" style="margin-bottom:10px"><b>Titulky</b>: každý řádek je jeden titulek, ▶ přehraje jen ten řádek, klepnutím na text ho upravíš. <b>Celý text</b>: klepni do textu a piš, pak „✓ Použít změny“. Barevná slova: oranžová = možná chyba, modrá = jde říct hovorově, zelená = opraveno samo. Klepni na ně.</p>
       <div id="trSticky">
         <div class="trApplyRow" id="trApplyRow"><span class="hint">Neuložené změny</span><button class="mini" id="trRevert">Zrušit změny</button><button class="mini primary" id="trApply">✓ Použít změny</button></div>
       </div>
-      <div class="trbar">
+      <div class="seg" id="trSeg"><button data-v="list">Titulky</button><button data-v="text">Celý text</button></div>
+      <div class="trbar" id="trTools">
         <button class="mini" id="slOpen" title="Najde spisovné tvary a nabídne hovorové (té → tý)">🗣 Hovorově</button>
         <button class="mini" id="psOpen" title="Najde překlepy a špatně slyšená slova (přes Groq)">✍ Pravopis</button>
         <button class="mini" id="frOpen" title="Najít a nahradit slovo v celém videu">🔍 Nahradit</button>
-      </div>
-      <div class="trbar">
-        <button class="mini" id="trCopy">Kopírovat přepis</button>
-        <button class="mini" id="trUndo" title="Vrátit poslední změnu">↶ Zpět</button>
-        <span class="hint" id="trCount"></span>
+        <button class="mini" id="trCopy" title="Zkopírovat celý přepis">Kopírovat</button>
+        <button class="mini" id="trUndo" title="Vrátit poslední změnu" style="display:none">↶</button>
+        <span class="hint" id="trCount" style="display:none"></span>
       </div>
       <div id="mkBar"></div>
       <div id="frBox">
@@ -325,7 +335,8 @@ body.tips button.q{background:var(--accent);color:#000}
         <label class="shTg"><input type="checkbox" id="frRemember">Opravovat to samo i v dalších videích</label>
         <div class="frRow"><span class="hint" id="frCount"></span><button class="mini" id="frClose">Zavřít</button><button class="mini primary" id="frGo" disabled>Nahradit vše</button></div>
       </div>
-      <div id="trWrap"><div id="trHi"></div><div id="mkPop"></div><textarea id="trText" spellcheck="false" placeholder="Po nahrání videa se tu objeví celý přepis."></textarea></div>
+      <div id="capList" class="trv"></div>
+      <div id="trWrap"><div id="trRead" class="trv"></div><textarea id="trText" spellcheck="false" placeholder="Po nahrání videa se tu objeví celý přepis."></textarea></div>
     </div>
 
     <!-- STYL -->
@@ -427,6 +438,7 @@ body.tips button.q{background:var(--accent);color:#000}
 </main>
 
 <button id="trFab" title="Přehrát od místa, kde píšeš">▶</button>
+<div id="mkPop"></div>
 
 <div id="wSheet">
   <div class="wHead"><button class="icon" id="wPrev" title="Předchozí slovo">‹</button><b id="wName"></b><button class="icon" id="wNext" title="Další slovo">›</button><button class="icon" id="wClose" title="Zavřít">✕</button></div>
@@ -1174,7 +1186,7 @@ $('tmAfter').onchange = () => { if(!sheet) return; sheet.hi = $('tmAfter').check
 $('tmPlay').onclick = () => {
   if(!sheet) return;
   if(playRange){ vid.pause(); return; }
-  playRange = { e: sheet.e }; playFrom(sheet.s); $('tmPlay').textContent = '❚❚';
+  playFrom(sheet.s); playRange = { e: sheet.e }; $('tmPlay').textContent = '❚❚';
 };
 /* ================= menu slova ================= */
 let wsel = null;
@@ -1440,7 +1452,7 @@ $('rgBar').addEventListener('pointerup', rgEnd); $('rgBar').addEventListener('po
 $('rgPlay').onclick = () => {
   if(!rg) return;
   if(playRange){ vid.pause(); return; }
-  playRange = { e: rg.e }; playFrom(rg.s); $('rgPlay').textContent = '❚❚';
+  playFrom(rg.s); playRange = { e: rg.e }; $('rgPlay').textContent = '❚❚';
 };
 
 // nahradí slova v úseku a–b novými; okolní titulky zůstanou, dotčené se rozdělí znovu
@@ -1555,7 +1567,7 @@ function wakeAudio(){
   if(vid.volume < 1) vid.volume = 1;
 }
 function playFrom(t){
-  stopMomentum(); wakeAudio(); seekPending = null;
+  stopMomentum(); wakeAudio(); seekPending = null; playRange = null;
   try{ if(vid.duration){ t = Math.max(0, Math.min(vid.duration - 0.05, t)); seekAt = performance.now(); vid.currentTime = t; } }catch{}
   const p = vid.play(); if(p && p.catch) p.catch(() => {});
 }
@@ -1769,8 +1781,8 @@ function transcriptText(){ return transcriptMap().text; }
 const trTokens = v => v.split(/\s+/).filter(t => t && t !== '/');
 function trCount(){ const n = trTokens(trBox.value).length; $('trCount').textContent = n ? n + ' slov' : ''; }
 function refreshTranscript(){
-  if(trSyncing || trDirty) return;
-  trMap = transcriptMap(); trBox.value = trMap.text; trCount(); trHiKey = ''; trGrow();
+  if(!trSyncing && !trDirty){ trMap = transcriptMap(); trBox.value = trMap.text; trCount(); }
+  renderTr();
 }
 const trNorm = t => t.toLocaleLowerCase('cs').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
 
@@ -1889,15 +1901,16 @@ function syncTranscript(){
   return changedN;
 }
 function setTrDirty(v){ trDirty = v; $('trApplyRow').classList.toggle('on', v); }
-trBox.oninput = () => { hidePop(); setTrDirty(true); trCount(); trGrow(); trHighlight(vid.currentTime); };
+trBox.oninput = () => { hidePop(); setTrDirty(true); trCount(); trGrow(); };
+trBox.addEventListener('blur', () => setTimeout(() => { if(!trDirty && document.activeElement !== trBox) setEdit(false); }, 150));
 $('trApply').onclick = () => {
   if(!trDirty) return;
   let n = 0;
   try{ n = syncTranscript(); }catch(err){ console.error(err); status('Změny se nepodařilo použít: ' + (err.message || err), 'err'); return; }
-  setTrDirty(false); refreshTranscript();
+  setTrDirty(false); setEdit(false); refreshTranscript();
   status(n ? `Titulky přepočítané (${n} ${n === 1 ? 'slovo změněno' : n < 5 ? 'slova změněna' : 'slov změněno'}). Vrátit jde přes ↶.` : 'Titulky přepočítané.');
 };
-$('trRevert').onclick = () => { setTrDirty(false); refreshTranscript(); status('Změny v přepisu zrušené.'); };
+$('trRevert').onclick = () => { setTrDirty(false); setEdit(false); refreshTranscript(); status('Změny v přepisu zrušené.'); };
 /* ---- najít a nahradit ---- */
 const frToks = v => v.trim().split(/\s+/).filter(Boolean);
 function frFindAll(){
@@ -1990,11 +2003,12 @@ fab.addEventListener('mousedown', e => e.preventDefault());
 fab.onclick = () => {
   if(!file) return;
   if(!vid.paused){ vid.pause(); return; }
+  playRange = null;
   const w = trCaret != null ? wordAtCaret() : null;
   playFrom(w ? Math.max(0, w.start - 0.8) : vid.currentTime);
 };
 function fabPlace(){
-  const show = !!file && $('tab-tr').classList.contains('on') && !wsel && !sheet && !rg && !document.body.classList.contains('fs') && !$('home').classList.contains('on');
+  const show = !!file && $('tab-tr').classList.contains('on') && trView === 'text' && !wsel && !sheet && !rg && !document.body.classList.contains('fs') && !$('home').classList.contains('on');
   fab.classList.toggle('on', show);
   if(!show) return;
   const vv = window.visualViewport;
@@ -2007,39 +2021,148 @@ window.addEventListener('resize', fabPlace);
 vid.addEventListener('play', fabPlace); vid.addEventListener('pause', fabPlace);
 setInterval(fabPlace, 500);
 
-// přepis roste s textem (žádné vnitřní posouvání) → zvýraznění pod textem sedí přesně
-function trGrow(){ trBox.style.height = 'auto'; trBox.style.height = Math.max(trBox.scrollHeight, window.innerHeight * 0.52) + 'px'; }
-// zvýraznění: světle = titulek, který je na videu, silně = právě vyslovené slovo
-function trHighlight(t){
-  const hi = $('trHi');
-  if(!trMap || trDirty || !$('tab-tr').classList.contains('on')){ if(trHiKey){ hi.textContent = ''; trHiKey = ''; hidePop(); } return; }
-  const ws = allWords(), v = trBox.value;
-  if(trMap.text !== v){ if(trHiKey){ hi.textContent = ''; trHiKey = ''; } return; }
-  const pi = pageAt(t); let wi = -1;
-  for(let i = 0; i < ws.length; i++) if(t >= ws[i].start && t < ws[i].end){ wi = i; break; }
+// přepis roste s textem (žádné vnitřní posouvání)
+function trGrow(){ if(!trBox.offsetParent) return; trBox.style.height = 'auto'; trBox.style.height = Math.max(trBox.scrollHeight + 2, window.innerHeight * 0.52) + 'px'; }
+
+/* ---- dva pohledy: Titulky (řádek = titulek) a Celý text ----
+   obarvená slova a žluté zvýraznění jsou opravdový text (žádná vrstva pod textem) → vždycky sedí */
+let trView = store.get('trView', 'list');
+let trEdit = false, trRV = 0, trRendered = -1, trRaf = 0, pgOff = [];
+const trTabOn = () => $('tab-tr').classList.contains('on');
+function setView(v){
+  if(trDirty) $('trApply').click();
+  closeRowEdit(true); hidePop();
+  trView = v; store.set('trView', v);
+  document.querySelectorAll('#trSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $('capList').style.display = v === 'list' ? '' : 'none';
+  $('trWrap').style.display = v === 'text' ? '' : 'none';
+  trRendered = -1; renderTr(true); fabPlace();
+}
+document.querySelectorAll('#trSeg button').forEach(b => b.onclick = () => setView(b.dataset.v));
+function setEdit(on){
+  trEdit = on; $('trWrap').classList.toggle('edit', on);
+  if(on) trGrow(); else { trRendered = -1; renderTr(true); }
+}
+function wordHtml(w, i, p, M){
+  const m = M.at.get(i);
+  return `<span data-i="${i}" data-p="${p}"${m ? ` data-m="1" class="m-${m.kind}"` : ''}>${escH(w.text)}</span>`;
+}
+function renderTr(now){
+  trRV++; trHiKey = '';
+  if(!now){ if(!trRaf) trRaf = requestAnimationFrame(() => { trRaf = 0; renderTr(true); }); return; }
+  if(trRaf){ cancelAnimationFrame(trRaf); trRaf = 0; }
+  if(!trTabOn() || trRendered === trRV) return;
   let M; try{ M = marks(); }catch{ M = { at: new Map() }; }
-  const key = pi + ':' + wi + ':' + v.length + ':' + mkVer;
-  if(key === trHiKey) return; trHiKey = key;
-  const pg = pi >= 0 ? new Set(pages[pi]) : new Set();
-  let html = '', pos = 0;
-  ws.forEach((w, i) => {
-    const r = trMap.r[i]; if(!r) return;
-    const m = M.at.get(i), cls = [];
-    if(pg.has(w)) cls.push('pg'); if(i === wi) cls.push('w'); if(m) cls.push('m-' + m.kind);
-    html += escH(v.slice(pos, r[0]));
-    const txt = escH(v.slice(r[0], r[1]));
-    html += cls.length || m ? `<span data-i="${i}"${m ? ' data-m="1"' : ''} class="${cls.join(' ')}">${txt}</span>` : txt;
-    pos = r[1];
-  });
-  hi.innerHTML = html + escH(v.slice(pos)) + '\n';
+  pgOff = []; let o = 0; pages.forEach(pg => { pgOff.push(o); o += pg.length; });
+  if(trView === 'list'){
+    if(rowEd) return;   // právě píšeš do řádku → nepřekreslovat pod rukama
+    const box = $('capList');
+    if(!pages.length){ box.innerHTML = `<p class="hint">${file ? 'Zatím žádné titulky.' : 'Po nahrání videa se tu objeví titulky.'}</p>`; trRendered = trRV; return; }
+    let h = '';
+    pages.forEach((pg, p) => {
+      h += `<div class="cl" data-p="${p}"><div class="clB"><div class="clT">${fmt(pageStart(pg))}</div><div class="clX">`;
+      pg.forEach((w, k) => { h += (k ? (w.nl ? '<br>' : ' ') : '') + wordHtml(w, pgOff[p] + k, p, M); });
+      h += `</div></div><button class="clPlay" title="Přehrát jen tenhle titulek">▶</button></div>`;
+    });
+    box.innerHTML = h;
+  } else {
+    if(trEdit) return;
+    const box = $('trRead');
+    if(!trMap || !pages.length){ box.innerHTML = `<span style="color:var(--muted)">${file ? 'Zatím žádný text.' : 'Po nahrání videa se tu objeví celý přepis.'}</span>`; trRendered = trRV; return; }
+    const v = trMap.text; let h = '', pos = 0;
+    pages.forEach((pg, p) => pg.forEach((w, k) => {
+      const i = pgOff[p] + k, r = trMap.r[i]; if(!r) return;
+      h += escH(v.slice(pos, r[0])) + wordHtml(w, i, p, M); pos = r[1];
+    }));
+    box.innerHTML = h + escH(v.slice(pos)) + '\n';
+  }
+  trRendered = trRV;
   if(popAt != null) placePop();
-  // při přehrávání posune text, ať je zvýraznění vidět (jen když zrovna nepíšeš)
-  if(!vid.paused && document.activeElement !== trBox){
-    const m = hi.querySelector('.pg'), pane = $('tab-tr');
-    if(m){ const pr = pane.getBoundingClientRect(), mr = m.getBoundingClientRect();
-      if(mr.top < pr.top + 60 || mr.bottom > pr.bottom - 80) pane.scrollTop += mr.top - pr.top - pr.height * 0.35; }
+  trHighlight(vid.currentTime);
+}
+const trBoxOf = () => trView === 'list' ? $('capList') : $('trRead');
+// zvýraznění: světle = titulek na videu, silně = právě vyslovené slovo, v Titulcích celý řádek
+function trHighlight(t){
+  if(!trTabOn()) return;
+  if(trRendered !== trRV){ renderTr(true); if(trRendered !== trRV) return; }
+  if(trView === 'text' && trEdit) return;
+  const pi = pageAt(t); let wi = -1;
+  if(pi >= 0 && pages[pi]) pages[pi].forEach((w, k) => { if(wi < 0 && t >= w.start && t < w.end) wi = pgOff[pi] + k; });
+  const key = trView + pi + ':' + wi + ':' + trRV;
+  if(key === trHiKey) return; trHiKey = key;
+  const box = trBoxOf();
+  box.querySelectorAll('.hp, .hw, .cl.on').forEach(e => e.classList.remove('hp', 'hw', 'on'));
+  let el = null;
+  if(pi >= 0){
+    if(trView === 'list'){ el = box.querySelector(`.cl[data-p="${pi}"]`); if(el) el.classList.add('on'); }
+    else { const sp = box.querySelectorAll(`span[data-p="${pi}"]`); sp.forEach(e => e.classList.add('hp')); el = sp[0]; }
+  }
+  if(wi >= 0){ const e = box.querySelector(`span[data-i="${wi}"]`); if(e) e.classList.add('hw'); }
+  // při přehrávání drž aktuální místo na očích
+  if(el && !vid.paused && !rowEd){
+    const pane = $('tab-tr'), pr = pane.getBoundingClientRect(), mr = el.getBoundingClientRect();
+    if(mr.top < pr.top + 50 || mr.bottom > pr.bottom - 70) pane.scrollTop += mr.top - pr.top - pr.height * 0.3;
   }
 }
+// ▶ jen úsek a–b, pak zastavit
+function playSpan(a, b){ playFrom(a); playRange = { e: b }; }
+
+/* ---- Titulky: řádky ---- */
+let rowEd = null;   // { p, ta, orig }
+function closeRowEdit(save){
+  if(!rowEd) return;
+  const { p, ta, orig } = rowEd; rowEd = null;
+  const val = ta.value.replace(/\n+/g, ' / ');
+  if(save && val.trim() !== orig.trim() && pages[p]){ editPage(p, val); status('Titulek upravený. Vrátit jde přes ↶.'); }
+  else { trRendered = -1; renderTr(true); }
+}
+function openRowEdit(p, focusWord){
+  closeRowEdit(true); hidePop();
+  const row = $('capList').querySelector(`.cl[data-p="${p}"]`), pg = pages[p]; if(!row || !pg) return;
+  vid.pause(); playRange = null; try{ vid.currentTime = pageStart(pg) + 0.01; }catch{}
+  const x = row.querySelector('.clX'), ta = document.createElement('textarea');
+  const orig = pageText(pg); ta.value = orig; ta.rows = 1; ta.spellcheck = false; ta.setAttribute('autocapitalize', 'off');
+  x.replaceWith(ta); rowEd = { p, ta, orig };
+  const grow = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 2 + 'px'; };
+  grow(); ta.oninput = grow;
+  ta.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); ta.blur(); } else if(e.key === 'Escape'){ e.preventDefault(); rowEd && (rowEd.orig = ta.value); ta.value = orig; closeRowEdit(false); } };
+  ta.onblur = () => setTimeout(() => { if(rowEd && rowEd.ta === ta) closeRowEdit(true); }, 0);
+  ta.focus({ preventScroll: true });
+  let pos = ta.value.length;
+  if(focusWord != null){ const k = focusWord - pgOff[p]; let c = 0; for(let j = 0; j < k && j < pg.length; j++) c += (j && pg[j].nl ? 2 : 0) + pg[j].text.length + 1; pos = Math.min(ta.value.length, c + (k > 0 && pg[k] && pg[k].nl ? 2 : 0) + (pg[k] ? pg[k].text.length : 0)); }
+  try{ ta.setSelectionRange(pos, pos); }catch{}
+}
+$('capList').addEventListener('click', e => {
+  const row = e.target.closest('.cl'); if(!row) return;
+  const p = +row.dataset.p, pg = pages[p]; if(!pg) return;
+  if(e.target.closest('.clPlay')){
+    if(!vid.paused && playRange && currentPage === p){ vid.pause(); return; }
+    closeRowEdit(true); hidePop();
+    playSpan(Math.max(0, pageStart(pg) - 0.05), pageEnd(pg) + 0.25); return;
+  }
+  if(e.target.closest('textarea')) return;
+  const sp = e.target.closest('span[data-m]');
+  if(sp){ showPop(+sp.dataset.i, sp); return; }
+  const w = e.target.closest('span[data-i]');
+  openRowEdit(p, w ? +w.dataset.i : null);
+});
+
+/* ---- Celý text: čtení → klepnutím se z něj stane psaní ---- */
+function startTextEdit(i){
+  if(!trMap) return;
+  const off = i != null && trMap.r[i] ? trMap.r[i][1] : trBox.value.length;
+  const pane = $('tab-tr'), keep = pane.scrollTop;
+  setEdit(true); trBox.focus({ preventScroll: true });
+  try{ trBox.setSelectionRange(off, off); }catch{}
+  pane.scrollTop = keep; trCaret = off;
+}
+$('trRead').addEventListener('click', e => {
+  if(!trMap || !pages.length) return;
+  const sp = e.target.closest('span[data-i]'), i = sp ? +sp.dataset.i : null;
+  if(sp && sp.dataset.m){ showPop(i, sp); return; }
+  if(i != null){ const w = allWords()[i]; if(w && vid.paused){ playRange = null; try{ vid.currentTime = w.start + 0.01; }catch{} } }
+  startTextEdit(i);
+});
 
 /* ---- hovorově: spisovné tvary → hovorové (té → tý) ---- */
 const SL_WORDS = {
@@ -2109,24 +2232,24 @@ function marks(){
   mkCache = { ver: mkVer, ws: ws.length, at, ps, sl, fxN, susN };
   return mkCache;
 }
-const mkDirty = () => { mkVer++; trHiKey = ''; };
+const mkDirty = () => { mkVer++; trHiKey = ''; if(typeof renderTr === 'function') renderTr(); };
 // lišta nad přepisem: co znamenají barvy + hromadné potvrzení
 function mkBar(){
   const M = marks(), bar = $('mkBar'); bar.textContent = '';
   const row = (color, text, btns) => {
     const r = document.createElement('div'); r.className = 'mkRow';
-    const sp = document.createElement('span'); const i = document.createElement('i'); i.style.borderColor = color; sp.append(i, text); r.appendChild(sp);
+    const sp = document.createElement('span'); const i = document.createElement('i'); i.style.background = color; sp.append(i, text); r.appendChild(sp);
     for(const [label, fn, prim] of btns){ const b = document.createElement('button'); b.className = 'mini' + (prim ? ' primary' : ''); b.textContent = label; b.onclick = fn; r.appendChild(b); }
     bar.appendChild(r);
   };
   if(M.fxN) row('#43d16b', `Opraveno automaticky: ${M.fxN}`, [['✓ Beru vše', () => { snapshot(); allWords().forEach(w => delete w.fx); changed(); }, true]]);
-  if(M.ps.length) row('#ff7a1a', `Možné chyby: ${M.ps.length}`, [['✓ Opravit vše', () => applyItems(M.ps, true), true], ['Skrýt', () => { psRaw = []; mkDirty(); mkBar(); }]]);
+  if(M.ps.length) row('#ff8a2a', `Možné chyby: ${M.ps.length}`, [['✓ Opravit vše', () => applyItems(M.ps, true), true], ['Skrýt', () => { psRaw = []; mkDirty(); mkBar(); }]]);
   if(hovorMode) row('#4da3ff', M.sl.length ? `Hovorově: ${M.sl.length}` : 'Hovorově: nic spisovného 👍', M.sl.length ? [['✓ Vše hovorově', () => applyItems(M.sl, true), true], ['Skrýt', () => setHovor(false)]] : [['Skrýt', () => setHovor(false)]]);
-  if(M.susN) row('#ffb35c', `Přepis si nebyl jistý: ${M.susN}`, [['✓ Je to dobře', () => { snapshot(); allWords().forEach(w => delete w.sus); changed(); }]]);
+  if(M.susN) row('#ff8a2a', `Přepis si nebyl jistý: ${M.susN}`, [['✓ Je to dobře', () => { snapshot(); allWords().forEach(w => delete w.sus); changed(); }]]);
   bar.classList.toggle('on', !!bar.children.length);
 }
 function setHovor(on){ hovorMode = on; $('slOpen').classList.toggle('on', on); mkDirty(); mkBar(); hidePop(); }
-$('slOpen').onclick = () => { if(trDirty) $('trApply').click(); setHovor(!hovorMode); if(hovorMode){ const n = marks().sl.length; status(n ? `Modře podtržená slova můžeš říct hovorově. Klepni na slovo.` : 'Nic spisovného jsem nenašel. 👍'); } };
+$('slOpen').onclick = () => { if(trDirty) $('trApply').click(); setHovor(!hovorMode); if(hovorMode){ const n = marks().sl.length; status(n ? `Modrá slova můžeš říct hovorově. Klepni na slovo.` : 'Nic spisovného jsem nenašel. 👍'); } };
 $('psOpen').onclick = async () => {
   if(!allWords().length) return status('Nejdřív nahraj video.');
   if(!store.get('key', '')) return status('Chybí Groq klíč (Nastavení).', 'err');
@@ -2135,7 +2258,7 @@ $('psOpen').onclick = async () => {
   try{
     psRaw = await groqSpell(transcriptText()); mkDirty(); mkBar();
     const n = marks().ps.length;
-    status(n ? `Našel jsem ${n} ${n === 1 ? 'možnou chybu' : n < 5 ? 'možné chyby' : 'možných chyb'}. Jsou podtržené oranžově, klepni na slovo.` : 'Žádné chyby jsem nenašel. 👍');
+    status(n ? `Našel jsem ${n} ${n === 1 ? 'možnou chybu' : n < 5 ? 'možné chyby' : 'možných chyb'}. Jsou oranžově, klepni na slovo.` : 'Žádné chyby jsem nenašel. 👍');
   }catch(err){ console.error(err); status('Kontrola se nepovedla: ' + (err.message || err), 'err'); }
   finally{ b.disabled = false; b.textContent = old; }
 };
@@ -2177,44 +2300,53 @@ function applyItems(items, remember, markFx, noSnap){
 // po přepisu: AI opraví nesmysly sama a nechá je zeleně podtržené
 async function autoFix(){
   if(!store.get('key', '')) return;
+  await waitVisible();
   const before = transcriptText();
   try{
     status('Kontroluju přepis a opravuju nesmysly…');
     psRaw = await groqSpell(transcriptText());
-    if(transcriptText() !== before || trDirty || wsel || sheet){ mkDirty(); mkBar(); status('Kontrola hotová: možné chyby jsou podtržené oranžově.'); return; }   // mezitím jsi něco upravoval → jen podtrhnout
+    if(transcriptText() !== before || trDirty || wsel || sheet){ mkDirty(); mkBar(); status('Kontrola hotová: možné chyby jsou oranžově.'); return; }   // mezitím jsi něco upravoval → jen podtrhnout
     const items = psItemsOf(allWords());
     psRaw = [];
     const n = items.length ? applyItems(items, false, true) : 0;
     mkDirty(); mkBar();
-    status(n ? `Automaticky opraveno ${n} ${n === 1 ? 'slovo' : n < 5 ? 'slova' : 'slov'} (zeleně podtržené). Klepnutím na slovo ho vrátíš.` : 'Přepis vypadá v pořádku. Oprav text, nastav styl a exportuj.');
-  }catch(err){ console.error(err); psRaw = []; status('Automatická kontrola se nepovedla (' + (err.message || err) + '). Zkus ✍ Pravopis.', 'err'); }
+    status(n ? `Automaticky opraveno ${n} ${n === 1 ? 'slovo' : n < 5 ? 'slova' : 'slov'} (jsou zeleně). Klepnutím na slovo ho můžeš vrátit.` : 'Přepis vypadá v pořádku. Oprav text, nastav styl a exportuj.');
+  }catch(err){ console.error(err); psRaw = []; status('Automatická kontrola chyb se nepovedla (' + (err.message || err) + '). Přepis je hotový, chyby můžeš zkontrolovat tlačítkem ✍ Pravopis.', 'err'); }
 }
 
-// bublina nad podtrženým slovem
-let popAt = null;
-function hidePop(){ $('mkPop').classList.remove('on'); popAt = null; }
-function showPop(i){
+// bublina u barevného slova
+let popAt = null, popEl = null;
+function hidePop(){ $('mkPop').classList.remove('on'); popAt = null; popEl = null; }
+function showPop(i, el){
   const M = marks(), m = M.at.get(i); if(!m){ hidePop(); return; }
-  const ws = allWords(), w = ws[i], pop = $('mkPop'); pop.textContent = ''; popAt = i;
+  const ws = allWords(), w = ws[i], pop = $('mkPop'); pop.textContent = ''; popAt = i; popEl = el || null;
   const t = document.createElement('div'); t.className = 't'; const r = document.createElement('div'); r.className = 'r';
   const btn = (label, fn, prim) => { const b = document.createElement('button'); b.className = 'mini' + (prim ? ' primary' : ''); b.textContent = label; b.addEventListener('pointerdown', e => e.preventDefault()); b.onclick = fn; r.appendChild(b); return b; };
-  btn('▶', () => playFrom(Math.max(0, w.start - 0.7)));
+  const n0 = m.it ? m.it.n : 1, last = ws[Math.min(ws.length - 1, m.i + n0 - 1)] || w, first = ws[m.i] || w;
+  const listen = () => btn('▶ Poslechnout', () => playSpan(Math.max(0, first.start - 0.6), last.end + 0.5));
+  const editHere = () => { const ii = m.i; hidePop(); if(trView === 'list'){ const p = pages.findIndex(pg => pg.includes(ws[ii])); if(p >= 0) openRowEdit(p, ii); } else startTextEdit(ii); };
   if(m.kind === 'fx'){
-    t.innerHTML = `Opraveno z „<b>${escH(w.fx)}</b>“`;
+    t.innerHTML = `Opraveno samo z „<b>${escH(w.fx)}</b>“`;
+    listen();
     btn('↶ Vrátit', () => { snapshot(); const pg = pages.find(p => p.includes(w)), k = pg.indexOf(w); const lead = (w.text.match(/^[^\p{L}\p{N}]+/u) || [''])[0], trail = (w.text.match(/[^\p{L}\p{N}]+$/u) || [''])[0];
-      const o = { ...w, text: lead + w.fx.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '') + trail }; delete o.fx; pg[k] = o; hidePop(); changed(); });
-    btn('✓ OK', () => { snapshot(); delete w.fx; hidePop(); changed(); }, true);
+      const o = { ...w, text: lead + w.fx.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '') + trail }; delete o.fx; pg[k] = o; hidePop(); changed(); status('Vráceno na původní slovo.'); });
+    btn('✓ Nechat', () => { snapshot(); delete w.fx; hidePop(); changed(); }, true);
   } else if(m.kind === 'ps' || m.kind === 'sl'){
     const it = m.it, inp = document.createElement('input'); inp.value = it.to; inp.autocapitalize = 'off'; inp.spellcheck = false; inp.setAttribute('autocomplete', 'off');
-    t.innerHTML = `<b>${escH(ws.slice(it.idx[0] === m.i ? m.i : m.i, m.i + it.n).map(x => x.text).join(' '))}</b> →`;
-    if(it.why) t.innerHTML += `<small>${escH(it.why)}</small>`;
-    if(it.idx.length > 1) t.innerHTML += `<small>V textu ${it.idx.length}×, opraví se všude.</small>`;
-    r.insertBefore(inp, r.firstChild);
-    btn('✓', () => { hidePop(); applyItems([{ ...it, to: inp.value.trim() || it.to }], true); }, true);
-    btn('✕', () => { const k = it.kind === 'sl' ? 'slIgnore' : 'psIgnore', a = store.get(k, []); if(!a.includes(it.key)) a.push(it.key); store.set(k, a); hidePop(); mkDirty(); mkBar(); trHighlight(vid.currentTime); });
+    t.innerHTML = `<b>${escH(ws.slice(m.i, m.i + it.n).map(x => x.text).join(' '))}</b> → `;
+    t.appendChild(inp);
+    if(it.why) t.insertAdjacentHTML('beforeend', `<small>${escH(it.why)}</small>`);
+    if(it.idx.length > 1) t.insertAdjacentHTML('beforeend', `<small>V textu je to ${it.idx.length}×.</small>`);
+    const to = () => inp.value.trim() || it.to;
+    listen();
+    btn('Opravit tady', () => { hidePop(); applyItems([{ ...it, idx: [m.i], to: to() }], false); }, it.idx.length === 1);
+    if(it.idx.length > 1) btn('Opravit všude', () => { hidePop(); applyItems([{ ...it, to: to() }], true); }, true);
+    btn('Nechat', () => { const k = it.kind === 'sl' ? 'slIgnore' : 'psIgnore', a = store.get(k, []); if(!a.includes(it.key)) a.push(it.key); store.set(k, a); hidePop(); mkDirty(); mkBar(); });
     inp.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); r.querySelector('.primary').click(); } };
   } else if(m.kind === 'sus'){
     t.textContent = 'Tady si přepis nebyl jistý. Poslechni si to.';
+    listen();
+    btn('✎ Upravit', editHere);
     btn('✓ Je to dobře', () => { snapshot(); const id = w.sus; allWords().forEach(x => { if(x.sus === id) delete x.sus; }); hidePop(); changed(); }, true);
   }
   pop.append(t, r); pop.classList.add('on');
@@ -2222,51 +2354,47 @@ function showPop(i){
 }
 function placePop(){
   if(popAt == null) return;
-  const pop = $('mkPop'), sp = $('trHi').querySelector(`[data-i="${popAt}"]`), wrap = $('trWrap');
-  if(!sp){ hidePop(); return; }
-  const pw = pop.offsetWidth, ph = pop.offsetHeight;
-  let top = sp.offsetTop - ph - 8; if(top < 0) top = sp.offsetTop + sp.offsetHeight + 8;
-  const left = Math.max(4, Math.min(wrap.clientWidth - pw - 4, sp.offsetLeft + sp.offsetWidth / 2 - pw / 2));
-  pop.style.top = top + 'px'; pop.style.left = left + 'px';
+  const pop = $('mkPop');
+  let sp = popEl && popEl.isConnected ? popEl : trBoxOf().querySelector(`span[data-i="${popAt}"]`);
+  if(!sp){ hidePop(); return; } popEl = sp;
+  const rc = sp.getBoundingClientRect(), pw = pop.offsetWidth, ph = pop.offsetHeight, vw = window.innerWidth;
+  const vv = window.visualViewport, vh = vv ? vv.height + vv.offsetTop : window.innerHeight;
+  let top = rc.top - ph - 8; if(top < 8) top = rc.bottom + 8;
+  if(top + ph > vh - 8) top = Math.max(8, vh - ph - 8);
+  pop.style.top = top + 'px'; pop.style.left = Math.max(6, Math.min(vw - pw - 6, rc.left + rc.width / 2 - pw / 2)) + 'px';
 }
-// které podtržené slovo je pod prstem
-function markHit(x, y){
-  for(const sp of $('trHi').querySelectorAll('span[data-m]')){
-    for(const rc of sp.getClientRects()) if(x >= rc.left - 3 && x <= rc.right + 3 && y >= rc.top - 4 && y <= rc.bottom + 4) return +sp.dataset.i;
-  }
-  return -1;
-}
-{ let t0 = null;
-  trBox.addEventListener('touchstart', e => { const p = e.touches[0]; t0 = { x: p.clientX, y: p.clientY, focused: document.activeElement === trBox }; }, { passive: true });
-  trBox.addEventListener('touchend', e => {
-    if(!t0) return; const p = e.changedTouches[0], d = Math.hypot(p.clientX - t0.x, p.clientY - t0.y), st0 = t0; t0 = null;
-    if(d > 8) return;
-    const i = markHit(p.clientX, p.clientY);
-    if(i >= 0){ if(!st0.focused) e.preventDefault(); showPop(i); }   // nevyjede klávesnice, jen bublina
-    else hidePop();
-  });
-  trBox.addEventListener('mousedown', e => {
-    const i = markHit(e.clientX, e.clientY);
-    if(i >= 0){ if(document.activeElement !== trBox) e.preventDefault(); showPop(i); } else hidePop();
-  });
-}
-document.addEventListener('pointerdown', e => { if(popAt != null && !e.target.closest('#mkPop, #trText')) hidePop(); });
+$('tab-tr').addEventListener('scroll', () => { if(popAt != null) placePop(); }, { passive: true });
+document.addEventListener('pointerdown', e => { if(popAt != null && !e.target.closest('#mkPop, span[data-m]')) hidePop(); });
 
 // Pravopis: text pošleme jazykovému modelu na Groqu (stejný klíč jako přepis)
 const CHAT_MODELS = ['openai/gpt-oss-120b', 'llama-3.3-70b-versatile', 'moonshotai/kimi-k2-instruct'];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const waitVisible = () => document.hidden ? new Promise(r => { const f = () => { if(!document.hidden){ document.removeEventListener('visibilitychange', f); r(); } }; document.addEventListener('visibilitychange', f); }) : Promise.resolve();
+// iPhone občas spojení utne („Load failed“) → zkusíme znovu, případně jiný model
 async function groqChat(messages){
   const key = store.get('key', ''); let lastErr = null;
-  for(const model of CHAT_MODELS){
-    const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-      method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, messages, temperature: 0.1, response_format: { type: 'json_object' } })
-    });
-    if(r.ok){ const d = await r.json(); return (d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || '{}'; }
-    const t = await r.text();
-    if(r.status === 401) throw new Error('Groq klíč nefunguje.');
-    if(r.status === 429) throw new Error('Groq limit na chvíli vyčerpaný, zkus to za pár minut.');
-    lastErr = new Error('Groq ' + r.status + ': ' + t.slice(0, 120));
-    if(!(r.status === 404 || r.status === 400)) break;   // jiný model zkusíme jen když tenhle neexistuje
+  for(let round = 0; round < 3; round++){
+    if(round){ await waitVisible(); await sleep(round * 2500); }
+    for(const model of CHAT_MODELS){
+      await waitVisible();
+      const ac = new AbortController(), to = setTimeout(() => ac.abort(), 70000);
+      let r;
+      try{
+        r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, signal: ac.signal,
+          body: JSON.stringify({ model, messages, temperature: 0.1, response_format: { type: 'json_object' } })
+        });
+      }catch(e){ clearTimeout(to); lastErr = new Error(e && e.name === 'AbortError' ? 'Groq neodpověděl včas' : 'spojení se přerušilo'); continue; }
+      clearTimeout(to);
+      if(r.ok){
+        try{ const d = await r.json(); return (d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || '{}'; }
+        catch{ lastErr = new Error('spojení se přerušilo'); continue; }
+      }
+      let t = ''; try{ t = await r.text(); }catch{}
+      if(r.status === 401) throw new Error('Groq klíč nefunguje.');
+      if(r.status === 429){ lastErr = new Error('Groq limit na chvíli vyčerpaný, zkus to za pár minut.'); await sleep(4000); continue; }
+      lastErr = new Error('Groq ' + r.status + ': ' + t.slice(0, 120));
+    }
   }
   throw lastErr || new Error('Groq neodpověděl.');
 }
@@ -2404,7 +2532,7 @@ document.querySelectorAll('button.q').forEach(b => b.onclick = e => { e.stopProp
 document.querySelectorAll('.tabs button[data-tab]').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tabs button[data-tab]').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'tab-' + b.dataset.tab));
-  fabPlace(); trHiKey = ''; if(b.dataset.tab === 'tr') requestAnimationFrame(trGrow);
+  hidePop(); closeRowEdit(true); fabPlace(); trHiKey = ''; if(b.dataset.tab === 'tr') requestAnimationFrame(() => { trGrow(); renderTr(true); });
 });
 
 /* ================= nastavení ================= */
@@ -2720,6 +2848,7 @@ async function transcribe(){
     const d = await groqRequest(wav, buildPrompt());
     let ws = (d.words || []).map(w => ({ text: String(w.word || '').trim(), start: +w.start, end: +w.end })).filter(w => w.text);
     ws = attachPunctuation(ws, d.text);
+    try{ snapOnsets(ws, await wavSamples(wav)); }catch(err){ console.warn('nástup hlasu', err); }
     markSuspicious(ws, d.segments);
     const fx = applyFixes(ws);
     setWords(fx.ws);
@@ -2737,6 +2866,37 @@ function setWords(ws){
   changed();
 }
 $('retrBtn').onclick = () => file && transcribe();
+
+// Groq dává začátek slova po pauze často moc brzo (titulek naskočí dřív, než promluvíš).
+// U prvního slova a slov po pauze najdeme ve zvuku chvíli, kdy hlas opravdu začne, a začátek tam posuneme.
+function snapOnsets(ws, S){
+  const fr = Math.round(S.sr * 0.01), N = Math.floor(S.x.length / fr); if(N < 20 || !ws.length) return 0;
+  const db = new Float32Array(N);
+  for(let f = 0; f < N; f++){ let e = 0; const a = f * fr; for(let k = a; k < a + fr; k++) e += S.x[k] * S.x[k]; db[f] = 10 * Math.log10(e / fr + 1e-10); }
+  const med = arr => { const b = Array.from(arr).sort((p, q) => p - q); return b.length ? b[b.length >> 1] : -100; };
+  const floor = Array.from(db).sort((p, q) => p - q)[Math.floor(N * 0.1)];
+  const inW = []; for(const w of ws) for(let f = Math.floor(w.start * 100); f < Math.min(N, Math.ceil(w.end * 100)); f += 2) inW.push(db[f]);
+  const speech = inW.length ? inW.sort((p, q) => p - q)[Math.floor(inW.length * 0.75)] : -100;   // typická hlasitost řeči
+  if(speech - floor < 12) return 0;   // hudba nebo hluk přes celé video → nesahat
+  let n = 0;
+  ws.forEach((w, i) => {
+    const prev = ws[i-1];
+    if(prev && w.start - prev.end < 0.35) return;   // jen první slovo a slova po pauze
+    const f0 = Math.max(0, Math.floor(w.start * 100)), lo = prev ? Math.ceil(prev.end * 100) : 0;
+    const bs = Math.max(lo, f0 - 30), be = Math.min(N, f0 + 4);
+    const base = be > bs ? med(db.subarray(bs, be)) : floor;
+    if(base > speech - 10) return;   // v místě začátku už je hlas → sedí
+    const thr = Math.max(base + 10, floor + 10);
+    const fEnd = Math.min(N - 3, Math.floor(w.end * 100) - 4, f0 + 300);
+    for(let f = f0; f <= fEnd; f++){
+      if(db[f] >= thr && db[f+1] >= thr && db[f+2] >= thr){
+        if(f > f0 + 4){ w.start = Math.max(w.start, f / 100 - 0.04); if(w.end < w.start + 0.08) w.end = w.start + 0.08; n++; }
+        break;
+      }
+    }
+  });
+  return n;
+}
 
 /* ================= celá obrazovka ================= */
 function setFs(on){
@@ -2802,7 +2962,8 @@ $('empGo').onclick = async () => {
   finally{ btn.disabled = false; btn.textContent = old; }
 };
 
-const APP_VER = 20;
+const APP_VER = 21;
+setView(trView);
 $('appVer').textContent = 'Verze v' + APP_VER;
 $('ignReset').onclick = () => { store.set('slIgnore', []); store.set('psIgnore', []); mkDirty(); mkBar(); status('Odmítnuté návrhy se zase budou nabízet.'); };
 
@@ -2887,7 +3048,7 @@ $('saveBtn').onclick = async () => {
 };
 
 // pro automatický test
-window.__tk = { openRange, replaceRange, sliceWav, get rg(){ return rg; }, openProject, showHome, saveNow, get proj(){ return proj; }, openWord, wordAction, saveWordEdit, openSheet, applyRange: (s,e)=>applyRange(s,e), get sheet(){ return sheet; }, syncTranscript, setWords, exportVideo, applyStyle, moveUp, moveDown, editPage, applyFixes,
+window.__tk = { snapOnsets, groqChat, setView, openRange, replaceRange, sliceWav, get rg(){ return rg; }, openProject, showHome, saveNow, get proj(){ return proj; }, openWord, wordAction, saveWordEdit, openSheet, applyRange: (s,e)=>applyRange(s,e), get sheet(){ return sheet; }, syncTranscript, setWords, exportVideo, applyStyle, moveUp, moveDown, editPage, applyFixes,
   get pages(){ return pages; }, get outFile(){ return outFile; }, st, BUILTIN };
 </script>
 </body>
