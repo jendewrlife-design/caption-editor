@@ -86,6 +86,7 @@ body.fs #stageWrap{position:fixed!important;left:0;right:0;top:0;bottom:calc(58p
 body.fs #controls{position:fixed;left:0;right:0;bottom:0;z-index:31;background:#000;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
 body.fs #fsBtn{background:var(--accent);color:#111}
 body.fs #trFab{display:none}
+body.kbEdit #stageWrap,body.kbEdit #grip{display:none!important}
 .trApplyRow{display:none;box-shadow:0 6px 16px rgba(0,0,0,.6);align-items:center;gap:8px;background:#2b2610;border:1px solid var(--accent);border-radius:12px;padding:10px 12px;margin-top:8px}
 #mkBar{display:none;flex-direction:column;gap:6px;margin-bottom:10px}
 #mkBar.on{display:flex}
@@ -2156,6 +2157,44 @@ function startTextEdit(i){
   try{ trBox.setSelectionRange(off, off); }catch{}
   pane.scrollTop = keep; trCaret = off;
 }
+/* ---- klávesnice nesmí zakrýt to, co upravuješ ----
+   iPhone klávesnici jen položí přes stránku → upravovaný řádek posuneme nahoru pod záložky
+   a seznamu dáme dole místo navíc (výška klávesnice), ať jde posunout i poslední řádek */
+function kbHeight(){ const vv = window.visualViewport; return vv ? Math.max(0, window.innerHeight - (vv.offsetTop + vv.height)) : 0; }
+// kde v přepisu (v pixelech od horního okraje textového pole) stojí kurzor
+function caretY(ta){
+  const m = document.createElement('div'), cs = getComputedStyle(ta);
+  for(const k of ['fontFamily','fontSize','fontWeight','lineHeight','letterSpacing','paddingTop','paddingLeft','paddingRight','borderLeftWidth','borderRightWidth','borderTopWidth','boxSizing']) m.style[k] = cs[k];
+  Object.assign(m.style, { position: 'absolute', visibility: 'hidden', whiteSpace: 'pre-wrap', overflowWrap: 'break-word', wordWrap: 'break-word', width: ta.clientWidth + 'px', left: '-9999px', top: '0' });
+  m.textContent = ta.value.slice(0, ta.selectionStart || 0); const mk = document.createElement('span'); mk.textContent = '​'; m.appendChild(mk);
+  document.body.appendChild(m); const y = mk.offsetTop, h = mk.offsetHeight || parseFloat(cs.lineHeight) || 24; m.remove();
+  return [y, h];
+}
+let kbT = 0;
+function kbKeep(){
+  const pane = $('tab-tr'), a = document.activeElement;
+  const editing = a && a.tagName === 'TEXTAREA' && (a === trBox || (rowEd && a === rowEd.ta));
+  const kb = editing ? kbHeight() : 0;
+  pane.style.paddingBottom = kb > 60 ? (kb + 40) + 'px' : '';
+  const compact = document.body.classList.contains('kbEdit');
+  if(!editing || kb < 60){ if(compact){ document.body.classList.remove('kbEdit'); requestAnimationFrame(() => { try{ fitStage(); }catch{} }); } return; }
+  if(window.scrollY || document.documentElement.scrollTop || document.body.scrollTop){ window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; }
+  const vv = window.visualViewport, visBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+  let pr = pane.getBoundingClientRect();
+  if(!compact && visBottom - pr.top < 150){ document.body.classList.add('kbEdit'); try{ fitStage(); }catch{} pr = pane.getBoundingClientRect(); }   // nad klávesnicí by nezbylo místo → video na chvíli schovat
+  const top = Math.max(pr.top, vv ? vv.offsetTop : 0) + 8, bottom = visBottom - 12;
+  let y0, y1;
+  if(a === trBox){ const r = trBox.getBoundingClientRect(), [cy, ch] = caretY(trBox); y0 = r.top + cy - 4; y1 = y0 + ch + 8; }
+  else { const row = a.closest('.cl') || a, r = row.getBoundingClientRect(); y0 = r.top; y1 = r.bottom; }
+  if(a !== trBox){ if(Math.abs(y0 - top) > 4) pane.scrollTop += y0 - top; }   // řádek vždy nahoru pod záložky
+  else if(y0 < top || y1 > bottom) pane.scrollTop += y0 - (top + (bottom - top) * 0.3);   // u textu jen když kurzor zmizí
+}
+const kbSoon = () => { clearTimeout(kbT); kbT = setTimeout(kbKeep, 60); setTimeout(kbKeep, 350); };
+if(window.visualViewport){ window.visualViewport.addEventListener('resize', kbSoon); window.visualViewport.addEventListener('scroll', kbSoon); }
+document.addEventListener('focusin', kbSoon);
+document.addEventListener('focusout', () => setTimeout(kbKeep, 200));
+for(const ev of ['input', 'keyup', 'click']) trBox.addEventListener(ev, () => { clearTimeout(kbT); kbT = setTimeout(kbKeep, 30); });
+
 $('trRead').addEventListener('click', e => {
   if(!trMap || !pages.length) return;
   const sp = e.target.closest('span[data-i]'), i = sp ? +sp.dataset.i : null;
@@ -2962,7 +3001,7 @@ $('empGo').onclick = async () => {
   finally{ btn.disabled = false; btn.textContent = old; }
 };
 
-const APP_VER = 21;
+const APP_VER = 22;
 setView(trView);
 $('appVer').textContent = 'Verze v' + APP_VER;
 $('ignReset').onclick = () => { store.set('slIgnore', []); store.set('psIgnore', []); mkDirty(); mkBar(); status('Odmítnuté návrhy se zase budou nabízet.'); };
@@ -3048,7 +3087,7 @@ $('saveBtn').onclick = async () => {
 };
 
 // pro automatický test
-window.__tk = { snapOnsets, groqChat, setView, openRange, replaceRange, sliceWav, get rg(){ return rg; }, openProject, showHome, saveNow, get proj(){ return proj; }, openWord, wordAction, saveWordEdit, openSheet, applyRange: (s,e)=>applyRange(s,e), get sheet(){ return sheet; }, syncTranscript, setWords, exportVideo, applyStyle, moveUp, moveDown, editPage, applyFixes,
+window.__tk = { kbKeep, caretY, snapOnsets, groqChat, setView, openRange, replaceRange, sliceWav, get rg(){ return rg; }, openProject, showHome, saveNow, get proj(){ return proj; }, openWord, wordAction, saveWordEdit, openSheet, applyRange: (s,e)=>applyRange(s,e), get sheet(){ return sheet; }, syncTranscript, setWords, exportVideo, applyStyle, moveUp, moveDown, editPage, applyFixes,
   get pages(){ return pages; }, get outFile(){ return outFile; }, st, BUILTIN };
 </script>
 </body>
