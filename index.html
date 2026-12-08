@@ -86,7 +86,8 @@ body.fs #stageWrap{position:fixed!important;left:0;right:0;top:0;bottom:calc(58p
 body.fs #controls{position:fixed;left:0;right:0;bottom:0;z-index:31;background:#000;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
 body.fs #fsBtn{background:var(--accent);color:#111}
 body.fs #trFab{display:none}
-body.kbEdit #stageWrap,body.kbEdit #grip{display:none!important}
+body.kbEdit #grip{display:none!important}
+@media (max-width:820px){body.kbEdit #left #stageWrap{height:96px!important;padding:4px}}
 .trApplyRow{display:none;box-shadow:0 6px 16px rgba(0,0,0,.6);align-items:center;gap:8px;background:#2b2610;border:1px solid var(--accent);border-radius:12px;padding:10px 12px;margin-top:8px}
 #mkBar{display:none;flex-direction:column;gap:6px;margin-bottom:10px}
 #mkBar.on{display:flex}
@@ -960,6 +961,7 @@ function previewStep(){
   if(rg) $('rgPh').style.left = (clamp01((t - rg.winS) / (rg.winE - rg.winS)) * 100) + '%';
   if(sheet) $('tmPh').style.left = (clamp01((t - sheet.winS) / (sheet.winE - sheet.winS)) * 100) + '%';
   watchdog(t);
+  const pb = vid.paused ? '▶' : '❚❚'; if($('playBtn').textContent !== pb) $('playBtn').textContent = pb;
 }
 // hláška chyby: ukáže se dole, ať se dá poslat screenshot
 function showErr(err){
@@ -970,11 +972,18 @@ function showErr(err){
 window.addEventListener('error', e => showErr(e.error || e.message));
 window.addEventListener('unhandledrejection', e => { const r = e.reason; if(r && r.name === 'ConversionCanceledError') return; showErr(r); });
 // hlídač: video hraje, ale čas stojí → napiš proč
-let wdT = -1, wdSince = 0, wdShown = false;
+let wdT = -1, wdSince = 0, wdShown = false, wdTry = 0;
 function watchdog(t){
   if(vid.paused || vid.ended || !vid.duration){ wdT = t; wdSince = performance.now(); return; }
-  if(t !== wdT){ wdT = t; wdSince = performance.now(); wdShown = false; return; }
-  if(!wdShown && performance.now() - wdSince > 2500){
+  if(t !== wdT){ wdT = t; wdSince = performance.now(); wdShown = false; wdTry = 0; return; }
+  const stuck = performance.now() - wdSince;
+  if(wdTry < 2 && stuck > 900 + wdTry * 900){   // iPhone se občas zasekne → potichu zkusit znovu rozjet
+    wdTry++; seekPending = null; seekAt = 0;
+    try{ vid.pause(); vid.currentTime = Math.min(vid.duration - 0.05, t + 0.001); }catch{}
+    const pr = vid.play(); if(pr && pr.catch) pr.catch(() => {});
+    wdSince = performance.now() - 900 * wdTry; return;
+  }
+  if(!wdShown && stuck > 3500){
     wdShown = true;
     status(`⚠ Video hraje, ale aplikace nedostává čas (pošli screenshot) · r${vid.readyState} n${vid.networkState} s${vid.seeking ? 1 : 0} t${t.toFixed(2)}`, 'err');
     if(vid.seeking){ seekPending = null; seekAt = 0; const c = vid.currentTime; vid.pause(); vid.currentTime = c; }   // pokus o rozseknutí zaseknutého přeskoku
@@ -3001,7 +3010,7 @@ $('empGo').onclick = async () => {
   finally{ btn.disabled = false; btn.textContent = old; }
 };
 
-const APP_VER = 22;
+const APP_VER = 23;
 setView(trView);
 $('appVer').textContent = 'Verze v' + APP_VER;
 $('ignReset').onclick = () => { store.set('slIgnore', []); store.set('psIgnore', []); mkDirty(); mkBar(); status('Odmítnuté návrhy se zase budou nabízet.'); };
