@@ -86,7 +86,9 @@ body.fs #stageWrap{position:fixed!important;left:0;right:0;top:0;bottom:calc(58p
 body.fs #controls{position:fixed;left:0;right:0;bottom:0;z-index:31;background:#000;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
 body.fs #fsBtn{background:var(--accent);color:#111}
 body.fs #trFab{display:none}
-#edSheet{display:none;position:fixed;left:0;right:0;top:0;height:100%;z-index:60;background:var(--panel);flex-direction:column;padding:8px 12px 10px}
+#edSheet{display:none;position:fixed;left:0;right:0;top:0;height:100%;z-index:60;background:var(--panel);flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 10px calc(12px + env(safe-area-inset-left))}
+#edVid{flex:none;display:flex;justify-content:center;margin-bottom:8px}
+#edCv{display:block;height:var(--edVH,150px);border-radius:10px;background:#000;cursor:pointer}
 #edSheet.on{display:flex}
 .edHead{display:flex;align-items:center;gap:6px;flex:none;margin-bottom:8px}
 .edHead .edT{flex:1;min-width:0;text-align:center;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -453,7 +455,7 @@ body.tips button.q{background:var(--accent);color:#000}
 
 <button id="trFab" title="Přehrát od místa, kde píšeš">▶</button>
 <div id="mkPop"></div>
-<div id="edSheet"><div class="edHead"><button class="mini" id="edCancel">Zrušit</button><span class="edT" id="edT"></span><button class="edPlay" id="edPlay">▶</button><button class="mini primary" id="edDone">Hotovo</button></div><div class="edCtx" id="edPrev"></div><div id="edSlot"></div><div class="edCtx nx" id="edNext"></div><div class="edNav" id="edNav"><button class="mini" id="edUp">↑ Předchozí</button><button class="mini" id="edDown">Další ↓</button></div></div>
+<div id="edSheet"><div class="edHead"><button class="mini" id="edCancel">Zrušit</button><span class="edT" id="edT"></span><button class="edPlay" id="edPlay">▶</button><button class="mini primary" id="edDone">Hotovo</button></div><div id="edVid"><canvas id="edCv"></canvas></div><div class="edCtx" id="edPrev"></div><div id="edSlot"></div><div class="edCtx nx" id="edNext"></div><div class="edNav" id="edNav"><button class="mini" id="edUp">↑ Předchozí</button><button class="mini" id="edDown">Další ↓</button></div></div>
 
 <div id="wSheet">
   <div class="wHead"><button class="icon" id="wPrev" title="Předchozí slovo">‹</button><b id="wName"></b><button class="icon" id="wNext" title="Další slovo">›</button><button class="icon" id="wClose" title="Zavřít">✕</button></div>
@@ -973,6 +975,7 @@ function previewStep(){
   if(playRange && (t >= playRange.e || vid.paused)){ if(!vid.paused) vid.pause(); playRange = null; $('tmPlay').textContent = '▶'; $('rgPlay').textContent = '▶'; }
   if(rg) $('rgPh').style.left = (clamp01((t - rg.winS) / (rg.winE - rg.winS)) * 100) + '%';
   if(sheet) $('tmPh').style.left = (clamp01((t - sheet.winS) / (sheet.winE - sheet.winS)) * 100) + '%';
+  if(ed) edDraw(t);
   watchdog(t);
   const pb = vid.paused ? '▶' : '❚❚'; if($('playBtn').textContent !== pb) $('playBtn').textContent = pb;
 }
@@ -2162,24 +2165,54 @@ function playSpan(a, b){ playFrom(a); playRange = { e: b }; }
 /* ---- editor: vždy přes celou viditelnou plochu nad klávesnicí → nic se nezakryje ---- */
 let ed = null;   // { mode: 'row'|'text', p, ta, orig }
 let rowEd = null;   // kvůli starým kontrolám (řádky se teď upravují v editoru)
-const edEl = $('edSheet');
+const edEl = $('edSheet'), edCv = $('edCv'), edCtx = edCv.getContext('2d');
+// malé video s titulkem nahoře v editoru (kreslí se z velkého videa)
+function edSize(){
+  const vh = (window.visualViewport ? window.visualViewport.height : window.innerHeight);
+  const h = Math.round(Math.max(90, Math.min(220, vh * 0.24)));
+  edEl.style.setProperty('--edVH', h + 'px');
+  const r = vid.videoWidth && vid.videoHeight ? vid.videoWidth / vid.videoHeight : 9 / 16;
+  const dpr = Math.min(2, window.devicePixelRatio || 1), w = Math.round(h * r);
+  if(edCv.width !== Math.round(w * dpr)){ edCv.width = Math.round(w * dpr); edCv.height = Math.round(h * dpr); }
+  edCv.style.width = w + 'px';
+}
+function edDraw(t){
+  try{
+    edCtx.clearRect(0, 0, edCv.width, edCv.height);
+    if(vid.readyState >= 2) edCtx.drawImage(vid, 0, 0, edCv.width, edCv.height);
+    if(pages.length) drawCaptions(edCtx, t, edCv.width, edCv.height);
+  }catch(err){}
+}
+edCv.addEventListener('pointerdown', e => e.preventDefault());
+edCv.addEventListener('click', () => $('edPlay').click());
+let edKb = false, edKbT = 0;
 function edPlace(){
   if(!ed) return;
   const vv = window.visualViewport;
   edEl.style.top = (vv ? vv.offsetTop : 0) + 'px';
   edEl.style.height = (vv ? vv.height : window.innerHeight) + 'px';
+  edSize();
+  // klávesnice se zavřela (✓ nad klávesnicí / swipe) → uložit a zavřít editor
+  const kb = vv ? window.innerHeight - (vv.offsetTop + vv.height) : 0;
+  if(kb > 120) edKb = true;
+  clearTimeout(edKbT);
+  if(edKb && kb < 60) edKbT = setTimeout(() => {
+    const v2 = window.visualViewport, k2 = v2 ? window.innerHeight - (v2.offsetTop + v2.height) : 0;
+    if(ed && k2 < 60) $('edDone').click();
+  }, 350);
 }
 if(window.visualViewport){ window.visualViewport.addEventListener('resize', edPlace); window.visualViewport.addEventListener('scroll', edPlace); }
 window.addEventListener('resize', edPlace);
 function edOpen(mode){
   hidePop(); fab.classList.remove('on');
-  edEl.dataset.mode = mode; edEl.classList.add('on'); document.body.classList.add('edOpen');
+  edEl.dataset.mode = mode; edEl.classList.add('on'); document.body.classList.add('edOpen'); edKb = false; clearTimeout(edKbT);
   $('edNav').style.display = mode === 'row' ? '' : 'none';
   $('edPrev').style.display = $('edNext').style.display = mode === 'row' ? '' : 'none';
   edPlace();
 }
 function edClose(){
   if(!ed) return;
+  clearTimeout(edKbT); edKb = false;
   const m = ed; ed = null;
   if(m.mode === 'text'){ $('trWrap').appendChild(trBox); }
   else m.ta.remove();
@@ -2226,11 +2259,22 @@ function startTextEdit(i){
   edOpen('text');
   $('edT').textContent = 'Celý text';
   trBox.focus({ preventScroll: true });
-  try{ trBox.setSelectionRange(off, off); }catch{}
-  trCaret = off;
+  const st0 = i != null && trMap.r[i] ? trMap.r[i][0] : off;
+  try{ trBox.setSelectionRange(st0, off); }catch{}   // klepnuté slovo krátce označit, ať je vidět, kde jsi
+  trCaret = off; edFlash = off;
+  setTimeout(() => { if(edFlash === off && ed && ed.mode === 'text' && trBox.selectionStart === st0 && trBox.selectionEnd === off){ try{ trBox.setSelectionRange(off, off); }catch{} } edFlash = null; }, 900);
   // kurzor do středu pole
   requestAnimationFrame(() => { try{ const lh = 16 * 1.55, line = trBox.value.slice(0, off).split('\n').length; const [y] = caretPos(trBox, off); trBox.scrollTop = Math.max(0, y - trBox.clientHeight * 0.35); }catch{} });
 }
+let edFlash = null, edFollowT = 0;
+// psaní během označení nesmí slovo smazat → nejdřív zrušit označení
+trBox.addEventListener('beforeinput', () => { if(edFlash != null){ const e = trBox.selectionEnd; try{ trBox.setSelectionRange(e, e); }catch{} edFlash = null; } });
+// kurzor se posune → malé video skočí na to místo (jen když nic nehraje)
+function edFollow(){
+  clearTimeout(edFollowT);
+  edFollowT = setTimeout(() => { if(!ed || ed.mode !== 'text' || !vid.paused) return; trCaret = trBox.selectionEnd; const w = wordAtCaret(); if(w) jumpTo(w.start + 0.01); }, 250);
+}
+for(const ev of ['click', 'keyup', 'select']) trBox.addEventListener(ev, edFollow);
 function caretPos(ta, off){
   const m = document.createElement('div'), cs = getComputedStyle(ta);
   for(const k of ['fontFamily','fontSize','fontWeight','lineHeight','letterSpacing','paddingTop','paddingLeft','paddingRight','borderLeftWidth','borderRightWidth','boxSizing']) m.style[k] = cs[k];
@@ -3082,7 +3126,7 @@ $('empGo').onclick = async () => {
   finally{ btn.disabled = false; btn.textContent = old; }
 };
 
-const APP_VER = 24;
+const APP_VER = 25;
 setView(trView);
 $('appVer').textContent = 'Verze v' + APP_VER;
 $('ignReset').onclick = () => { store.set('slIgnore', []); store.set('psIgnore', []); mkDirty(); mkBar(); status('Odmítnuté návrhy se zase budou nabízet.'); };
