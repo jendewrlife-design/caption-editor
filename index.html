@@ -86,22 +86,15 @@ body.fs #stageWrap{position:fixed!important;left:0;right:0;top:0;bottom:calc(58p
 body.fs #controls{position:fixed;left:0;right:0;bottom:0;z-index:31;background:#000;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
 body.fs #fsBtn{background:var(--accent);color:#111}
 body.fs #trFab{display:none}
-#edSheet{display:none;position:fixed;left:0;right:0;top:0;height:100%;z-index:60;background:var(--panel);flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 10px calc(12px + env(safe-area-inset-left))}
-#edVid{flex:none;display:flex;justify-content:center;margin-bottom:8px}
-#edCv{display:block;height:var(--edVH,150px);border-radius:10px;background:#000;cursor:pointer}
-#edSheet.on{display:flex}
-.edHead{display:flex;align-items:center;gap:6px;flex:none;margin-bottom:8px}
-.edHead .edT{flex:1;min-width:0;text-align:center;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.edHead button{flex:none;padding:9px 12px;font-size:14px}
-.edHead .edPlay{width:42px;height:38px;padding:0;border-radius:50%;background:var(--accent);color:#111}
-.edCtx{flex:none;font-size:13px;color:var(--muted);line-height:1.35;margin:0 2px 6px;max-height:2.8em;overflow:hidden}
-.edCtx.nx{margin:6px 2px 0}
-#edSlot{flex:1;min-height:0;display:flex;flex-direction:column}
-#edSheet[data-mode=row] #edSlot{flex:none}
-#edSlot textarea{flex:1;min-height:0;width:100%;height:auto!important;overflow:auto;resize:none;background:var(--bg);border:1px solid var(--accent);border-radius:12px;padding:10px 12px;color:var(--text);font:16px/1.55 Inter,sans-serif;margin:0}
-#edSlot textarea.row{flex:none;font-weight:600;font-size:18px;min-height:3.6em}
-.edNav{display:flex;gap:8px;flex:none;margin-top:8px}
-.edNav button{flex:1;padding:11px}
+.cl.ed{background:#2b2610;border-color:var(--accent)}
+#trFab,#trApplyRow,#trSticky{display:none!important}
+#trRead{cursor:pointer}
+@media (max-width:820px){
+  /* píšeš → aplikace se smrskne nad klávesnici: malé video nahoře, pod ním seznam, nic dalšího */
+  body.typing header,body.typing #grip,body.typing #tl,body.typing .tabs,body.typing #trSeg,body.typing #trTools,body.typing #mkBar,body.typing #tab-tr .tip,body.typing #frBox{display:none!important}
+  body.typing #left #stageWrap{height:120px!important;padding:4px}
+  body.typing #controls{padding-top:4px;padding-bottom:4px}
+}
 .trApplyRow{display:none;box-shadow:0 6px 16px rgba(0,0,0,.6);align-items:center;gap:8px;background:#2b2610;border:1px solid var(--accent);border-radius:12px;padding:10px 12px;margin-top:8px}
 #mkBar{display:none;flex-direction:column;gap:6px;margin-bottom:10px}
 #mkBar.on{display:flex}
@@ -132,9 +125,7 @@ body.fs #trFab{display:none}
 .trv span{border-radius:4px;-webkit-tap-highlight-color:transparent}
 .trv .hp{background:rgba(255,212,0,.17)}
 .trv .hw{background:rgba(255,212,0,.5);color:#fff}
-.m-fx{color:#5fe08a}
-.m-ps,.m-sus{color:#ff8a2a;font-weight:700}
-.m-sl{color:#6db5ff;font-weight:700}
+.m-ps,.m-sus,.m-sl{color:#ff8a2a;font-weight:700}
 .trv [data-m]{cursor:pointer}
 #trSeg{margin-bottom:10px}
 #capList{display:flex;flex-direction:column;gap:6px}
@@ -331,7 +322,7 @@ body.tips button.q{background:var(--accent);color:#000}
 
     <!-- PŘEPIS -->
     <div class="pane on" id="tab-tr">
-      <p class="hint tip" style="margin-bottom:10px"><b>Titulky</b>: každý řádek je jeden titulek, ▶ přehraje jen ten řádek, klepnutím na text ho upravíš. <b>Celý text</b>: klepni do textu a piš, pak „✓ Použít změny“. Barevná slova: oranžová = možná chyba, modrá = jde říct hovorově, zelená = opraveno samo. Klepni na ně.</p>
+      <p class="hint tip" style="margin-bottom:10px">Klepni na titulek a rovnou piš, uloží se to samo. ▶ přehraje jen ten titulek. Oranžová slova = možná chyba, klepni na ně. Spleteš se? ↶ pod videem.</p>
       <div id="trSticky">
         <div class="trApplyRow" id="trApplyRow"><span class="hint">Neuložené změny</span><button class="mini" id="trRevert">Zrušit změny</button><button class="mini primary" id="trApply">✓ Použít změny</button></div>
       </div>
@@ -455,7 +446,6 @@ body.tips button.q{background:var(--accent);color:#000}
 
 <button id="trFab" title="Přehrát od místa, kde píšeš">▶</button>
 <div id="mkPop"></div>
-<div id="edSheet"><div class="edHead"><button class="mini" id="edCancel">Zrušit</button><span class="edT" id="edT"></span><button class="edPlay" id="edPlay">▶</button><button class="mini primary" id="edDone">Hotovo</button></div><div id="edVid"><canvas id="edCv"></canvas></div><div class="edCtx" id="edPrev"></div><div id="edSlot"></div><div class="edCtx nx" id="edNext"></div><div class="edNav" id="edNav"><button class="mini" id="edUp">↑ Předchozí</button><button class="mini" id="edDown">Další ↓</button></div></div>
 
 <div id="wSheet">
   <div class="wHead"><button class="icon" id="wPrev" title="Předchozí slovo">‹</button><b id="wName"></b><button class="icon" id="wNext" title="Další slovo">›</button><button class="icon" id="wClose" title="Zavřít">✕</button></div>
@@ -975,7 +965,6 @@ function previewStep(){
   if(playRange && (t >= playRange.e || vid.paused)){ if(!vid.paused) vid.pause(); playRange = null; $('tmPlay').textContent = '▶'; $('rgPlay').textContent = '▶'; }
   if(rg) $('rgPh').style.left = (clamp01((t - rg.winS) / (rg.winE - rg.winS)) * 100) + '%';
   if(sheet) $('tmPh').style.left = (clamp01((t - sheet.winS) / (sheet.winE - sheet.winS)) * 100) + '%';
-  if(ed) edDraw(t);
   watchdog(t);
   const pb = vid.paused ? '▶' : '❚❚'; if($('playBtn').textContent !== pb) $('playBtn').textContent = pb;
 }
@@ -2085,13 +2074,12 @@ let trView = store.get('trView', 'list');
 let trEdit = false, trRV = 0, trRendered = -1, trRaf = 0, pgOff = [];
 const trTabOn = () => $('tab-tr').classList.contains('on');
 function setView(v){
-  if(trDirty) $('trApply').click();
-  closeRowEdit(true); hidePop();
+  if(rowEd) closeRowEdit(true); hidePop();
   trView = v; store.set('trView', v);
   document.querySelectorAll('#trSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   $('capList').style.display = v === 'list' ? '' : 'none';
   $('trWrap').style.display = v === 'text' ? '' : 'none';
-  trRendered = -1; renderTr(true); fabPlace();
+  trRendered = -1; renderTr(true);
 }
 document.querySelectorAll('#trSeg button').forEach(b => b.onclick = () => setView(b.dataset.v));
 function setEdit(on){
@@ -2110,8 +2098,17 @@ function renderTr(now){
   let M; try{ M = marks(); }catch{ M = { at: new Map() }; }
   pgOff = []; let o = 0; pages.forEach(pg => { pgOff.push(o); o += pg.length; });
   if(trView === 'list'){
-    if(rowEd) return;   // právě píšeš do řádku → nepřekreslovat pod rukama
     const box = $('capList');
+    if(rowEd){   // právě píšeš → ostatní řádky obnovit, ten tvůj nechat být
+      const rows = box.querySelectorAll('.cl');
+      if(rows.length === pages.length) pages.forEach((pg, p) => {
+        if(p === rowEd.p) return;
+        let h = ''; pg.forEach((w, k) => { h += (k ? (w.nl ? '<br>' : ' ') : '') + wordHtml(w, pgOff[p] + k, p, M); });
+        const x = rows[p].querySelector('.clX'); if(x && x.innerHTML !== h) x.innerHTML = h;
+        const tt = rows[p].querySelector('.clT'); if(tt) tt.textContent = fmt(pageStart(pg));
+      });
+      trRendered = trRV; return;
+    }
     if(!pages.length){ box.innerHTML = `<p class="hint">${file ? 'Zatím žádné titulky.' : 'Po nahrání videa se tu objeví titulky.'}</p>`; trRendered = trRV; return; }
     let h = '';
     pages.forEach((pg, p) => {
@@ -2121,7 +2118,6 @@ function renderTr(now){
     });
     box.innerHTML = h;
   } else {
-    if(trEdit) return;
     const box = $('trRead');
     if(!trMap || !pages.length){ box.innerHTML = `<span style="color:var(--muted)">${file ? 'Zatím žádný text.' : 'Po nahrání videa se tu objeví celý přepis.'}</span>`; trRendered = trRV; return; }
     const v = trMap.text; let h = '', pos = 0;
@@ -2140,7 +2136,6 @@ const trBoxOf = () => trView === 'list' ? $('capList') : $('trRead');
 function trHighlight(t){
   if(!trTabOn()) return;
   if(trRendered !== trRV){ renderTr(true); if(trRendered !== trRV) return; }
-  if(trView === 'text' && trEdit) return;
   const pi = pageAt(t); let wi = -1;
   if(pi >= 0 && pages[pi]) pages[pi].forEach((w, k) => { if(wi < 0 && t >= w.start && t < w.end) wi = pgOff[pi] + k; });
   const key = trView + pi + ':' + wi + ':' + trRV;
@@ -2154,7 +2149,7 @@ function trHighlight(t){
   }
   if(wi >= 0){ const e = box.querySelector(`span[data-i="${wi}"]`); if(e) e.classList.add('hw'); }
   // při přehrávání drž aktuální místo na očích
-  if(el && !vid.paused && !rowEd){
+  if(el && !vid.paused && !rowEd && performance.now() - listTouch > 4000){
     const pane = $('tab-tr'), pr = pane.getBoundingClientRect(), mr = el.getBoundingClientRect();
     if(mr.top < pr.top + 50 || mr.bottom > pr.bottom - 70) pane.scrollTop += mr.top - pr.top - pr.height * 0.3;
   }
@@ -2162,170 +2157,106 @@ function trHighlight(t){
 // ▶ jen úsek a–b, pak zastavit
 function playSpan(a, b){ playFrom(a); playRange = { e: b }; }
 
-/* ---- editor: vždy přes celou viditelnou plochu nad klávesnicí → nic se nezakryje ---- */
-let ed = null;   // { mode: 'row'|'text', p, ta, orig }
-let rowEd = null;   // kvůli starým kontrolám (řádky se teď upravují v editoru)
-const edEl = $('edSheet'), edCv = $('edCv'), edCtx = edCv.getContext('2d');
-// malé video s titulkem nahoře v editoru (kreslí se z velkého videa)
-function edSize(){
-  const vh = (window.visualViewport ? window.visualViewport.height : window.innerHeight);
-  const h = Math.round(Math.max(90, Math.min(220, vh * 0.24)));
-  edEl.style.setProperty('--edVH', h + 'px');
-  const r = vid.videoWidth && vid.videoHeight ? vid.videoWidth / vid.videoHeight : 9 / 16;
-  const dpr = Math.min(2, window.devicePixelRatio || 1), w = Math.round(h * r);
-  if(edCv.width !== Math.round(w * dpr)){ edCv.width = Math.round(w * dpr); edCv.height = Math.round(h * dpr); }
-  edCv.style.width = w + 'px';
-}
-function edDraw(t){
-  try{
-    edCtx.clearRect(0, 0, edCv.width, edCv.height);
-    if(vid.readyState >= 2) edCtx.drawImage(vid, 0, 0, edCv.width, edCv.height);
-    if(pages.length) drawCaptions(edCtx, t, edCv.width, edCv.height);
-  }catch(err){}
-}
-edCv.addEventListener('pointerdown', e => e.preventDefault());
-edCv.addEventListener('click', () => $('edPlay').click());
-let edKb = false, edKbT = 0;
-function edPlace(){
-  if(!ed) return;
+/* ---- ÚPRAVA TITULKU: jen jeden způsob ----
+   klepneš na titulek → píšeš přímo do něj → uloží se samo (Enter, ✓ na klávesnici nebo klepnutí jinam).
+   Během psaní se aplikace smrskne nad klávesnici a upravovaný titulek je vždy vidět těsně nad ní. */
+var ed = null;          // (zbytek po starém editoru, už se nepoužívá)
+var rowEd = null;       // { p, ta, orig, row }
+var listTouch = 0;      // kdy ses naposledy dotkl seznamu → automatický posun při přehrávání počká
+const listTouched = () => { listTouch = performance.now(); };
+for(const ev of ['touchstart', 'wheel', 'pointerdown']) $('tab-tr').addEventListener(ev, listTouched, { passive: true });
+
+function typingFit(){
+  const on = !!rowEd;
+  document.body.classList.toggle('typing', on);
   const vv = window.visualViewport;
-  edEl.style.top = (vv ? vv.offsetTop : 0) + 'px';
-  edEl.style.height = (vv ? vv.height : window.innerHeight) + 'px';
-  edSize();
-  // klávesnice se zavřela (✓ nad klávesnicí / swipe) → uložit a zavřít editor
-  const kb = vv ? window.innerHeight - (vv.offsetTop + vv.height) : 0;
-  if(kb > 120) edKb = true;
-  clearTimeout(edKbT);
-  if(edKb && kb < 60) edKbT = setTimeout(() => {
-    const v2 = window.visualViewport, k2 = v2 ? window.innerHeight - (v2.offsetTop + v2.height) : 0;
-    if(ed && k2 < 60) $('edDone').click();
-  }, 350);
+  document.body.style.height = on && vv ? vv.height + 'px' : '';
+  if(on && (window.scrollY || document.documentElement.scrollTop)) window.scrollTo(0, 0);
+  try{ fitStage(); }catch{}
+  if(on) keepRowVisible();
 }
-if(window.visualViewport){ window.visualViewport.addEventListener('resize', edPlace); window.visualViewport.addEventListener('scroll', edPlace); }
-window.addEventListener('resize', edPlace);
-function edOpen(mode){
-  hidePop(); fab.classList.remove('on');
-  edEl.dataset.mode = mode; edEl.classList.add('on'); document.body.classList.add('edOpen'); edKb = false; clearTimeout(edKbT);
-  $('edNav').style.display = mode === 'row' ? '' : 'none';
-  $('edPrev').style.display = $('edNext').style.display = mode === 'row' ? '' : 'none';
-  edPlace();
+// upravovaný titulek těsně nad klávesnicí (nad ním jsou vidět předchozí titulky)
+function keepRowVisible(){
+  if(!rowEd) return;
+  const pane = $('tab-tr'), pr = pane.getBoundingClientRect();
+  let r = rowEd.row.getBoundingClientRect();
+  if(r.bottom > pr.bottom - 8 || r.top < pr.top + 4) pane.scrollTop += r.bottom - (pr.bottom - 10);
+  r = rowEd.row.getBoundingClientRect();
+  if(r.top < pr.top + 4) pane.scrollTop += r.top - pr.top - 4;
 }
-function edClose(){
-  if(!ed) return;
-  clearTimeout(edKbT); edKb = false;
-  const m = ed; ed = null;
-  if(m.mode === 'text'){ $('trWrap').appendChild(trBox); }
-  else m.ta.remove();
-  edEl.classList.remove('on'); document.body.classList.remove('edOpen');
-  try{ document.activeElement && document.activeElement.blur(); }catch{}
-  if(window.scrollY) window.scrollTo(0, 0);
-  fabPlace();
+let fitT = 0;
+const fitSoon = () => { clearTimeout(fitT); fitT = setTimeout(typingFit, 30); };
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize', fitSoon);
+  window.visualViewport.addEventListener('scroll', () => { if(rowEd && window.scrollY) window.scrollTo(0, 0); });
 }
-const ctxText = pg => pg ? pageText(pg).replace(/\s*\/\s*/g, ' ') : '';
+
 function openRowEdit(p, focusWord){
   const pg = pages[p]; if(!pg) return;
-  let ta;
-  if(ed && ed.mode === 'row'){ ta = ed.ta; }
-  else {
-    ta = document.createElement('textarea'); ta.className = 'row'; ta.spellcheck = false; ta.setAttribute('autocapitalize', 'off'); ta.rows = 2;
-    ta.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); edSaveRow(); edClose(); } };
-    $('edSlot').appendChild(ta);
-  }
-  const orig = pageText(pg); ta.value = orig;
-  ed = { mode: 'row', p, ta, orig };
-  edOpen('row');
-  $('edT').textContent = `Titulek ${p + 1} / ${pages.length} · ${fmt(pageStart(pg))}`;
-  $('edPrev').textContent = ctxText(pages[p - 1]); $('edNext').textContent = ctxText(pages[p + 1]);
-  $('edUp').disabled = p <= 0; $('edDown').disabled = p >= pages.length - 1;
-  vid.pause(); playRange = null; jumpTo(pageStart(pg) + 0.01);
-  ta.focus({ preventScroll: true });
+  if(rowEd && rowEd.p === p){ rowEd.ta.focus(); return; }
+  if(rowEd) closeRowEdit(true);
+  hidePop();
+  if(trView !== 'list') setView('list');
+  const row = $('capList').querySelector(`.cl[data-p="${p}"]`); if(!row) return;
+  const x = row.querySelector('.clX'), ta = document.createElement('textarea');
+  const orig = pageText(pg); ta.value = orig; ta.rows = 1; ta.spellcheck = false;
+  ta.setAttribute('autocapitalize', 'sentences'); ta.setAttribute('enterkeyhint', 'done');
+  x.replaceWith(ta); row.classList.add('ed');
+  rowEd = { p, ta, orig, row };
+  const grow = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 2 + 'px'; };
+  grow();
+  ta.oninput = grow;
+  ta.onkeydown = e => {
+    if(e.key === 'Enter'){ e.preventDefault(); ta.blur(); }
+    else if(e.key === 'Escape'){ e.preventDefault(); ta.value = orig; ta.blur(); }
+  };
+  ta.onblur = () => { if(rowEd && rowEd.ta === ta) closeRowEdit(true); };
+  ta.focus({ preventScroll: true });   // musí být hned v klepnutí, jinak iPhone neukáže klávesnici
   let pos = ta.value.length;
   if(focusWord != null){ const k = focusWord - pgOff[p]; let c = 0; for(let j = 0; j < k && j < pg.length; j++) c += (j && pg[j].nl ? 2 : 0) + pg[j].text.length + 1; pos = Math.min(ta.value.length, c + (k > 0 && pg[k] && pg[k].nl ? 2 : 0) + (pg[k] ? pg[k].text.length : 0)); }
   try{ ta.setSelectionRange(pos, pos); }catch{}
+  if(vid.paused){ playRange = null; jumpTo(pageStart(pg) + 0.01); }
+  typingFit(); setTimeout(typingFit, 350); setTimeout(typingFit, 700);   // klávesnice vyjíždí postupně
 }
-// uloží řádek; vrátí true, když se změnilo dělení (počet titulků)
-function edSaveRow(){
-  if(!ed || ed.mode !== 'row') return;
-  const val = ed.ta.value.replace(/\n+/g, ' / ');
-  if(val.trim() !== ed.orig.trim() && pages[ed.p]){ editPage(ed.p, val); ed.orig = pageText(pages[ed.p] || []); status('Titulek upravený. Vrátit jde přes ↶.'); }
+function closeRowEdit(save){
+  if(!rowEd) return;
+  const { p, ta, orig } = rowEd; rowEd = null;
+  const val = ta.value.replace(/\n+/g, ' / ');
+  typingFit();
+  if(save && val.trim() !== orig.trim() && pages[p]){
+    if(!val.trim()){ status('Prázdný titulek jsem neuložil. Smazat ho jde v pásu slov pod videem.', 'err'); trRendered = -1; renderTr(true); return; }
+    editPage(p, val); status('Uloženo. Vrátit jde přes ↶.');
+  }
+  trRendered = -1; renderTr(true);
 }
-function closeRowEdit(save){ if(ed && ed.mode === 'row'){ if(save) edSaveRow(); edClose(); } }
-function startTextEdit(i){
-  if(!trMap) return;
-  const off = i != null && trMap.r[i] ? trMap.r[i][1] : trBox.value.length;
-  ed = { mode: 'text', ta: trBox };
-  setEdit(true);
-  $('edSlot').appendChild(trBox);
-  edOpen('text');
-  $('edT').textContent = 'Celý text';
-  trBox.focus({ preventScroll: true });
-  const st0 = i != null && trMap.r[i] ? trMap.r[i][0] : off;
-  try{ trBox.setSelectionRange(st0, off); }catch{}   // klepnuté slovo krátce označit, ať je vidět, kde jsi
-  trCaret = off; edFlash = off;
-  setTimeout(() => { if(edFlash === off && ed && ed.mode === 'text' && trBox.selectionStart === st0 && trBox.selectionEnd === off){ try{ trBox.setSelectionRange(off, off); }catch{} } edFlash = null; }, 900);
-  // kurzor do středu pole
-  requestAnimationFrame(() => { try{ const lh = 16 * 1.55, line = trBox.value.slice(0, off).split('\n').length; const [y] = caretPos(trBox, off); trBox.scrollTop = Math.max(0, y - trBox.clientHeight * 0.35); }catch{} });
+function startTextEdit(i){   // klepnutí v Celém textu nebo „Upravit“ v bublině → úprava toho titulku
+  const ws = allWords(), w = ws[i]; const p = w ? pages.findIndex(pg => pg.includes(w)) : -1;
+  if(p >= 0) openRowEdit(p, i);
 }
-let edFlash = null, edFollowT = 0;
-// psaní během označení nesmí slovo smazat → nejdřív zrušit označení
-trBox.addEventListener('beforeinput', () => { if(edFlash != null){ const e = trBox.selectionEnd; try{ trBox.setSelectionRange(e, e); }catch{} edFlash = null; } });
-// kurzor se posune → malé video skočí na to místo (jen když nic nehraje)
-function edFollow(){
-  clearTimeout(edFollowT);
-  edFollowT = setTimeout(() => { if(!ed || ed.mode !== 'text' || !vid.paused) return; trCaret = trBox.selectionEnd; const w = wordAtCaret(); if(w) jumpTo(w.start + 0.01); }, 250);
-}
-for(const ev of ['click', 'keyup', 'select']) trBox.addEventListener(ev, edFollow);
-function caretPos(ta, off){
-  const m = document.createElement('div'), cs = getComputedStyle(ta);
-  for(const k of ['fontFamily','fontSize','fontWeight','lineHeight','letterSpacing','paddingTop','paddingLeft','paddingRight','borderLeftWidth','borderRightWidth','boxSizing']) m.style[k] = cs[k];
-  Object.assign(m.style, { position: 'absolute', visibility: 'hidden', whiteSpace: 'pre-wrap', overflowWrap: 'break-word', wordWrap: 'break-word', width: ta.clientWidth + 'px', left: '-9999px', top: '0' });
-  m.textContent = ta.value.slice(0, off); const mk = document.createElement('span'); mk.textContent = '​'; m.appendChild(mk);
-  document.body.appendChild(m); const y = mk.offsetTop; m.remove(); return [y];
-}
-$('edDone').onclick = () => {
-  if(!ed) return;
-  if(ed.mode === 'row'){ edSaveRow(); edClose(); }
-  else { edClose(); if(trDirty) $('trApply').click(); else setEdit(false); }
-};
-$('edCancel').onclick = () => {
-  if(!ed) return;
-  if(ed.mode === 'row'){ edClose(); trRendered = -1; renderTr(true); }
-  else { edClose(); $('trRevert').click(); }
-};
-$('edPlay').onclick = () => {
-  if(!ed) return;
-  if(!vid.paused){ vid.pause(); return; }
-  if(ed.mode === 'row'){ const pg = pages[ed.p]; if(pg) playSpan(Math.max(0, pageStart(pg) - 0.05), pageEnd(pg) + 0.25); }
-  else { trCaret = trBox.selectionStart; const w = wordAtCaret(); playFrom(w ? Math.max(0, w.start - 0.8) : vid.currentTime); }
-};
-for(const b of ['edDone', 'edCancel', 'edPlay', 'edUp', 'edDown']) $(b).addEventListener('pointerdown', e => e.preventDefault());   // klávesnice zůstane otevřená
-$('edUp').onclick = () => { if(!ed || ed.mode !== 'row') return; const n = pages.length; edSaveRow(); const p = Math.max(0, ed.p - 1 - (pages.length - n > 0 ? 0 : 0)); openRowEdit(p); };
-$('edDown').onclick = () => { if(!ed || ed.mode !== 'row') return; const n0 = pages.length; edSaveRow(); const p = Math.min(pages.length - 1, ed.p + 1 + (pages.length - n0)); openRowEdit(p); };
-vid.addEventListener('play', () => { if(ed) $('edPlay').textContent = '❚❚'; });
-vid.addEventListener('pause', () => { $('edPlay').textContent = '▶'; });
 
+// ▶ nezavře klávesnici; klepnutí na jiný titulek během psaní → rovnou přepnout (bez zavírání klávesnice a skákání)
+$('capList').addEventListener('pointerdown', e => { if(e.target.closest('.clPlay') || (rowEd && e.target.closest('.cl') && !e.target.closest('textarea'))) e.preventDefault(); });
 $('capList').addEventListener('click', e => {
   const row = e.target.closest('.cl'); if(!row) return;
   const p = +row.dataset.p, pg = pages[p]; if(!pg) return;
   if(e.target.closest('.clPlay')){
-    if(!vid.paused && playRange && currentPage === p){ vid.pause(); return; }
-    closeRowEdit(true); hidePop();
+    if(!vid.paused){ vid.pause(); return; }
+    hidePop();
     playSpan(Math.max(0, pageStart(pg) - 0.05), pageEnd(pg) + 0.25); return;
   }
   if(e.target.closest('textarea')) return;
   const sp = e.target.closest('span[data-m]');
-  if(sp){ showPop(+sp.dataset.i, sp); return; }
+  if(sp && !rowEd){ showPop(+sp.dataset.i, sp); return; }
   const w = e.target.closest('span[data-i]');
   openRowEdit(p, w ? +w.dataset.i : null);
 });
 
-/* ---- Celý text: klepnutím se otevře editor ---- */
+/* ---- Celý text: jen ke čtení; klepnutí na slovo → úprava jeho titulku ---- */
 $('trRead').addEventListener('click', e => {
-  if(!trMap || !pages.length) return;
-  const sp = e.target.closest('span[data-i]'), i = sp ? +sp.dataset.i : null;
-  if(sp && sp.dataset.m){ showPop(i, sp); return; }
-  if(i != null){ const w = allWords()[i]; if(w && vid.paused){ playRange = null; jumpTo(w.start + 0.01); } }
-  startTextEdit(i);
+  if(!pages.length) return;
+  const sp = e.target.closest('span[data-i]'); if(!sp) return;
+  if(sp.dataset.m){ showPop(+sp.dataset.i, sp); return; }
+  startTextEdit(+sp.dataset.i);
 });
 
 /* ---- hovorově: spisovné tvary → hovorové (té → tý) ---- */
@@ -2388,7 +2319,6 @@ function marks(){
   const ws = allWords();
   if(mkCache && mkCache.ver === mkVer && mkCache.ws === ws.length) return mkCache;
   const at = new Map(), put = (i, m) => { if(!at.has(i)) at.set(i, m); };   // přednost: zelená > oranžová > modrá > nejisté
-  ws.forEach((w, i) => { if(w.fx != null) put(i, { kind: 'fx', i }); });
   const ps = psItemsOf(ws); for(const it of ps) for(const i0 of it.idx) for(let k = 0; k < it.n; k++) put(i0 + k, { kind: 'ps', it, i: i0 });
   const sl = hovorMode ? slItemsOf(ws) : []; for(const it of sl) for(const i of it.idx) put(i, { kind: 'sl', it, i });
   ws.forEach((w, i) => { if(isSus(w)) put(i, { kind: 'sus', i }); });
@@ -2406,14 +2336,13 @@ function mkBar(){
     for(const [label, fn, prim] of btns){ const b = document.createElement('button'); b.className = 'mini' + (prim ? ' primary' : ''); b.textContent = label; b.onclick = fn; r.appendChild(b); }
     bar.appendChild(r);
   };
-  if(M.fxN) row('#43d16b', `Opraveno automaticky: ${M.fxN}`, [['✓ Beru vše', () => { snapshot(); allWords().forEach(w => delete w.fx); changed(); }, true]]);
   if(M.ps.length) row('#ff8a2a', `Možné chyby: ${M.ps.length}`, [['✓ Opravit vše', () => applyItems(M.ps, true), true], ['Skrýt', () => { psRaw = []; mkDirty(); mkBar(); }]]);
-  if(hovorMode) row('#4da3ff', M.sl.length ? `Hovorově: ${M.sl.length}` : 'Hovorově: nic spisovného 👍', M.sl.length ? [['✓ Vše hovorově', () => applyItems(M.sl, true), true], ['Skrýt', () => setHovor(false)]] : [['Skrýt', () => setHovor(false)]]);
+  if(hovorMode) row('#ff8a2a', M.sl.length ? `Hovorově: ${M.sl.length}` : 'Hovorově: nic spisovného 👍', M.sl.length ? [['✓ Vše hovorově', () => applyItems(M.sl, true), true], ['Skrýt', () => setHovor(false)]] : [['Skrýt', () => setHovor(false)]]);
   if(M.susN) row('#ff8a2a', `Přepis si nebyl jistý: ${M.susN}`, [['✓ Je to dobře', () => { snapshot(); allWords().forEach(w => delete w.sus); changed(); }]]);
   bar.classList.toggle('on', !!bar.children.length);
 }
 function setHovor(on){ hovorMode = on; $('slOpen').classList.toggle('on', on); mkDirty(); mkBar(); hidePop(); }
-$('slOpen').onclick = () => { if(trDirty) $('trApply').click(); setHovor(!hovorMode); if(hovorMode){ const n = marks().sl.length; status(n ? `Modrá slova můžeš říct hovorově. Klepni na slovo.` : 'Nic spisovného jsem nenašel. 👍'); } };
+$('slOpen').onclick = () => { if(trDirty) $('trApply').click(); setHovor(!hovorMode); if(hovorMode){ const n = marks().sl.length; status(n ? `Oranžová slova můžeš říct hovorově. Klepni na slovo.` : 'Nic spisovného jsem nenašel. 👍'); } };
 $('psOpen').onclick = async () => {
   if(!allWords().length) return status('Nejdřív nahraj video.');
   if(!store.get('key', '')) return status('Chybí Groq klíč (Nastavení).', 'err');
@@ -2474,7 +2403,7 @@ async function autoFix(){
     psRaw = [];
     const n = items.length ? applyItems(items, false, true) : 0;
     mkDirty(); mkBar();
-    status(n ? `Automaticky opraveno ${n} ${n === 1 ? 'slovo' : n < 5 ? 'slova' : 'slov'} (jsou zeleně). Klepnutím na slovo ho můžeš vrátit.` : 'Přepis vypadá v pořádku. Oprav text, nastav styl a exportuj.');
+    status(n ? `Automaticky opraveno ${n} ${n === 1 ? 'slovo' : n < 5 ? 'slova' : 'slov'}. Vrátit jde přes ↶.` : 'Přepis vypadá v pořádku. Oprav text, nastav styl a exportuj.');
   }catch(err){ console.error(err); psRaw = []; status('Automatická kontrola chyb se nepovedla (' + (err.message || err) + '). Přepis je hotový, chyby můžeš zkontrolovat tlačítkem ✍ Pravopis.', 'err'); }
 }
 
@@ -2488,7 +2417,7 @@ function showPop(i, el){
   const btn = (label, fn, prim) => { const b = document.createElement('button'); b.className = 'mini' + (prim ? ' primary' : ''); b.textContent = label; b.addEventListener('pointerdown', e => e.preventDefault()); b.onclick = fn; r.appendChild(b); return b; };
   const n0 = m.it ? m.it.n : 1, last = ws[Math.min(ws.length - 1, m.i + n0 - 1)] || w, first = ws[m.i] || w;
   const listen = () => btn('▶ Poslechnout', () => playSpan(Math.max(0, first.start - 0.6), last.end + 0.5));
-  const editHere = () => { const ii = m.i; hidePop(); if(trView === 'list'){ const p = pages.findIndex(pg => pg.includes(ws[ii])); if(p >= 0) openRowEdit(p, ii); } else startTextEdit(ii); };
+  const editHere = () => { const ii = m.i; hidePop(); startTextEdit(ii); };
   if(m.kind === 'fx'){
     t.innerHTML = `Opraveno samo z „<b>${escH(w.fx)}</b>“`;
     listen();
@@ -2503,8 +2432,7 @@ function showPop(i, el){
     if(it.idx.length > 1) t.insertAdjacentHTML('beforeend', `<small>V textu je to ${it.idx.length}×.</small>`);
     const to = () => inp.value.trim() || it.to;
     listen();
-    btn('Opravit tady', () => { hidePop(); applyItems([{ ...it, idx: [m.i], to: to() }], false); }, it.idx.length === 1);
-    if(it.idx.length > 1) btn('Opravit všude', () => { hidePop(); applyItems([{ ...it, to: to() }], true); }, true);
+    btn(it.idx.length > 1 ? `✓ Opravit (${it.idx.length}×)` : '✓ Opravit', () => { hidePop(); applyItems([{ ...it, to: to() }], true); }, true);
     btn('Nechat', () => { const k = it.kind === 'sl' ? 'slIgnore' : 'psIgnore', a = store.get(k, []); if(!a.includes(it.key)) a.push(it.key); store.set(k, a); hidePop(); mkDirty(); mkBar(); });
     inp.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); r.querySelector('.primary').click(); } };
   } else if(m.kind === 'sus'){
@@ -3126,7 +3054,7 @@ $('empGo').onclick = async () => {
   finally{ btn.disabled = false; btn.textContent = old; }
 };
 
-const APP_VER = 25;
+const APP_VER = 26;
 setView(trView);
 $('appVer').textContent = 'Verze v' + APP_VER;
 $('ignReset').onclick = () => { store.set('slIgnore', []); store.set('psIgnore', []); mkDirty(); mkBar(); status('Odmítnuté návrhy se zase budou nabízet.'); };
@@ -3212,7 +3140,7 @@ $('saveBtn').onclick = async () => {
 };
 
 // pro automatický test
-window.__tk = { vT, recoverVideo, edState: () => ed, snapOnsets, groqChat, setView, openRange, replaceRange, sliceWav, get rg(){ return rg; }, openProject, showHome, saveNow, get proj(){ return proj; }, openWord, wordAction, saveWordEdit, openSheet, applyRange: (s,e)=>applyRange(s,e), get sheet(){ return sheet; }, syncTranscript, setWords, exportVideo, applyStyle, moveUp, moveDown, editPage, applyFixes,
+window.__tk = { vT, recoverVideo, rowEdState: () => rowEd, snapOnsets, groqChat, setView, openRange, replaceRange, sliceWav, get rg(){ return rg; }, openProject, showHome, saveNow, get proj(){ return proj; }, openWord, wordAction, saveWordEdit, openSheet, applyRange: (s,e)=>applyRange(s,e), get sheet(){ return sheet; }, syncTranscript, setWords, exportVideo, applyStyle, moveUp, moveDown, editPage, applyFixes,
   get pages(){ return pages; }, get outFile(){ return outFile; }, st, BUILTIN };
 </script>
 </body>
